@@ -1,0 +1,69 @@
+import { randomUUID } from 'node:crypto';
+import cookieParser from 'cookie-parser';
+import express, { Router } from 'express';
+import helmet from 'helmet';
+import { pinoHttp } from 'pino-http';
+import { authRouter } from './auth/auth.routes.js';
+import { pool } from './db/pool.js';
+import { logger } from './lib/logger.js';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { workspacesRouter } from './workspaces/workspaces.routes.js';
+
+/**
+ * Builds the Express app without starting a server.
+ * Tests import this directly; server.ts adds listen() and shutdown.
+ */
+export function createApp() {
+  const app = express();
+
+  // Security headers (and hides "X-Powered-By: Express").
+  app.use(helmet());
+
+  // One log line per request, tagged with a request ID. The ID is sent back
+  // in the X-Request-Id header, so a user's error report can be matched to the logs.
+  app.use(
+    pinoHttp({
+      logger,
+      genReqId: (req, res) => {
+        const incoming = req.headers['x-request-id'];
+        const id = typeof incoming === 'string' && incoming.length <= 100 ? incoming : randomUUID();
+        res.setHeader('X-Request-Id', id);
+        return id;
+      },
+      customLogLevel: (_req, res, err) => (err || res.statusCode >= 500 ? 'error' : res.statusCode >= 400 ? 'warn' : 'info'),
+      // Keep log lines short: no headers, so no tokens or cookies either.
+      serializers: {
+        req: (req: { id: unknown; method: string; url: string }) => ({ id: req.id, method: req.method, url: req.url }),
+        res: (res: { statusCode: number }) => ({ statusCode: res.statusCode }),
+      },
+    }),
+  );
+
+  app.use(express.json({ limit: '100kb' }));
+  app.use(cookieParser());
+
+  // Liveness: is the process running? (A load balancer restarts it if not.)
+  app.get('/health', (_req, res) => {
+    res.json({ status: 'ok' });
+  });
+
+  // Readiness: can it do real work? (Checks the database too.)
+  app.get('/health/ready', async (_req, res) => {
+    try {
+      await pool.query('SELECT 1');
+      res.json({ status: 'ready', database: 'ok' });
+    } catch {
+      res.status(503).json({ status: 'not_ready', database: 'unreachable' });
+    }
+  });
+
+  const api = Router();
+  api.use('/auth', authRouter);
+  api.use('/workspaces', workspacesRouter);
+  app.use('/api/v1', api);
+
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
+  return app;
+}

@@ -1,0 +1,64 @@
+### Try the API by hand.
+### In VS Code, install the "REST Client" extension, then click "Send Request" above each block.
+### Run the requests in order: later ones reuse values from earlier ones.
+
+@base = http://localhost:4000/api/v1
+
+# These read values from earlier responses (by the "# @name" of each request).
+# Keep them up here: a line written right after a request body becomes part of that body.
+@token = {{login.response.body.accessToken}}
+@wid = {{workspace.response.body.workspace.id}}
+
+### 1. Sign up
+# @name signup
+POST {{base}}/auth/signup
+Content-Type: application/json
+
+{
+  "email": "archana@example.com",
+  "name": "archana",
+  "password": "correct-horse-battery"
+}
+
+### 2. Log in (if you already signed up)
+# @name login
+POST {{base}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "ranj@example.com",
+  "password": "correct-horse-battery"
+}
+
+### 3. Who am I?
+GET {{base}}/auth/me
+Authorization: Bearer {{token}}
+
+### 4. Get a new access token (uses the refresh cookie set by login)
+POST {{base}}/auth/refresh
+
+### 5. Create a workspace
+# @name workspace
+POST {{base}}/workspaces
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Account team" }
+
+### 6. List my workspaces
+GET {{base}}/workspaces
+Authorization: Bearer {{token}}
+
+### 7. Add a member (they must sign up first)
+POST {{base}}/workspaces/{{wid}}/members
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "email": "archana@example.com", "role": "viewer" }
+
+### 8. List members
+GET {{base}}/workspaces/{{wid}}/members
+Authorization: Bearer {{token}}
+
+### 9. Log out
+POST {{base}}/auth/logout

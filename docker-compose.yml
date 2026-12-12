@@ -1,0 +1,67 @@
+# Local infrastructure for DocQA.
+# Phase 1 only needs Postgres:   docker compose up -d postgres
+# Start everything:              docker compose up -d
+#
+# Values come from the .env file next to this one (copy .env.example to .env).
+# Object storage (S3 locally) is added in Phase 2.
+
+name: docqa
+
+services:
+  postgres:
+    # Postgres 17 with the pgvector extension already installed.
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-docqa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-docqa}
+      POSTGRES_DB: ${POSTGRES_DB:-docqa}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Runs once, on the very first start, to create the test database.
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-docqa} -d ${POSTGRES_DB:-docqa}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  rabbitmq:
+    # Job queue for document processing (used from Phase 2).
+    # Management UI: http://localhost:15672
+    image: rabbitmq:4-management
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-docqa}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-docqa}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmqdata:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  redis:
+    # Rate limits and cache (used from Phase 4).
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  rabbitmqdata:
+  redisdata:
