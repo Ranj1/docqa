@@ -1,9 +1,8 @@
 # Local infrastructure for DocQA.
-# Phase 1 only needs Postgres:   docker compose up -d postgres
-# Start everything:              docker compose up -d
+# Phase 2 needs:     docker compose up -d postgres rabbitmq seaweedfs
+# Start everything:  docker compose up -d
 #
 # Values come from the .env file next to this one (copy .env.example to .env).
-# Object storage (S3 locally) is added in Phase 2.
 
 name: docqa
 
@@ -47,6 +46,27 @@ services:
       retries: 10
     restart: unless-stopped
 
+  seaweedfs:
+    # S3-compatible file storage for local development (production uses AWS S3).
+    # S3 API: http://localhost:8333   File browser: http://localhost:8888
+    image: chrislusf/seaweedfs:4.56
+    command:
+      - server
+      - -dir=/data
+      - -s3
+      - -s3.port=8333
+      # Access keys for local development only. Must match S3_* in .env.
+      - -s3.config=/etc/seaweedfs/s3.json
+      # Small storage volumes, so it doesn't reserve much disk on a laptop.
+      - -master.volumeSizeLimitMB=512
+    ports:
+      - "8333:8333"
+      - "8888:8888"
+    volumes:
+      - seaweedfsdata:/data
+      - ./infra/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+    restart: unless-stopped
+
   redis:
     # Rate limits and cache (used from Phase 4).
     image: redis:7-alpine
@@ -64,4 +84,5 @@ services:
 volumes:
   pgdata:
   rabbitmqdata:
+  seaweedfsdata:
   redisdata:

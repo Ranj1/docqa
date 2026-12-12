@@ -1,4 +1,5 @@
 import { Router, type Request } from 'express';
+import { documentsRouter } from '../documents/documents.routes.js';
 import { notFound } from '../lib/errors.js';
 import { currentUser, requireAuth } from '../middleware/requireAuth.js';
 import { currentMembership, requireWorkspaceRole } from '../middleware/requireWorkspaceRole.js';
@@ -67,3 +68,6 @@ workspacesRouter.delete('/:wid/members/:uid', requireWorkspaceRole('viewer'), as
   await removeMember(currentMembership(req).workspaceId, actorFrom(req), targetUserId(req));
   res.status(204).end();
 });
+
+// Documents live inside a workspace: /workspaces/:wid/documents/...
+workspacesRouter.use('/:wid/documents', documentsRouter);

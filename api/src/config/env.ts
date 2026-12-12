@@ -17,6 +17,17 @@ const envSchema = z.object({
   JWT_ACCESS_SECRET: z.string().min(32, 'must be at least 32 characters'),
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
+
+  // Defaults match docker-compose.yml, so local development works without setting these.
+  RABBITMQ_URL: z.string().startsWith('amqp', 'must be an amqp:// URL').default('amqp://docqa:docqa@localhost:5672'),
+  INGEST_QUEUE: z.string().min(1).default('ingest.jobs'),
+
+  S3_ENDPOINT: z.url().default('http://localhost:8333'),
+  S3_REGION: z.string().min(1).default('us-east-1'),
+  S3_BUCKET: z.string().min(3).default('docqa-documents'),
+  S3_ACCESS_KEY: z.string().min(1).default('docqa-local-key'),
+  S3_SECRET_KEY: z.string().min(1).default('docqa-local-secret'),
+  MAX_UPLOAD_MB: z.coerce.number().int().positive().max(500).default(50),
 });
 
 // Fail fast: if any setting is missing or wrong, stop at startup with a clear
@@ -46,6 +57,19 @@ export const config = {
     accessSecret: env.JWT_ACCESS_SECRET,
     accessTtlSeconds: env.ACCESS_TOKEN_TTL_SECONDS,
     refreshTtlDays: env.REFRESH_TOKEN_TTL_DAYS,
+  },
+  queue: {
+    url: env.RABBITMQ_URL,
+    ingestQueue: env.INGEST_QUEUE,
+  },
+  storage: {
+    endpoint: env.S3_ENDPOINT,
+    region: env.S3_REGION,
+    bucket: env.S3_BUCKET,
+    accessKeyId: env.S3_ACCESS_KEY,
+    secretAccessKey: env.S3_SECRET_KEY,
+    maxUploadBytes: env.MAX_UPLOAD_MB * 1024 * 1024,
+    uploadUrlTtlSeconds: 15 * 60,
   },
 } as const;
 

@@ -1,0 +1,16 @@
+Payment Policy (sample document for testing DocQA)
+
+1. Invoices
+All invoices must be paid within 30 days of the invoice date. Invoices are sent by email to the billing contact on the account. Customers can ask for a copy of any invoice from the last seven years.
+
+2. Late payments
+If an invoice is not paid within 30 days, a reminder is sent. After 45 days, a late fee of 2% of the unpaid amount is added each month. After 90 days, the account may be paused until the balance is paid.
+
+3. Refunds
+Refunds are possible within 14 days of payment for services that have not been used. Refunds are paid back to the original payment method and usually arrive within 5 to 7 working days.
+
+4. Payment methods
+We accept bank transfer, credit card and UPI. Cash and cheques are not accepted. Payments in a currency other than Indian rupees are converted at the bank's rate on the day the payment arrives.
+
+5. Questions
+For any question about an invoice or a payment, contact the finance team at finance@example.com. Please include the invoice number in your message.

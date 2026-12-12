@@ -1,0 +1,14 @@
+{
+  "identities": [
+    {
+      "name": "docqa-local",
+      "credentials": [
+        {
+          "accessKey": "docqa-local-key",
+          "secretKey": "docqa-local-secret"
+        }
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

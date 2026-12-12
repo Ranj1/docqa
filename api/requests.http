@@ -1,6 +1,6 @@
-### Try the API by hand.
-### In VS Code, install the "REST Client" extension, then click "Send Request" above each block.
-### Run the requests in order: later ones reuse values from earlier ones.
+# Try the API by hand.
+# In VS Code, install the "REST Client" extension, then click "Send Request" above each block.
+# Run the requests in order: later ones reuse values from earlier ones.
 
 @base = http://localhost:4000/api/v1
 
@@ -8,6 +8,7 @@
 # Keep them up here: a line written right after a request body becomes part of that body.
 @token = {{login.response.body.accessToken}}
 @wid = {{workspace.response.body.workspace.id}}
+@docid = {{newdoc.response.body.document.id}}
 
 ### 1. Sign up
 # @name signup
@@ -37,13 +38,13 @@ Authorization: Bearer {{token}}
 ### 4. Get a new access token (uses the refresh cookie set by login)
 POST {{base}}/auth/refresh
 
-### 5. Create a workspace
+### 5. Create a workspace (change the name if you already have one called this)
 # @name workspace
 POST {{base}}/workspaces
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "name": "Account team" }
+{ "name": "design team" }
 
 ### 6. List my workspaces
 GET {{base}}/workspaces
@@ -60,5 +61,38 @@ Content-Type: application/json
 GET {{base}}/workspaces/{{wid}}/members
 Authorization: Bearer {{token}}
 
-### 9. Log out
+# ---- Uploading a document takes 3 steps (Phase 2) ----
+# Needs SeaweedFS, RabbitMQ and the worker running (see README).
+
+### 9. Upload step 1: create the document, get a pre-signed upload URL
+# @name newdoc
+POST {{base}}/workspaces/{{wid}}/documents
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "fileName": "payment-policy.txt", "sizeBytes": 1058 }
+
+### 10. Upload step 2: send the file straight to S3 (no Authorization header: the URL carries the signature)
+PUT {{newdoc.response.body.upload.url}}
+Content-Type: text/plain
+
+< ./samples/payment-policy.txt
+
+### 11. Upload step 3: tell the API the upload is done; it queues the file for the worker
+POST {{base}}/workspaces/{{wid}}/documents/{{docid}}/complete
+Authorization: Bearer {{token}}
+
+### 12. Watch the status: queued -> processing -> ready (send again until it changes)
+GET {{base}}/workspaces/{{wid}}/documents/{{docid}}
+Authorization: Bearer {{token}}
+
+### 13. List all documents in the workspace
+GET {{base}}/workspaces/{{wid}}/documents
+Authorization: Bearer {{token}}
+
+### 14. Delete the document (also removes its chunks and the file in S3)
+DELETE {{base}}/workspaces/{{wid}}/documents/{{docid}}
+Authorization: Bearer {{token}}
+
+### 15. Log out
 POST {{base}}/auth/logout

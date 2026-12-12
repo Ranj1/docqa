@@ -13,6 +13,7 @@ coverage/
 __pycache__/
 *.pyc
 .venv/
+.pytest_cache/
 
 # Editors and OS
 .vscode/

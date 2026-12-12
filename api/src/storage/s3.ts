@@ -1,0 +1,77 @@
+import {
+  CreateBucketCommand,
+  DeleteObjectCommand,
+  HeadBucketCommand,
+  HeadObjectCommand,
+  PutObjectCommand,
+  S3Client,
+  S3ServiceException,
+} from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { config } from '../config/env.js';
+
+/**
+ * One S3 client for the app. Locally it talks to SeaweedFS; in production,
+ * to AWS S3. Only the endpoint and keys change, not the code.
+ */
+export const s3 = new S3Client({
+  endpoint: config.storage.endpoint,
+  region: config.storage.region,
+  credentials: {
+    accessKeyId: config.storage.accessKeyId,
+    secretAccessKey: config.storage.secretAccessKey,
+  },
+  // "http://host/bucket/key" instead of "http://bucket.host/key".
+  // Local S3 servers need this, because "bucket.localhost" doesn't resolve.
+  forcePathStyle: true,
+  // Since early 2025 the SDK adds a CRC32 checksum to every request by default.
+  // For a pre-signed upload URL that checksum is calculated on an EMPTY body
+  // (the SDK never sees the file), so S3 rejects the real upload as corrupt.
+  // Only add checksums where the S3 API requires them.
+  requestChecksumCalculation: 'WHEN_REQUIRED',
+  responseChecksumValidation: 'WHEN_REQUIRED',
+});
+
+const bucket = config.storage.bucket;
+
+/**
+ * A pre-signed URL lets the browser upload the file straight to S3.
+ * The URL carries a signature that allows exactly one thing: a PUT of this
+ * key, with this Content-Type, until it expires. The API never sees the bytes.
+ */
+export async function createUploadUrl(key: string, contentType: string): Promise<string> {
+  const command = new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType });
+  return getSignedUrl(s3, command, { expiresIn: config.storage.uploadUrlTtlSeconds });
+}
+
+/** Size of a stored object, or null if it doesn't exist. */
+export async function getObjectSize(key: string): Promise<number | null> {
+  try {
+    const head = await s3.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+    return head.ContentLength ?? 0;
+  } catch (err) {
+    if (err instanceof S3ServiceException && err.$metadata.httpStatusCode === 404) return null;
+    throw err;
+  }
+}
+
+export async function deleteObject(key: string): Promise<void> {
+  // S3 deletes are idempotent: deleting a missing key is not an error.
+  await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+}
+
+/**
+ * Creates the bucket if it doesn't exist. Used in development and tests only;
+ * in production the bucket is created once with infrastructure tools.
+ */
+export async function ensureBucket(): Promise<void> {
+  try {
+    await s3.send(new HeadBucketCommand({ Bucket: bucket }));
+  } catch (err) {
+    if (err instanceof S3ServiceException && err.$metadata.httpStatusCode === 404) {
+      await s3.send(new CreateBucketCommand({ Bucket: bucket }));
+      return;
+    }
+    throw err;
+  }
+}
