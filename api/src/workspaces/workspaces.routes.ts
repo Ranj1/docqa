@@ -1,4 +1,5 @@
 import { Router, type Request } from 'express';
+import { chatRouter } from '../chat/chat.routes.js';
 import { documentsRouter } from '../documents/documents.routes.js';
 import { notFound } from '../lib/errors.js';
 import { currentUser, requireAuth } from '../middleware/requireAuth.js';
@@ -69,5 +70,6 @@ workspacesRouter.delete('/:wid/members/:uid', requireWorkspaceRole('viewer'), as
   res.status(204).end();
 });
 
-// Documents live inside a workspace: /workspaces/:wid/documents/...
+// Documents and conversations live inside a workspace: /workspaces/:wid/...
 workspacesRouter.use('/:wid/documents', documentsRouter);
+workspacesRouter.use('/:wid/conversations', chatRouter);

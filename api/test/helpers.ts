@@ -13,7 +13,8 @@ export async function resetDatabase() {
     throw new Error(`Refusing to clear "${rows[0]?.db}": tests must use a database whose name ends in _test.`);
   }
   await pool.query(
-    'TRUNCATE users, workspaces, workspace_members, refresh_tokens, documents, document_chunks, ingestion_jobs CASCADE',
+    `TRUNCATE users, workspaces, workspace_members, refresh_tokens, documents, document_chunks, ingestion_jobs,
+              conversations, messages CASCADE`,
   );
 }
 

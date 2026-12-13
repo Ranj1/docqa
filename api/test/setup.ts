@@ -16,3 +16,6 @@ process.env.S3_BUCKET = 'docqa-test';
 process.env.INGEST_QUEUE = 'test.ingest.jobs';
 // A small limit makes the "file too large" test quick.
 process.env.MAX_UPLOAD_MB = '1';
+// No network calls to Gemini in tests: keyword-hashing embeddings and a fake chat model.
+process.env.EMBEDDING_PROVIDER = 'fake';
+process.env.CHAT_PROVIDER = 'fake';

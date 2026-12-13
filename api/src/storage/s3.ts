@@ -3,6 +3,7 @@ import {
   DeleteObjectCommand,
   HeadBucketCommand,
   HeadObjectCommand,
+  PutBucketCorsCommand,
   PutObjectCommand,
   S3Client,
   S3ServiceException,
@@ -61,17 +62,42 @@ export async function deleteObject(key: string): Promise<void> {
 }
 
 /**
- * Creates the bucket if it doesn't exist. Used in development and tests only;
- * in production the bucket is created once with infrastructure tools.
+ * Creates the bucket if it doesn't exist, and lets the web app upload to it.
+ * Used in development and tests only; in production the bucket and its CORS
+ * rule are created once with infrastructure tools.
  */
 export async function ensureBucket(): Promise<void> {
   try {
     await s3.send(new HeadBucketCommand({ Bucket: bucket }));
   } catch (err) {
-    if (err instanceof S3ServiceException && err.$metadata.httpStatusCode === 404) {
-      await s3.send(new CreateBucketCommand({ Bucket: bucket }));
-      return;
-    }
-    throw err;
+    if (!(err instanceof S3ServiceException && err.$metadata.httpStatusCode === 404)) throw err;
+    await s3.send(new CreateBucketCommand({ Bucket: bucket }));
   }
+  await allowBrowserUploads();
+}
+
+/**
+ * The browser sends the file straight to the bucket, which is a different
+ * site (localhost:8333) from the web app (localhost:5173). Before the PUT,
+ * the browser asks the bucket "may this site upload here?" (a CORS preflight).
+ * Without this rule the answer is no, the browser blocks the upload, and the
+ * document stays "uploading". Real S3 needs the same rule.
+ */
+async function allowBrowserUploads(): Promise<void> {
+  await s3.send(
+    new PutBucketCorsCommand({
+      Bucket: bucket,
+      CORSConfiguration: {
+        CORSRules: [
+          {
+            AllowedOrigins: [config.storage.webOrigin],
+            AllowedMethods: ['PUT'],
+            AllowedHeaders: ['*'],
+            ExposeHeaders: ['ETag'],
+            MaxAgeSeconds: 3000,
+          },
+        ],
+      },
+    }),
+  );
 }

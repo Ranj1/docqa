@@ -1,9 +1,10 @@
+import { GetBucketCorsCommand } from '@aws-sdk/client-s3';
 import amqp, { type Channel, type ChannelModel } from 'amqplib';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { config } from '../src/config/env.js';
 import { pool } from '../src/db/pool.js';
 import { closeQueue } from '../src/queue/ingestQueue.js';
-import { ensureBucket, getObjectSize } from '../src/storage/s3.js';
+import { ensureBucket, getObjectSize, s3 } from '../src/storage/s3.js';
 import { api, bearer, createUser, resetDatabase } from './helpers.js';
 
 type User = Awaited<ReturnType<typeof createUser>>;
@@ -28,6 +29,31 @@ afterAll(async () => {
   await rabbit.close();
   await closeQueue();
   await pool.end();
+});
+
+describe('browser uploads (CORS)', () => {
+  // The browser uploads straight to the bucket, a different site from the web
+  // app. Before the PUT it sends a "preflight" OPTIONS request; if the bucket
+  // says no, the browser blocks the upload and the document stays "uploading".
+  it('lets the web app send files straight to the bucket', async () => {
+    const res = await fetch(`${config.storage.endpoint}/${config.storage.bucket}/any-key`, {
+      method: 'OPTIONS',
+      headers: {
+        Origin: config.storage.webOrigin,
+        'Access-Control-Request-Method': 'PUT',
+        'Access-Control-Request-Headers': 'content-type',
+      },
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('access-control-allow-origin')).toBe(config.storage.webOrigin);
+  });
+
+  it('allows only the web app, and only PUT', async () => {
+    const { CORSRules } = await s3.send(new GetBucketCorsCommand({ Bucket: config.storage.bucket }));
+    expect(CORSRules).toEqual([
+      expect.objectContaining({ AllowedOrigins: [config.storage.webOrigin], AllowedMethods: ['PUT'] }),
+    ]);
+  });
 });
 
 /** Reads every job waiting in the test queue. */

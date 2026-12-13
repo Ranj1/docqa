@@ -1,0 +1,220 @@
+import { config } from '../config/env.js';
+import { pool } from '../db/pool.js';
+import { AppError, notFound } from '../lib/errors.js';
+import { logger } from '../lib/logger.js';
+import type { ChatTurn, Usage } from '../ai/chat.js';
+import { providers } from '../ai/providers.js';
+import { buildQuestionTurn, NOT_FOUND_ANSWER, parseCitations, SYSTEM_PROMPT } from './prompt.js';
+import { searchChunks, type Source } from './retrieval.js';
+
+export interface Conversation {
+  id: string;
+  title: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface Message {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  status: 'complete' | 'stopped' | 'error';
+  sources: Source[];
+  citations: number[];
+  createdAt: Date;
+}
+
+interface MessageRow {
+  id: string;
+  role: Message['role'];
+  content: string;
+  status: Message['status'];
+  sources: Source[];
+  citations: number[];
+  created_at: Date;
+}
+
+const toMessage = (row: MessageRow): Message => ({
+  id: row.id,
+  role: row.role,
+  content: row.content,
+  status: row.status,
+  sources: row.sources,
+  citations: row.citations,
+  createdAt: row.created_at,
+});
+
+const toConversation = (row: { id: string; title: string | null; created_at: Date; updated_at: Date }): Conversation => ({
+  id: row.id,
+  title: row.title,
+  createdAt: row.created_at,
+  updatedAt: row.updated_at,
+});
+
+export async function createConversation(workspaceId: string, userId: string): Promise<Conversation> {
+  const { rows } = await pool.query(
+    `INSERT INTO conversations (workspace_id, user_id) VALUES ($1, $2)
+     RETURNING id, title, created_at, updated_at`,
+    [workspaceId, userId],
+  );
+  return toConversation(rows[0]);
+}
+
+export async function listConversations(workspaceId: string, userId: string): Promise<Conversation[]> {
+  const { rows } = await pool.query(
+    `SELECT id, title, created_at, updated_at FROM conversations
+     WHERE workspace_id = $1 AND user_id = $2
+     ORDER BY updated_at DESC
+     LIMIT 100`,
+    [workspaceId, userId],
+  );
+  return rows.map(toConversation);
+}
+
+/** A conversation is private: only the user who started it can use it. Others get 404. */
+async function requireOwnConversation(workspaceId: string, userId: string, conversationId: string): Promise<void> {
+  const { rowCount } = await pool.query(
+    'SELECT 1 FROM conversations WHERE id = $1 AND workspace_id = $2 AND user_id = $3',
+    [conversationId, workspaceId, userId],
+  );
+  if (!rowCount) throw notFound('Conversation not found.');
+}
+
+export async function listMessages(workspaceId: string, userId: string, conversationId: string): Promise<Message[]> {
+  await requireOwnConversation(workspaceId, userId, conversationId);
+  const { rows } = await pool.query<MessageRow>(
+    `SELECT id, role, content, status, sources, citations, created_at
+     FROM messages WHERE conversation_id = $1 ORDER BY created_at, id`,
+    [conversationId],
+  );
+  return rows.map(toMessage);
+}
+
+export async function deleteConversation(workspaceId: string, userId: string, conversationId: string): Promise<void> {
+  await requireOwnConversation(workspaceId, userId, conversationId);
+  await pool.query('DELETE FROM conversations WHERE id = $1', [conversationId]);
+}
+
+export interface PreparedQuestion {
+  workspaceId: string;
+  conversationId: string;
+  question: string;
+  history: ChatTurn[];
+  sources: Source[];
+}
+
+/**
+ * Everything that happens BEFORE the answer starts streaming: check access,
+ * save the question, embed it and search. If any of this fails, the client
+ * gets a normal JSON error instead of a half-open stream.
+ */
+export async function prepareQuestion(
+  workspaceId: string,
+  userId: string,
+  conversationId: string,
+  question: string,
+): Promise<PreparedQuestion> {
+  await requireOwnConversation(workspaceId, userId, conversationId);
+
+  // Earlier turns give the model context for follow-up questions. Only
+  // finished answers are used, newest N, then put back in time order.
+  const { rows: historyRows } = await pool.query<{ role: ChatTurn['role']; content: string }>(
+    `SELECT role, content FROM messages
+     WHERE conversation_id = $1 AND status = 'complete'
+     ORDER BY created_at DESC, id DESC
+     LIMIT $2`,
+    [conversationId, config.ai.historyMessages],
+  );
+  const history = historyRows.reverse().map((row) => ({ role: row.role, text: row.content }));
+
+  await pool.query(
+    `INSERT INTO messages (conversation_id, workspace_id, role, content) VALUES ($1, $2, 'user', $3)`,
+    [conversationId, workspaceId, question],
+  );
+  // The first question becomes the title; every message moves the conversation to the top of the list.
+  await pool.query(`UPDATE conversations SET title = COALESCE(title, left($2, 80)), updated_at = now() WHERE id = $1`, [
+    conversationId,
+    question,
+  ]);
+
+  let embedding: number[];
+  try {
+    embedding = await providers.embedder.embedQuery(question);
+  } catch (err) {
+    logger.error({ err }, 'Embedding the question failed');
+    throw new AppError(503, 'AI_UNAVAILABLE', 'The search service is not available right now. Please try again.');
+  }
+
+  const sources = await searchChunks(workspaceId, embedding, providers.embedder.modelName, config.ai.topK);
+  return { workspaceId, conversationId, question, history, sources };
+}
+
+type Emit = (event: 'token' | 'done' | 'error', data: unknown) => void;
+
+/**
+ * Streams the answer through `emit`, then saves it. Never throws: once the
+ * stream is open, failures are reported as an "error" event instead.
+ */
+export async function streamAnswer(prepared: PreparedQuestion, emit: Emit, signal: AbortSignal): Promise<void> {
+  const started = Date.now();
+  let answer = '';
+  let usage: Usage | undefined;
+  let status: Message['status'] = 'complete';
+  const model = prepared.sources.length ? providers.chat.modelName : null;
+
+  if (!prepared.sources.length) {
+    answer = NOT_FOUND_ANSWER;
+    emit('token', { text: answer });
+  } else {
+    try {
+      const turns: ChatTurn[] = [
+        ...prepared.history,
+        { role: 'user', text: buildQuestionTurn(prepared.question, prepared.sources) },
+      ];
+      for await (const chunk of providers.chat.stream({ system: SYSTEM_PROMPT, turns, signal })) {
+        if (chunk.type === 'text') {
+          answer += chunk.text;
+          emit('token', { text: chunk.text });
+        } else {
+          usage = chunk.usage;
+        }
+      }
+    } catch (err) {
+      if (!signal.aborted) {
+        status = 'error';
+        logger.error({ err, conversationId: prepared.conversationId }, 'The chat model failed while answering');
+      }
+    }
+    if (signal.aborted) status = 'stopped';
+  }
+
+  const citations = parseCitations(answer, prepared.sources.length);
+  try {
+    const { rows } = await pool.query<MessageRow>(
+      `INSERT INTO messages (conversation_id, workspace_id, role, content, status, sources, citations,
+                             model, input_tokens, output_tokens, latency_ms)
+       VALUES ($1, $2, 'assistant', $3, $4, $5, $6, $7, $8, $9, $10)
+       RETURNING id, role, content, status, sources, citations, created_at`,
+      [
+        prepared.conversationId,
+        prepared.workspaceId,
+        answer,
+        status,
+        JSON.stringify(prepared.sources),
+        JSON.stringify(citations),
+        model,
+        usage?.inputTokens ?? null,
+        usage?.outputTokens ?? null,
+        Date.now() - started,
+      ],
+    );
+    if (status === 'error') {
+      emit('error', { code: 'AI_ERROR', message: "The answer couldn't be finished. Please try again." });
+    } else if (status === 'complete') {
+      emit('done', { message: toMessage(rows[0]!) });
+    }
+  } catch (err) {
+    logger.error({ err, conversationId: prepared.conversationId }, 'Saving the answer failed');
+    emit('error', { code: 'INTERNAL_ERROR', message: 'The answer could not be saved.' });
+  }
+}

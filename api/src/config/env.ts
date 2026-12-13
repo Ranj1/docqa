@@ -28,7 +28,27 @@ const envSchema = z.object({
   S3_ACCESS_KEY: z.string().min(1).default('docqa-local-key'),
   S3_SECRET_KEY: z.string().min(1).default('docqa-local-secret'),
   MAX_UPLOAD_MB: z.coerce.number().int().positive().max(500).default(50),
-});
+  // The web app's address. Locally the API lets this site upload straight to the bucket (CORS).
+  WEB_ORIGIN: z.url().default('http://localhost:5173'),
+
+  // Must match the worker's settings, or questions and documents end up in
+  // different "vector spaces" and search returns nonsense.
+  EMBEDDING_PROVIDER: z.enum(['gemini', 'fake']).default('gemini'),
+  EMBEDDING_MODEL: z.string().min(1).default('gemini-embedding-001'),
+  EMBEDDING_DIMENSIONS: z.coerce.number().int().refine((n) => n === 768, 'the database column is vector(768)').default(768),
+
+  CHAT_PROVIDER: z.enum(['gemini', 'fake']).default('gemini'),
+  CHAT_MODEL: z.string().min(1).default('gemini-3.1-flash-lite'),
+  CHAT_MAX_OUTPUT_TOKENS: z.coerce.number().int().positive().default(1024),
+  GEMINI_API_KEY: z.string().optional(),
+
+  // How many chunks to send with each question, and how many earlier messages.
+  RETRIEVAL_TOP_K: z.coerce.number().int().min(1).max(30).default(8),
+  CHAT_HISTORY_MESSAGES: z.coerce.number().int().min(0).max(20).default(6),
+}).refine(
+  (env) => (env.EMBEDDING_PROVIDER !== 'gemini' && env.CHAT_PROVIDER !== 'gemini') || Boolean(env.GEMINI_API_KEY),
+  { path: ['GEMINI_API_KEY'], message: 'is empty. Add it to .env, or set EMBEDDING_PROVIDER=fake and CHAT_PROVIDER=fake' },
+);
 
 // Fail fast: if any setting is missing or wrong, stop at startup with a clear
 // message instead of failing later in the middle of a request.
@@ -70,6 +90,18 @@ export const config = {
     secretAccessKey: env.S3_SECRET_KEY,
     maxUploadBytes: env.MAX_UPLOAD_MB * 1024 * 1024,
     uploadUrlTtlSeconds: 15 * 60,
+    webOrigin: env.WEB_ORIGIN.replace(/\/$/, ''),
+  },
+  ai: {
+    geminiApiKey: env.GEMINI_API_KEY ?? '',
+    embeddingProvider: env.EMBEDDING_PROVIDER,
+    embeddingModel: env.EMBEDDING_MODEL,
+    embeddingDimensions: env.EMBEDDING_DIMENSIONS,
+    chatProvider: env.CHAT_PROVIDER,
+    chatModel: env.CHAT_MODEL,
+    chatMaxOutputTokens: env.CHAT_MAX_OUTPUT_TOKENS,
+    topK: env.RETRIEVAL_TOP_K,
+    historyMessages: env.CHAT_HISTORY_MESSAGES,
   },
 } as const;
 

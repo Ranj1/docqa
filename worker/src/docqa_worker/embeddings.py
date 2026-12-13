@@ -6,10 +6,9 @@ switching from Gemini to another provider means writing one new class here.
 
 from __future__ import annotations
 
-import hashlib
 import logging
 import math
-import random
+import re
 import time
 from typing import Protocol
 
@@ -55,8 +54,8 @@ class GeminiEmbedder:
 
     def _embed_batch(self, batch: list[str]) -> list[list[float]]:
         config = genai_types.EmbedContentConfig(
-            # Documents and questions are embedded a little differently.
-            # Questions will use RETRIEVAL_QUERY (Phase 3).
+            # Documents and questions are embedded a little differently:
+            # the API embeds questions with RETRIEVAL_QUERY.
             task_type="RETRIEVAL_DOCUMENT",
             output_dimensionality=self.dimensions,
         )
@@ -77,26 +76,56 @@ class GeminiEmbedder:
         raise AssertionError("unreachable")
 
 
-class FakeEmbedder:
-    """Same text -> same vector, with no network. For tests and offline work.
-    The vectors carry no meaning, so search results will be random."""
+# Common words that carry no meaning for search. Same list as the API's.
+STOPWORDS = frozenset(
+    "a an and are as at be by for from has have how i in is it of on or that the this to was what when "
+    "where which who why will with you your".split()
+)
 
-    def __init__(self, dimensions: int = 768, model_name: str = "fake-embedding") -> None:
-        self.model_name = model_name
+
+def words_of(text: str) -> list[str]:
+    # [^\W_] = letters and digits in any language (\w minus the underscore).
+    return [word for word in re.findall(r"[^\W_]+", text.lower()) if word not in STOPWORDS]
+
+
+def fnv1a(word: str) -> int:
+    """FNV-1a: a tiny, well-known hash. Written the same way in the API, byte for byte."""
+    value = 0x811C9DC5
+    for byte in word.encode("utf-8"):
+        value ^= byte
+        value = (value * 0x01000193) & 0xFFFFFFFF
+    return value
+
+
+class HashingEmbedder:
+    """A fake embedding for tests and offline work: the "hashing trick".
+
+    Each word is hashed to one of 768 positions and counted, so texts that
+    share words get similar vectors. It understands no meaning ("refund" and
+    "money back" don't match), but keyword search works with no network.
+    The API uses exactly the same algorithm for questions, so the two agree.
+    """
+
+    def __init__(self, dimensions: int = 768) -> None:
+        self.model_name = "fake-hashing-v1"
         self.dimensions = dimensions
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        return [self._vector(text) for text in texts]
+        return [self.embed(text) for text in texts]
 
-    def _vector(self, text: str) -> list[float]:
-        seed = int.from_bytes(hashlib.sha256(text.encode()).digest()[:8], "big")
-        rng = random.Random(seed)
-        return normalize([rng.gauss(0, 1) for _ in range(self.dimensions)])
+    def embed(self, text: str) -> list[float]:
+        vector = [0.0] * self.dimensions
+        words = words_of(text)
+        for word in words:
+            vector[fnv1a(word) % self.dimensions] += 1
+        if not words:
+            vector[0] = 1.0  # a text with no words still needs a direction
+        return normalize(vector)
 
 
 def build_embedder(settings: Settings) -> EmbeddingProvider:
     if settings.embedding_provider == "fake":
-        return FakeEmbedder(settings.embedding_dimensions)
+        return HashingEmbedder(settings.embedding_dimensions)
     assert settings.gemini_api_key is not None  # checked in Settings
     return GeminiEmbedder(
         api_key=settings.gemini_api_key.get_secret_value(),

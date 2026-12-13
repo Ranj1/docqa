@@ -8,8 +8,8 @@ Built in phases. Each phase works end to end before the next starts.
 | --- | --- | --- |
 | 1. Foundations | Project setup, Postgres, migrations, sign-up and login, workspaces and roles | Done |
 | 2. Upload pipeline | File storage, queue, Python worker, parsing, chunking, embeddings | Done |
-| 3. Ask | Search, prompt, streaming answers, citations, React UI | Next |
-| 4. Teams and safety | Row-Level Security, rate limits, file checks, cleanup jobs | |
+| 3. Ask | Search, prompt, streaming answers, citations, React UI | Done |
+| 4. Teams and safety | Row-Level Security, rate limits, file checks, cleanup jobs | Next |
 | 5. Answer quality | Evals, hybrid search, reranking, more file types, OCR | |
 | 6. Production | Caching, monitoring, load tests, CI/CD, AWS | |
 
@@ -26,6 +26,22 @@ Worker: download -> check real file type -> read text -> split into chunks
 ```
 
 The API never handles the file's bytes. The worker retries temporary failures (after 10 s, 1 min, 5 min); after that the job goes to a dead-letter queue.
+
+## How a question is answered
+
+```
+Browser ──"How long do refunds take?"──> API
+API: save the question -> embed it (Gemini, RETRIEVAL_QUERY)
+     -> find the 8 closest chunks in THIS workspace (pgvector, ready documents only)
+     -> nothing found? send a fixed "I couldn't find this" answer, no model call
+     -> prompt = rules + numbered sources + last 6 messages + the question
+     -> Gemini streams the answer
+Browser <──── event: sources  (the numbered chunks, shown in the Margin)
+        <──── event: token    (pieces of the answer, many times)
+        <──── event: done     (the saved message with its citations [1] [2])
+```
+
+The answer streams over SSE (Server-Sent Events) on the same POST request. If the browser closes the stream, the API stops the model and saves the answer as `stopped`.
 
 ## What you need
 
@@ -53,19 +69,27 @@ cd api
 npm install
 npm run migrate        # dev database
 npm run migrate:test   # test database
-npm test               # 58 tests
+npm test               # 75 tests
 
 # 5. Worker: install packages and run the tests
 cd ../worker
 uv sync
-uv run pytest          # 36 tests
+uv run pytest          # 40 tests
 
-# 6. Start both, each in its own terminal
+# 6. Web app: install packages and check the types
+cd ../web
+npm install
+npm run typecheck
+
+# 7. Start all three, each in its own terminal
 cd api && npm run dev              # terminal 1: http://localhost:4000
 cd worker && uv run docqa-worker   # terminal 2
+cd web && npm run dev              # terminal 3: open http://localhost:5173
 ```
 
-Check the API with `curl localhost:4000/health/ready`. To try requests by hand, open `api/requests.http` in VS Code with the REST Client extension: steps 9 to 14 upload a sample file and watch it become `ready`.
+Open http://localhost:5173, create an account, create a workspace, add a document, wait for it to show its chunk count, and ask a question. Click a red note number to see its passage in the Margin.
+
+Check the API with `curl localhost:4000/health/ready`. To try requests by hand, open `api/requests.http` in VS Code with the REST Client extension: steps 9 to 14 upload a sample file, steps 15 to 20 ask questions.
 
 Useful pages while it runs:
 
@@ -84,19 +108,30 @@ In the `api` folder:
 | `npm run migrate` | Apply new migrations to the dev database |
 | `npm run build` then `npm start` | Build and run the production version |
 
+In the `web` folder:
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the web app on http://localhost:5173. It passes `/api` requests to the API on port 4000 |
+| `API_URL=http://localhost:4300 npm run dev` | Same, with the API on another port |
+| `npm run typecheck` | Check TypeScript types |
+| `npm run build` | Build the production files into `web/dist` |
+
 In the `worker` folder:
 
 | Command | What it does |
 | --- | --- |
 | `uv run docqa-worker` | Start the worker. Ctrl+C finishes the current job, then stops |
 | `uv run pytest` | Run all worker tests |
-| `EMBEDDING_PROVIDER=fake uv run docqa-worker` | Run without Gemini (meaningless vectors, for offline testing) |
+| `EMBEDDING_PROVIDER=fake uv run docqa-worker` | Run without Gemini (simple word-count vectors, for offline testing) |
+
+To run everything without Gemini, start the worker as above and the API with `EMBEDDING_PROVIDER=fake CHAT_PROVIDER=fake npm run dev`. The fake answer just repeats the first sentence of the best source.
 
 From the project root:
 
 | Command | What it does |
 | --- | --- |
-| `docker compose up -d postgres rabbitmq seaweedfs` | Start what Phase 2 needs |
+| `docker compose up -d postgres rabbitmq seaweedfs` | Start the services the app needs |
 | `docker compose ps` | See what is running |
 | `docker compose down` | Stop everything (data is kept) |
 | `docker compose down -v` | Stop everything and **delete all data** |
@@ -124,6 +159,11 @@ All routes start with `/api/v1`. Routes with a role need `Authorization: Bearer 
 | GET | /workspaces/:wid/documents | List documents with their status, newest first | Viewer and above |
 | GET | /workspaces/:wid/documents/:did | One document and its status | Viewer and above |
 | DELETE | /workspaces/:wid/documents/:did | Delete the document, its chunks and its file | The uploader, admin, owner |
+| POST | /workspaces/:wid/conversations | Start a conversation | Viewer and above |
+| GET | /workspaces/:wid/conversations | My conversations in this workspace, newest first | Viewer and above |
+| GET | /workspaces/:wid/conversations/:cid/messages | All messages, with sources and citations | Its creator |
+| POST | /workspaces/:wid/conversations/:cid/messages | Ask a question. The answer streams back as SSE events: `sources`, `token`, `done` or `error` | Its creator |
+| DELETE | /workspaces/:wid/conversations/:cid | Delete a conversation and its messages | Its creator |
 
 **Rules:**
 
@@ -131,6 +171,9 @@ All routes start with `/api/v1`. Routes with a role need `Authorization: Bearer 
 - One user can't create two workspaces with the same name (letter case ignored).
 - Uploads: PDF, DOCX, TXT and MD, up to 50 MB (`MAX_UPLOAD_MB`).
 - Document status: `uploading` -> `queued` -> `processing` -> `ready`, or `failed` with an `errorMessage` that says why.
+- Conversations are private: only the person who started one can see it (everyone else gets 404).
+- Answers use only `ready` documents of this workspace, made with the same embedding model as the question.
+- Answer status: `complete`, `stopped` (the browser closed the stream) or `error` (the model failed part way).
 
 **Errors** always look like this:
 
@@ -161,9 +204,20 @@ docqa/
 │   │   ├── documents/        Upload, complete, list, delete
 │   │   ├── storage/s3.ts     Pre-signed URLs, file checks
 │   │   ├── queue/            Sends jobs to RabbitMQ (with confirms)
+│   │   ├── ai/               Gemini embeddings and chat (and fakes for tests)
+│   │   ├── chat/             Search, prompt, SSE streaming, conversations
 │   │   ├── middleware/       requireAuth, requireWorkspaceRole, error handler
 │   │   └── lib/              Errors, roles, logger
 │   └── test/                 Integration tests against real services
+├── web/                      React + TypeScript + Vite
+│   ├── vite.config.ts        Dev server; passes /api to the API (no CORS needed)
+│   └── src/
+│       ├── api/              fetch wrapper: access token in memory, one refresh at a time
+│       ├── auth/             Logged-in user, login, signup, logout
+│       ├── lib/              SSE reader, upload with progress
+│       ├── pages/            Login, workspaces, one workspace
+│       ├── components/       Library (documents), conversation, Margin (sources)
+│       └── styles.css        The whole look, with CSS variables
 └── worker/                   Python: turns uploaded files into searchable chunks
     ├── pyproject.toml        Packages (managed with uv)
     ├── src/docqa_worker/
@@ -190,5 +244,9 @@ docqa/
 - **Uploads fail with a connection error:** SeaweedFS isn't running (`docker compose up -d seaweedfs`), or another program uses port 8333 or 8888.
 - **Tests fail with `database "docqa_test" does not exist`:** the test database is created only when the Postgres volume is first made. Run `docker compose exec postgres createdb -U docqa docqa_test`, then `npm run migrate:test`.
 - **"Migration ... was changed after it was applied":** never edit a migration that already ran. Put the change in a new file.
+- **Every answer says "I couldn't find anything":** the documents aren't `ready` yet, or they were processed with a different embedding model. Chunks made with `EMBEDDING_PROVIDER=fake` can't be found by Gemini questions (and the other way round). Delete and upload them again with the worker on Gemini.
+- **Asking returns `AI_UNAVAILABLE` (503):** Gemini didn't answer, often the free-tier rate limit. Wait a minute and try again.
+- **The web page says "Can't reach the server":** the API isn't running on port 4000. Start it (`cd api && npm run dev`), or run the web app with `API_URL` set to the right address.
+- **A document stays `uploading`, or the page says "Couldn't send the file to storage":** the browser couldn't send the file to SeaweedFS. Check that SeaweedFS is running (`docker compose ps`). When the API starts, it adds a CORS rule to the bucket that allows uploads from `WEB_ORIGIN` (default http://localhost:5173). If you open the web app at another address, set `WEB_ORIGIN` in `.env` and restart the API. On real S3 the same rule is set with infrastructure tools.
 
 `.env` is in `.gitignore`, so your secrets stay out of Git. Run `git status` before every commit to check.

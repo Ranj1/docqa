@@ -4,20 +4,20 @@ import pytest
 from conftest import DOCX_MIME, PDF_MIME, document_row, make_docx, make_pdf
 
 from docqa_worker.db import Repository
-from docqa_worker.embeddings import FakeEmbedder
+from docqa_worker.embeddings import HashingEmbedder
 from docqa_worker.errors import PermanentError
 from docqa_worker.pipeline import IngestJob, Outcome, Pipeline, TemporaryFailure
 from docqa_worker.storage import FileStorage
 
 
-class BrokenEmbedder(FakeEmbedder):
+class BrokenEmbedder(HashingEmbedder):
     def embed_documents(self, texts):
         raise ConnectionError("embedding service unreachable")
 
 
 @pytest.fixture
 def pipeline(settings):
-    return Pipeline(settings, Repository(settings.database_url), FileStorage(settings), FakeEmbedder())
+    return Pipeline(settings, Repository(settings.database_url), FileStorage(settings), HashingEmbedder())
 
 
 def job_for(doc: dict) -> IngestJob:
@@ -48,7 +48,7 @@ def test_a_pdf_becomes_ready_with_page_numbered_chunks(pipeline, db, make_docume
     assert len(chunks) == row["chunk_count"] > 3
     assert chunks[0][2] == 1 and chunks[-1][3] == 3  # first chunk starts on page 1, last ends on page 3
     assert {c[4] for c in chunks} == {doc["workspace_id"]}
-    assert {c[5] for c in chunks} == {"fake-embedding"}
+    assert {c[5] for c in chunks} == {"fake-hashing-v1"}
     assert {c[6] for c in chunks} == {768}
 
     jobs = db.execute("SELECT attempt, status FROM ingestion_jobs WHERE document_id = %s", (doc["document_id"],)).fetchall()

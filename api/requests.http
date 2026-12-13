@@ -9,6 +9,7 @@
 @token = {{login.response.body.accessToken}}
 @wid = {{workspace.response.body.workspace.id}}
 @docid = {{newdoc.response.body.document.id}}
+@cid = {{conversation.response.body.conversation.id}}
 
 ### 1. Sign up
 # @name signup
@@ -94,5 +95,36 @@ Authorization: Bearer {{token}}
 DELETE {{base}}/workspaces/{{wid}}/documents/{{docid}}
 Authorization: Bearer {{token}}
 
-### 15. Log out
+# ---- Asking questions (Phase 3) ----
+# Upload a document first (steps 9 to 12) and wait until it is "ready".
+
+### 15. Start a conversation
+# @name conversation
+POST {{base}}/workspaces/{{wid}}/conversations
+Authorization: Bearer {{token}}
+
+### 16. Ask a question. The answer streams back as events:
+###     sources (what was found), many tokens (the answer, piece by piece), then done (with citations)
+POST {{base}}/workspaces/{{wid}}/conversations/{{cid}}/messages
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "content": "How long do refunds take, and how are they paid back?" }
+
+### 17. Ask a follow-up: the earlier question and answer are sent along as history
+POST {{base}}/workspaces/{{wid}}/conversations/{{cid}}/messages
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "content": "And what happens if an invoice is paid late?" }
+
+### 18. Read the whole conversation, with the sources of each answer
+GET {{base}}/workspaces/{{wid}}/conversations/{{cid}}/messages
+Authorization: Bearer {{token}}
+
+### 19. My conversations in this workspace, most recent first
+GET {{base}}/workspaces/{{wid}}/conversations
+Authorization: Bearer {{token}}
+
+### 20. Log out
 POST {{base}}/auth/logout

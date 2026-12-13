@@ -13,12 +13,12 @@ from conftest import document_row
 
 from docqa_worker.consumer import Worker, dead_queue_name, declare_queues, retry_queue_name
 from docqa_worker.db import Repository
-from docqa_worker.embeddings import FakeEmbedder
+from docqa_worker.embeddings import HashingEmbedder
 from docqa_worker.pipeline import Pipeline
 from docqa_worker.storage import FileStorage
 
 
-class FlakyEmbedder(FakeEmbedder):
+class FlakyEmbedder(HashingEmbedder):
     """Fails the first `failures` calls, then works."""
 
     def __init__(self, failures: int) -> None:
@@ -32,7 +32,7 @@ class FlakyEmbedder(FakeEmbedder):
         return super().embed_documents(texts)
 
 
-class SlowEmbedder(FakeEmbedder):
+class SlowEmbedder(HashingEmbedder):
     def embed_documents(self, texts):
         time.sleep(1.5)
         return super().embed_documents(texts)
@@ -115,7 +115,7 @@ def test_a_job_from_the_queue_makes_the_document_ready(settings, db, make_docume
         await publish(settings, job_body(doc))
         await wait_until(lambda: document_row(db, doc["document_id"])["status"] == "ready")
 
-    asyncio.run(run_scenario(settings, FakeEmbedder(), scenario))
+    asyncio.run(run_scenario(settings, HashingEmbedder(), scenario))
     assert attempts(db, doc["document_id"]) == [(1, "succeeded")]
 
 
@@ -164,7 +164,7 @@ def test_an_unreadable_message_goes_straight_to_the_dead_letter_queue(settings, 
             await asyncio.sleep(0.1)
         raise AssertionError("nothing reached the dead-letter queue")
 
-    asyncio.run(run_scenario(settings, FakeEmbedder(), scenario))
+    asyncio.run(run_scenario(settings, HashingEmbedder(), scenario))
 
 
 def test_stopping_the_worker_lets_the_running_job_finish(settings, db, make_document):

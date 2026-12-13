@@ -21,6 +21,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1189.0",
     "@aws-sdk/s3-request-presigner": "^3.1189.0",
+    "@google/genai": "^3.9.0",
     "amqplib": "^2.4.4",
     "argon2": "^0.45.2",
     "cookie-parser": "^1.4.7",
