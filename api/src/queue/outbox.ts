@@ -1,4 +1,5 @@
 import { pool, type Queryable } from '../db/pool.js';
+import { describeError } from '../lib/errors.js';
 import { logger } from '../lib/logger.js';
 import { publishIngestJob, type IngestJob } from './ingestQueue.js';
 
@@ -65,15 +66,16 @@ export async function relayOutbox(options: { limit?: number; onlyId?: string } =
         );
         result.sent++;
       } catch (err) {
+        const reason = describeError(err);
         const waitSeconds = Math.min(2 ** row.attempts, 60);
         await client.query(
           `UPDATE outbox SET attempts = attempts + 1, last_error = $2,
                   available_at = now() + make_interval(secs => $3)
            WHERE id = $1`,
-          [row.id, (err as Error).message, waitSeconds],
+          [row.id, reason, waitSeconds],
         );
         result.failed++;
-        logger.warn({ err: (err as Error).message, outboxId: row.id }, `Could not send a job; next try in ${waitSeconds}s`);
+        logger.warn({ err: reason, outboxId: row.id }, `Could not send a job; next try in ${waitSeconds}s`);
         break;
       }
     }

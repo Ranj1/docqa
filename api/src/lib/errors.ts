@@ -28,3 +28,22 @@ export const PG_UNIQUE_VIOLATION = '23505';
 export function isPgError(err: unknown, code: string): boolean {
   return typeof err === 'object' && err !== null && 'code' in err && (err as { code: unknown }).code === code;
 }
+
+/**
+ * A readable one-line description of anything that was thrown, for logs and
+ * for error columns (outbox.last_error, job_runs.error).
+ *
+ * Don't use err.message for that: when `localhost` has two addresses (IPv6
+ * ::1 and IPv4 127.0.0.1, as on macOS), a failed connect tries both and
+ * throws ONE AggregateError whose message is EMPTY. The real reasons are
+ * inside it, one per address.
+ */
+export function describeError(err: unknown): string {
+  if (err instanceof AggregateError && !err.message && err.errors.length > 0) {
+    return [...new Set(err.errors.map(describeError))].join('; ');
+  }
+  if (err instanceof Error) {
+    return err.message || (err as NodeJS.ErrnoException).code || err.name;
+  }
+  return String(err);
+}

@@ -117,7 +117,9 @@ describe('the outbox', () => {
 
     const [waiting] = await outboxRows();
     expect(waiting).toMatchObject({ attempts: 1, published_at: null });
-    expect(waiting!.last_error).toBeTruthy();
+    // The real reason, readable, even on a machine where localhost has two
+    // addresses (macOS): there Node reports a connect error with an EMPTY message.
+    expect(waiting!.last_error).toMatch(/ECONNREFUSED/);
     expect(waiting!.wait_seconds).toBeGreaterThan(0); // backoff: not retried at once
 
     // A retry before the wait is over does nothing.

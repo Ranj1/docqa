@@ -11,7 +11,7 @@
 ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-queue-FF6600?logo=rabbitmq&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-rate_limits-DC382D?logo=redis&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-embeddings_%26_answers-8E75B2?logo=googlegemini&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-156_passing-2EA44F)
+![Tests](https://img.shields.io/badge/tests-158_passing-2EA44F)
 
 <img src="docs/images/login-demo.webp" alt="DocQA login page: a live demo answers 'What is the hotel limit per night in Pune?' and shows the cited passage from page 2 of a PDF" width="820">
 
@@ -237,7 +237,7 @@ More: [all settings and commands](docs/configuration.md) · [if something goes w
 ## Testing
 
 ```bash
-cd api && npm test          # 116 tests
+cd api && npm test          # 118 tests
 cd worker && uv run pytest  # 40 tests
 ```
 

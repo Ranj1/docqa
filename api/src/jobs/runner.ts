@@ -1,4 +1,5 @@
 import { pool } from '../db/pool.js';
+import { describeError } from '../lib/errors.js';
 import { logger } from '../lib/logger.js';
 import { CLEANUP_JOBS, settingsFromConfig, type CleanupSettings, type JobResult } from './cleanup.js';
 
@@ -46,7 +47,7 @@ async function recordRun(name: string, job: () => Promise<JobResult>): Promise<J
     if (Object.values(result).some((n) => n > 0)) logger.info({ job: name, ...result }, 'Cleanup job did work');
     return result;
   } catch (err) {
-    const message = (err as Error).message;
+    const message = describeError(err);
     await pool.query('UPDATE job_runs SET finished_at = now(), error = $2 WHERE id = $1', [runId, message]);
     logger.error({ err, job: name }, 'Cleanup job failed');
     return { error: message };

@@ -20,6 +20,7 @@ import { createHash } from 'node:crypto';
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import pg from 'pg';
+import { describeError } from '../lib/errors.js';
 
 const MIGRATIONS_DIR = fileURLToPath(new URL('../../migrations/', import.meta.url));
 const FILE_PATTERN = /^\d{3}_[a-z0-9_]+\.sql$/;
@@ -73,7 +74,7 @@ export async function runMigrations(connectionString: string, log: Log = console
         await client.query('COMMIT');
       } catch (err) {
         await client.query('ROLLBACK');
-        throw new Error(`Migration ${file} failed: ${(err as Error).message}`, { cause: err });
+        throw new Error(`Migration ${file} failed: ${describeError(err)}`, { cause: err });
       }
       newlyApplied.push(file);
     }
@@ -99,8 +100,16 @@ if (isMainModule) {
     process.exit(1);
   }
 
-  runMigrations(url).catch((err: Error) => {
-    console.error(err.message);
+  runMigrations(url).catch((err: Error & { code?: string }) => {
+    // "Can't connect" arrives as an AggregateError (one error per address
+    // tried, IPv6 and IPv4) whose message is empty, so say it in words.
+    if (err.code === 'ECONNREFUSED') {
+      console.error(
+        `Can't reach Postgres at ${new URL(url).host}. Is it running? Try: docker compose up -d postgres`,
+      );
+    } else {
+      console.error(describeError(err));
+    }
     process.exit(1);
   });
 }
