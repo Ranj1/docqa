@@ -1,5 +1,5 @@
 import { config } from '../config/env.js';
-import { pool } from '../db/pool.js';
+import { withWorkspace, type Queryable } from '../db/pool.js';
 import { AppError, notFound } from '../lib/errors.js';
 import { logger } from '../lib/logger.js';
 import type { ChatTurn, Usage } from '../ai/chat.js';
@@ -52,28 +52,37 @@ const toConversation = (row: { id: string; title: string | null; created_at: Dat
 });
 
 export async function createConversation(workspaceId: string, userId: string): Promise<Conversation> {
-  const { rows } = await pool.query(
-    `INSERT INTO conversations (workspace_id, user_id) VALUES ($1, $2)
-     RETURNING id, title, created_at, updated_at`,
-    [workspaceId, userId],
+  const { rows } = await withWorkspace(workspaceId, (client) =>
+    client.query(
+      `INSERT INTO conversations (workspace_id, user_id) VALUES ($1, $2)
+       RETURNING id, title, created_at, updated_at`,
+      [workspaceId, userId],
+    ),
   );
   return toConversation(rows[0]);
 }
 
 export async function listConversations(workspaceId: string, userId: string): Promise<Conversation[]> {
-  const { rows } = await pool.query(
-    `SELECT id, title, created_at, updated_at FROM conversations
-     WHERE workspace_id = $1 AND user_id = $2
-     ORDER BY updated_at DESC
-     LIMIT 100`,
-    [workspaceId, userId],
+  const { rows } = await withWorkspace(workspaceId, (client) =>
+    client.query(
+      `SELECT id, title, created_at, updated_at FROM conversations
+       WHERE workspace_id = $1 AND user_id = $2
+       ORDER BY updated_at DESC
+       LIMIT 100`,
+      [workspaceId, userId],
+    ),
   );
   return rows.map(toConversation);
 }
 
 /** A conversation is private: only the user who started it can use it. Others get 404. */
-async function requireOwnConversation(workspaceId: string, userId: string, conversationId: string): Promise<void> {
-  const { rowCount } = await pool.query(
+async function requireOwnConversation(
+  client: Queryable,
+  workspaceId: string,
+  userId: string,
+  conversationId: string,
+): Promise<void> {
+  const { rowCount } = await client.query(
     'SELECT 1 FROM conversations WHERE id = $1 AND workspace_id = $2 AND user_id = $3',
     [conversationId, workspaceId, userId],
   );
@@ -81,18 +90,22 @@ async function requireOwnConversation(workspaceId: string, userId: string, conve
 }
 
 export async function listMessages(workspaceId: string, userId: string, conversationId: string): Promise<Message[]> {
-  await requireOwnConversation(workspaceId, userId, conversationId);
-  const { rows } = await pool.query<MessageRow>(
-    `SELECT id, role, content, status, sources, citations, created_at
-     FROM messages WHERE conversation_id = $1 ORDER BY created_at, id`,
-    [conversationId],
-  );
+  const { rows } = await withWorkspace(workspaceId, async (client) => {
+    await requireOwnConversation(client, workspaceId, userId, conversationId);
+    return client.query<MessageRow>(
+      `SELECT id, role, content, status, sources, citations, created_at
+       FROM messages WHERE conversation_id = $1 ORDER BY created_at, id`,
+      [conversationId],
+    );
+  });
   return rows.map(toMessage);
 }
 
 export async function deleteConversation(workspaceId: string, userId: string, conversationId: string): Promise<void> {
-  await requireOwnConversation(workspaceId, userId, conversationId);
-  await pool.query('DELETE FROM conversations WHERE id = $1', [conversationId]);
+  await withWorkspace(workspaceId, async (client) => {
+    await requireOwnConversation(client, workspaceId, userId, conversationId);
+    await client.query('DELETE FROM conversations WHERE id = $1', [conversationId]);
+  });
 }
 
 export interface PreparedQuestion {
@@ -114,28 +127,32 @@ export async function prepareQuestion(
   conversationId: string,
   question: string,
 ): Promise<PreparedQuestion> {
-  await requireOwnConversation(workspaceId, userId, conversationId);
+  // Check access, read the history and save the question in one transaction.
+  // The AI calls below stay outside it, so no transaction waits on the network.
+  const history = await withWorkspace(workspaceId, async (client) => {
+    await requireOwnConversation(client, workspaceId, userId, conversationId);
 
-  // Earlier turns give the model context for follow-up questions. Only
-  // finished answers are used, newest N, then put back in time order.
-  const { rows: historyRows } = await pool.query<{ role: ChatTurn['role']; content: string }>(
-    `SELECT role, content FROM messages
-     WHERE conversation_id = $1 AND status = 'complete'
-     ORDER BY created_at DESC, id DESC
-     LIMIT $2`,
-    [conversationId, config.ai.historyMessages],
-  );
-  const history = historyRows.reverse().map((row) => ({ role: row.role, text: row.content }));
+    // Earlier turns give the model context for follow-up questions. Only
+    // finished answers are used, newest N, then put back in time order.
+    const { rows } = await client.query<{ role: ChatTurn['role']; content: string }>(
+      `SELECT role, content FROM messages
+       WHERE conversation_id = $1 AND status = 'complete'
+       ORDER BY created_at DESC, id DESC
+       LIMIT $2`,
+      [conversationId, config.ai.historyMessages],
+    );
 
-  await pool.query(
-    `INSERT INTO messages (conversation_id, workspace_id, role, content) VALUES ($1, $2, 'user', $3)`,
-    [conversationId, workspaceId, question],
-  );
-  // The first question becomes the title; every message moves the conversation to the top of the list.
-  await pool.query(`UPDATE conversations SET title = COALESCE(title, left($2, 80)), updated_at = now() WHERE id = $1`, [
-    conversationId,
-    question,
-  ]);
+    await client.query(
+      `INSERT INTO messages (conversation_id, workspace_id, role, content) VALUES ($1, $2, 'user', $3)`,
+      [conversationId, workspaceId, question],
+    );
+    // The first question becomes the title; every message moves the conversation to the top of the list.
+    await client.query(
+      `UPDATE conversations SET title = COALESCE(title, left($2, 80)), updated_at = now() WHERE id = $1`,
+      [conversationId, question],
+    );
+    return rows.reverse().map((row) => ({ role: row.role, text: row.content }));
+  });
 
   let embedding: number[];
   try {
@@ -190,23 +207,25 @@ export async function streamAnswer(prepared: PreparedQuestion, emit: Emit, signa
 
   const citations = parseCitations(answer, prepared.sources.length);
   try {
-    const { rows } = await pool.query<MessageRow>(
-      `INSERT INTO messages (conversation_id, workspace_id, role, content, status, sources, citations,
-                             model, input_tokens, output_tokens, latency_ms)
-       VALUES ($1, $2, 'assistant', $3, $4, $5, $6, $7, $8, $9, $10)
-       RETURNING id, role, content, status, sources, citations, created_at`,
-      [
-        prepared.conversationId,
-        prepared.workspaceId,
-        answer,
-        status,
-        JSON.stringify(prepared.sources),
-        JSON.stringify(citations),
-        model,
-        usage?.inputTokens ?? null,
-        usage?.outputTokens ?? null,
-        Date.now() - started,
-      ],
+    const { rows } = await withWorkspace(prepared.workspaceId, (client) =>
+      client.query<MessageRow>(
+        `INSERT INTO messages (conversation_id, workspace_id, role, content, status, sources, citations,
+                               model, input_tokens, output_tokens, latency_ms)
+         VALUES ($1, $2, 'assistant', $3, $4, $5, $6, $7, $8, $9, $10)
+         RETURNING id, role, content, status, sources, citations, created_at`,
+        [
+          prepared.conversationId,
+          prepared.workspaceId,
+          answer,
+          status,
+          JSON.stringify(prepared.sources),
+          JSON.stringify(citations),
+          model,
+          usage?.inputTokens ?? null,
+          usage?.outputTokens ?? null,
+          Date.now() - started,
+        ],
+      ),
     );
     if (status === 'error') {
       emit('error', { code: 'AI_ERROR', message: "The answer couldn't be finished. Please try again." });

@@ -31,6 +31,33 @@ const envSchema = z.object({
   // The web app's address. Locally the API lets this site upload straight to the bucket (CORS).
   WEB_ORIGIN: z.url().default('http://localhost:5173'),
 
+  // Redis: rate limits (Phase 4). Keys start with the prefix, so tests and
+  // other apps sharing the same Redis never touch our keys.
+  REDIS_URL: z.string().min(1).default('redis://localhost:6379'),
+  // How many proxies (load balancer, nginx) sit in front of the API. Needed to
+  // read the real client IP from X-Forwarded-For. 0 = none (local development).
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+  REDIS_KEY_PREFIX: z.string().default('docqa:'),
+  RATE_LIMIT_ASK_PER_MINUTE: z.coerce.number().int().positive().default(10),
+  RATE_LIMIT_UPLOADS_PER_HOUR: z.coerce.number().int().positive().default(30),
+  RATE_LIMIT_LOGINS_PER_15_MIN: z.coerce.number().int().positive().default(10),
+
+  // Outbox relay (Phase 4): how often the API sends waiting jobs to RabbitMQ.
+  OUTBOX_POLL_MS: z.coerce.number().int().min(100).default(1000),
+
+  // Cleanup jobs (Phase 4). They run inside the API every JOBS_INTERVAL_SECONDS.
+  // A lock in Postgres makes sure only one API server runs them at a time.
+  JOBS_ENABLED: z.stringbool().default(true),
+  JOBS_INTERVAL_SECONDS: z.coerce.number().int().min(5).default(60),
+  // An upload link lasts 15 minutes, so after 20 an "uploading" row is stuck.
+  STUCK_UPLOAD_MINUTES: z.coerce.number().int().positive().default(20),
+  STUCK_PROCESSING_MINUTES: z.coerce.number().int().positive().default(30),
+  MAX_PROCESSING_ATTEMPTS: z.coerce.number().int().positive().default(5),
+  // How long after a delete the files and rows are really removed.
+  PURGE_AFTER_MINUTES: z.coerce.number().int().min(0).default(1),
+  // A file in storage with no document row is removed once it is this old.
+  ORPHAN_FILE_HOURS: z.coerce.number().int().positive().default(24),
+
   // Must match the worker's settings, or questions and documents end up in
   // different "vector spaces" and search returns nonsense.
   EMBEDDING_PROVIDER: z.enum(['gemini', 'fake']).default('gemini'),
@@ -91,6 +118,38 @@ export const config = {
     maxUploadBytes: env.MAX_UPLOAD_MB * 1024 * 1024,
     uploadUrlTtlSeconds: 15 * 60,
     webOrigin: env.WEB_ORIGIN.replace(/\/$/, ''),
+  },
+  trustProxyHops: env.TRUST_PROXY_HOPS,
+  redis: {
+    url: env.REDIS_URL,
+    prefix: env.REDIS_KEY_PREFIX,
+  },
+  /**
+   * Token buckets: "capacity" requests are allowed at once, and the bucket
+   * refills completely over "windowMs". So 10 per minute = a burst of up to
+   * 10, then one more every 6 seconds.
+   */
+  rateLimits: {
+    ask: { capacity: env.RATE_LIMIT_ASK_PER_MINUTE, windowMs: 60_000 },
+    upload: { capacity: env.RATE_LIMIT_UPLOADS_PER_HOUR, windowMs: 60 * 60_000 },
+    // Logins per email (someone guessing one account's password), and
+    // logins + signups per IP address (someone trying many accounts). The IP
+    // limit is 5x looser, because a whole office can share one IP address.
+    loginEmail: { capacity: env.RATE_LIMIT_LOGINS_PER_15_MIN, windowMs: 15 * 60_000 },
+    authIp: { capacity: env.RATE_LIMIT_LOGINS_PER_15_MIN * 5, windowMs: 15 * 60_000 },
+  },
+  outbox: {
+    pollMs: env.OUTBOX_POLL_MS,
+  },
+  jobs: {
+    enabled: env.JOBS_ENABLED,
+    intervalMs: env.JOBS_INTERVAL_SECONDS * 1000,
+    stuckUploadMs: env.STUCK_UPLOAD_MINUTES * 60_000,
+    stuckProcessingMs: env.STUCK_PROCESSING_MINUTES * 60_000,
+    maxProcessingAttempts: env.MAX_PROCESSING_ATTEMPTS,
+    purgeAfterMs: env.PURGE_AFTER_MINUTES * 60_000,
+    orphanFileMs: env.ORPHAN_FILE_HOURS * 60 * 60_000,
+    batchSize: 50,
   },
   ai: {
     geminiApiKey: env.GEMINI_API_KEY ?? '',

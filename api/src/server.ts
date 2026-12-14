@@ -1,8 +1,11 @@
 import { createApp } from './app.js';
 import { config } from './config/env.js';
 import { pool } from './db/pool.js';
+import { startCleanupLoop } from './jobs/runner.js';
 import { logger } from './lib/logger.js';
+import { closeRedis, readyRedis } from './lib/redis.js';
 import { closeQueue } from './queue/ingestQueue.js';
+import { startOutboxRelay } from './queue/outbox.js';
 import { ensureBucket } from './storage/s3.js';
 
 // Locally, create the S3 bucket if it's missing. In production, the bucket
@@ -15,11 +18,25 @@ if (!config.isProduction) {
   }
 }
 
+// Connect to Redis early so the first requests don't wait. Rate limits
+// fail open, so the API still starts without Redis (with a warning).
+readyRedis(2_000).catch(() =>
+  logger.warn(`Could not reach Redis at ${config.redis.url}. Rate limits are off until it is back.`),
+);
+
 const app = createApp();
 
 const server = app.listen(config.port, () => {
   logger.info(`API listening on http://localhost:${config.port}`);
 });
+
+// Cleanup jobs (stuck uploads, deleted documents and workspaces, orphan
+// files). Safe with many API servers: a Postgres lock lets one run at a time.
+const stopJobs = config.jobs.enabled ? startCleanupLoop(config.jobs.intervalMs) : async () => {};
+
+// Sends jobs waiting in the outbox to RabbitMQ (normally they're sent at
+// once; this catches the ones that couldn't be, for example RabbitMQ was down).
+const stopRelay = startOutboxRelay(config.outbox.pollMs);
 
 /**
  * Graceful shutdown: when Docker or Kubernetes stops the app, it sends
@@ -43,7 +60,8 @@ function shutdown(signal: string) {
 
   server.close(async (err) => {
     if (err) logger.error({ err }, 'Error while closing the HTTP server');
-    await Promise.allSettled([pool.end(), closeQueue()]);
+    await Promise.all([stopJobs(), stopRelay()]); // let running rounds finish first
+    await Promise.allSettled([pool.end(), closeQueue(), closeRedis()]);
     logger.info('Shutdown complete');
     process.exit(err ? 1 : 0);
   });

@@ -204,6 +204,15 @@ export function MembersPage() {
         </section>
 
         <RolesTable myRole={myRole} />
+
+        {myRole === 'owner' && (
+          <DangerZone
+            workspace={workspace}
+            onDeleted={() =>
+              navigate('/', { replace: true, state: { notice: `"${workspace.name}" was deleted.` } })
+            }
+          />
+        )}
       </main>
     </>
   );
@@ -277,6 +286,67 @@ function AddMemberForm({
         <p className="people__hint">They need a DocQA account first. Email invitations come in a later phase.</p>
       )}
     </form>
+  );
+}
+
+/**
+ * Owner only. Deleting a workspace can't be undone, so the owner types its
+ * name to confirm: a click alone is too easy to do by mistake. The API checks
+ * the owner role again; this screen only decides what to show.
+ */
+function DangerZone({ workspace, onDeleted }: { workspace: Workspace; onDeleted: () => void }) {
+  const [typed, setTyped] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const matches = typed.trim() === workspace.name;
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!matches) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await api(`/workspaces/${workspace.id}`, { method: 'DELETE' });
+      onDeleted();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not delete the workspace.');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="danger rise" aria-labelledby="danger-title">
+      <h2 id="danger-title">Danger zone</h2>
+      <form className="danger__box" onSubmit={submit}>
+        <div className="danger__text">
+          <h3>Delete this workspace</h3>
+          <p>
+            This deletes every document in <strong>{workspace.name}</strong>, the stored files and all members'
+            conversations, for everyone. It can't be undone.
+          </p>
+        </div>
+        <div className="field danger__confirm">
+          <label htmlFor="confirm-name">
+            Type <span className="danger__name">{workspace.name}</span> to confirm
+          </label>
+          <input
+            id="confirm-name"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            autoComplete="off"
+            spellCheck={false}
+          />
+        </div>
+        <button className="button danger__button" disabled={!matches || busy}>
+          {busy ? 'Deleting…' : 'Delete workspace'}
+        </button>
+        {error && (
+          <p className="form-error danger__error" role="alert">
+            {error}
+          </p>
+        )}
+      </form>
+    </section>
   );
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { api, ApiError } from '../api/client';
 import type { Workspace } from '../api/types';
 import { TopBar } from '../components/TopBar';
@@ -9,6 +9,16 @@ export function WorkspacesPage() {
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
+  const location = useLocation();
+  // A message passed by the page we came from, e.g. after deleting a workspace.
+  const [notice] = useState<string | null>(
+    () => (location.state as { notice?: string } | null)?.notice ?? null,
+  );
+
+  useEffect(() => {
+    // Shown once: clear it so a reload doesn't show it again.
+    if (location.state) navigate(location.pathname, { replace: true, state: null });
+  }, [location, navigate]);
 
   useEffect(() => {
     api<{ workspaces: Workspace[] }>('/workspaces')
@@ -37,6 +47,11 @@ export function WorkspacesPage() {
           <h1>Pick a collection to read from.</h1>
         </header>
 
+        {notice && (
+          <p className="shelf__notice" role="status">
+            {notice}
+          </p>
+        )}
         {workspaces === null && !error && <p className="muted">Loading…</p>}
 
         <ol className="shelf__grid">

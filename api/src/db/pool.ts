@@ -41,3 +41,27 @@ export async function withTransaction<T>(work: (client: pg.PoolClient) => Promis
     client.release();
   }
 }
+
+/** The role the API uses for workspace data. Row-Level Security applies to it (migration 009). */
+export const APP_ROLE = 'docqa_app';
+
+/**
+ * Runs `work` in a transaction that can only see ONE workspace's rows.
+ *
+ * Inside it, Postgres itself hides other workspaces' documents, chunks,
+ * conversations and messages, even if a query forgets its WHERE clause.
+ * Both settings are "local" (the `true` below): they end with the
+ * transaction, so the next request on this connection starts clean.
+ *
+ * Keep the WHERE workspace_id = ... in queries anyway: it's clearer to read
+ * and helps the planner. RLS is the safety net, not the main filter.
+ */
+export async function withWorkspace<T>(workspaceId: string, work: (client: pg.PoolClient) => Promise<T>): Promise<T> {
+  return withTransaction(async (client) => {
+    await client.query(`SELECT set_config('role', $1, true), set_config('app.workspace_id', $2, true)`, [
+      APP_ROLE,
+      workspaceId,
+    ]);
+    return work(client);
+  });
+}

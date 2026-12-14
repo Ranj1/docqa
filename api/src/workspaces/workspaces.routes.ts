@@ -9,6 +9,7 @@ import {
   addMember,
   changeMemberRole,
   createWorkspace,
+  deleteWorkspace,
   getWorkspace,
   listMembers,
   listWorkspacesForUser,
@@ -62,6 +63,12 @@ workspacesRouter.patch('/:wid/members/:uid', requireWorkspaceRole('admin'), asyn
   const { role } = changeRoleSchema.parse(req.body);
   const member = await changeMemberRole(currentMembership(req).workspaceId, actorFrom(req), targetUserId(req), role);
   res.json({ member });
+});
+
+// Only the owner can delete the whole workspace.
+workspacesRouter.delete('/:wid', requireWorkspaceRole('owner'), async (req, res) => {
+  await deleteWorkspace(currentMembership(req).workspaceId);
+  res.status(204).end();
 });
 
 // "viewer" here so any member can leave; removeMember checks the rest.

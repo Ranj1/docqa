@@ -2,6 +2,7 @@
 // Points the app at test-only resources and quiets the logs.
 import { config as loadDotenv } from 'dotenv';
 import { fileURLToPath } from 'node:url';
+import { afterAll } from 'vitest';
 
 loadDotenv({ path: fileURLToPath(new URL('../../.env', import.meta.url)), quiet: true });
 
@@ -19,3 +20,17 @@ process.env.MAX_UPLOAD_MB = '1';
 // No network calls to Gemini in tests: keyword-hashing embeddings and a fake chat model.
 process.env.EMBEDDING_PROVIDER = 'fake';
 process.env.CHAT_PROVIDER = 'fake';
+// Rate limits: test keys get their own prefix, and the limits are high so
+// ordinary tests never hit them. rateLimit.test.ts sets small limits itself.
+process.env.REDIS_KEY_PREFIX = 'test:';
+process.env.RATE_LIMIT_ASK_PER_MINUTE = '1000';
+process.env.RATE_LIMIT_UPLOADS_PER_HOUR = '1000';
+process.env.RATE_LIMIT_LOGINS_PER_15_MIN = '1000';
+
+// Every test file that calls a rate-limited route opens a Redis connection;
+// close it when the file is done. (A dynamic import, so the app code still
+// loads only after the settings above.)
+afterAll(async () => {
+  const { closeRedis } = await import('../src/lib/redis.js');
+  await closeRedis();
+});

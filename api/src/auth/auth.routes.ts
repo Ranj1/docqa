@@ -2,6 +2,7 @@ import { Router, type CookieOptions, type Response } from 'express';
 import { config } from '../config/env.js';
 import { unauthorized } from '../lib/errors.js';
 import { currentUser, requireAuth } from '../middleware/requireAuth.js';
+import { loginLimit, signupLimit } from '../rateLimit/limits.js';
 import { loginSchema, signupSchema } from './auth.schemas.js';
 import {
   getUserById,
@@ -39,15 +40,15 @@ function readRefreshCookie(cookies: Record<string, unknown> | undefined): string
 
 export const authRouter = Router();
 
-authRouter.post('/signup', async (req, res) => {
+authRouter.post('/signup', signupLimit, async (req, res) => {
   const input = signupSchema.parse(req.body);
-  console.log('Signup input:', input);
+  //console.log('Signup input:', input);
   const user = await signup(input);
   const { tokens } = await issueTokens(user.id);
   sendSession(res, 201, user, tokens);
 });
 
-authRouter.post('/login', async (req, res) => {
+authRouter.post('/login', loginLimit, async (req, res) => {
   const input = loginSchema.parse(req.body);
   const user = await login(input);
   const { tokens } = await issueTokens(user.id);

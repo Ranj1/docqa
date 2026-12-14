@@ -10,7 +10,7 @@ describe('health checks', () => {
   });
 
   it('reports ready when the database answers', async () => {
-    await api().get('/health/ready').expect(200, { status: 'ready', database: 'ok' });
+    await api().get('/health/ready').expect(200, { status: 'ready', database: 'ok', redis: 'ok' });
   });
 });
 

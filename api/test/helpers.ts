@@ -14,7 +14,7 @@ export async function resetDatabase() {
   }
   await pool.query(
     `TRUNCATE users, workspaces, workspace_members, refresh_tokens, documents, document_chunks, ingestion_jobs,
-              conversations, messages CASCADE`,
+              conversations, messages, job_runs, outbox CASCADE`,
   );
 }
 

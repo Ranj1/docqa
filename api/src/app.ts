@@ -4,8 +4,10 @@ import express, { Router } from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { authRouter } from './auth/auth.routes.js';
+import { config } from './config/env.js';
 import { pool } from './db/pool.js';
 import { logger } from './lib/logger.js';
+import { readyRedis } from './lib/redis.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { workspacesRouter } from './workspaces/workspaces.routes.js';
 
@@ -39,6 +41,12 @@ export function createApp() {
     }),
   );
 
+  // Behind a load balancer every request comes from the balancer's address.
+  // Trusting exactly N proxy hops makes req.ip the real client address (used
+  // by the login rate limit). Trusting more than really exist would let a
+  // client fake its IP with its own X-Forwarded-For header.
+  app.set('trust proxy', config.trustProxyHops);
+
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
 
@@ -51,7 +59,15 @@ export function createApp() {
   app.get('/health/ready', async (_req, res) => {
     try {
       await pool.query('SELECT 1');
-      res.json({ status: 'ready', database: 'ok' });
+      // Redis only powers rate limits, which fail open, so the API is still
+      // "ready" without it. We report it so monitoring can see the problem.
+      const redis = await readyRedis(500)
+        .then((r) => r.ping())
+        .then(
+          () => 'ok',
+          () => 'unreachable',
+        );
+      res.json({ status: 'ready', database: 'ok', redis });
     } catch {
       res.status(503).json({ status: 'not_ready', database: 'unreachable' });
     }

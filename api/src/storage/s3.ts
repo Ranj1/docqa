@@ -3,6 +3,7 @@ import {
   DeleteObjectCommand,
   HeadBucketCommand,
   HeadObjectCommand,
+  ListObjectsV2Command,
   PutBucketCorsCommand,
   PutObjectCommand,
   S3Client,
@@ -59,6 +60,30 @@ export async function getObjectSize(key: string): Promise<number | null> {
 export async function deleteObject(key: string): Promise<void> {
   // S3 deletes are idempotent: deleting a missing key is not an error.
   await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+}
+
+export interface StoredObject {
+  key: string;
+  lastModified: Date;
+}
+
+/**
+ * One page (up to 1,000) of the objects under a prefix. Pass the returned
+ * token to get the next page; no token back means this was the last page.
+ */
+export async function listObjects(
+  prefix: string,
+  continuationToken?: string,
+): Promise<{ objects: StoredObject[]; nextToken?: string }> {
+  const page = await s3.send(
+    new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix, ContinuationToken: continuationToken }),
+  );
+  return {
+    objects: (page.Contents ?? []).flatMap((o) =>
+      o.Key ? [{ key: o.Key, lastModified: o.LastModified ?? new Date(0) }] : [],
+    ),
+    nextToken: page.IsTruncated ? page.NextContinuationToken : undefined,
+  };
 }
 
 /**

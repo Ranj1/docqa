@@ -221,16 +221,17 @@ describe('completing an upload', () => {
     expect(await takeJobs()).toHaveLength(0);
   });
 
-  it('is safe to call again: a queued document is simply sent again', async () => {
+  it('is safe to call again: the job is saved and sent only once', async () => {
     const owner = await createUser('Owner');
     const wid = await workspaceWith(owner);
     const doc = await uploadDocument(wid, owner);
 
-    await api().post(`${docsPath(wid)}/${doc.id}/complete`).set(bearer(owner.token)).expect(202);
+    const again = await api().post(`${docsPath(wid)}/${doc.id}/complete`).set(bearer(owner.token)).expect(202);
+    expect(again.body.document.status).toBe('queued');
 
     const jobs = await takeJobs();
-    expect(jobs).toHaveLength(2);
-    expect(jobs.every((j) => j.body.documentId === doc.id)).toBe(true);
+    expect(jobs).toHaveLength(1);
+    expect(jobs[0]!.body.documentId).toBe(doc.id);
   });
 
   it('does nothing for a document that is already ready', async () => {

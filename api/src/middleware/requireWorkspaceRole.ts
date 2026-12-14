@@ -20,8 +20,11 @@ export function requireWorkspaceRole(minimum: Role): RequestHandler {
     const parsed = workspaceIdSchema.safeParse(req.params.wid);
     if (!parsed.success) throw notFound('Workspace not found.');
 
+    // A deleted workspace counts as "not found" for everyone, at once.
     const { rows } = await pool.query<{ role: Role }>(
-      'SELECT role FROM workspace_members WHERE workspace_id = $1 AND user_id = $2',
+      `SELECT m.role FROM workspace_members m
+       JOIN workspaces w ON w.id = m.workspace_id
+       WHERE m.workspace_id = $1 AND m.user_id = $2 AND w.deleted_at IS NULL`,
       [parsed.data, user.id],
     );
     const membership = rows[0];

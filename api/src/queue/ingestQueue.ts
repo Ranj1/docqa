@@ -51,13 +51,13 @@ function getChannel(): Promise<ConfirmChannel> {
  * Without the confirm, a message could be lost if RabbitMQ crashed right
  * after we "sent" it, and the document would wait forever.
  */
-export async function publishIngestJob(job: IngestJob): Promise<void> {
+export async function publishIngestJob(job: IngestJob, extraHeaders: Record<string, string> = {}): Promise<void> {
   const channel = await getChannel();
   channel.sendToQueue(config.queue.ingestQueue, Buffer.from(JSON.stringify(job)), {
     persistent: true, // written to disk, survives a restart
     contentType: 'application/json',
     messageId: job.documentId,
-    headers: { attempt: 1 },
+    headers: { attempt: 1, ...extraHeaders },
   });
   await channel.waitForConfirms();
 }

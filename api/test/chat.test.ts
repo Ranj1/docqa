@@ -6,7 +6,7 @@ import { fnv1a, HashingEmbedder, wordsOf } from '../src/ai/embeddings.js';
 import { providers } from '../src/ai/providers.js';
 import { buildQuestionTurn, NOT_FOUND_ANSWER, parseCitations } from '../src/chat/prompt.js';
 import { searchChunksOn, type Source } from '../src/chat/retrieval.js';
-import { pool } from '../src/db/pool.js';
+import { pool, withWorkspace } from '../src/db/pool.js';
 import { api, app, bearer, createUser, resetDatabase } from './helpers.js';
 
 type User = Awaited<ReturnType<typeof createUser>>;
@@ -177,20 +177,19 @@ describe('asking a question', () => {
 
     // Make Postgres use the HNSW index, as it would for a large workspace.
     // Without hnsw.iterative_scan this search returns 1 chunk instead of 3.
-    const client = await pool.connect();
-    try {
-      await client.query('SET enable_sort = off');
-      const sources = await searchChunksOn(client, small, hashing.embed('refunds take days'), hashing.modelName, 8);
-      const plan = await client.query(
-        `EXPLAIN SELECT id FROM document_chunks WHERE workspace_id = $1 ORDER BY embedding <=> $2::vector LIMIT 8`,
-        [small, `[${hashing.embed('refunds take days').join(',')}]`],
-      );
-      expect(plan.rows.map((r) => r['QUERY PLAN']).join('\n')).toContain('document_chunks_embedding_idx');
-      expect(sources).toHaveLength(3);
-    } finally {
-      await client.query('RESET enable_sort');
-      client.release();
-    }
+    // It runs the way the API runs it: inside withWorkspace, with Row-Level Security on.
+    const { sources, plan } = await withWorkspace(small, async (client) => {
+      await client.query('SET LOCAL enable_sort = off');
+      return {
+        sources: await searchChunksOn(client, small, hashing.embed('refunds take days'), hashing.modelName, 8),
+        plan: await client.query(
+          `EXPLAIN SELECT id FROM document_chunks WHERE workspace_id = $1 ORDER BY embedding <=> $2::vector LIMIT 8`,
+          [small, `[${hashing.embed('refunds take days').join(',')}]`],
+        ),
+      };
+    });
+    expect(plan.rows.map((r) => r['QUERY PLAN']).join('\n')).toContain('document_chunks_embedding_idx');
+    expect(sources).toHaveLength(3);
   });
 
   it("answers at once, without calling the model, when nothing is found", async () => {

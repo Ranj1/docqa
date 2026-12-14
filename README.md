@@ -1,252 +1,337 @@
+<div align="center">
+
 # DocQA
 
-Teams upload documents, ask questions, and get answers taken only from those documents, with sources.
+**Ask questions about your team's documents. Every answer comes only from those documents and points to the exact passage and page.**
 
-Built in phases. Each phase works end to end before the next starts.
+![TypeScript](https://img.shields.io/badge/TypeScript-API_%26_web-3178C6?logo=typescript&logoColor=white)
+![Python](https://img.shields.io/badge/Python-worker-3776AB?logo=python&logoColor=white)
+![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?logo=postgresql&logoColor=white)
+![RabbitMQ](https://img.shields.io/badge/RabbitMQ-queue-FF6600?logo=rabbitmq&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-rate_limits-DC382D?logo=redis&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-embeddings_%26_answers-8E75B2?logo=googlegemini&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-156_passing-2EA44F)
 
-| Phase | What | Status |
-| --- | --- | --- |
-| 1. Foundations | Project setup, Postgres, migrations, sign-up and login, workspaces and roles | Done |
-| 2. Upload pipeline | File storage, queue, Python worker, parsing, chunking, embeddings | Done |
-| 3. Ask | Search, prompt, streaming answers, citations, React UI | Done |
-| 4. Teams and safety | Row-Level Security, rate limits, file checks, cleanup jobs | Next |
-| 5. Answer quality | Evals, hybrid search, reranking, more file types, OCR | |
-| 6. Production | Caching, monitoring, load tests, CI/CD, AWS | |
+<img src="docs/images/login-demo.webp" alt="DocQA login page: a live demo answers 'What is the hotel limit per night in Pune?' and shows the cited passage from page 2 of a PDF" width="820">
 
-## How an upload works
+</div>
 
+## What it does
+
+- **Upload** PDF, Word, text and Markdown files. They are processed in the background into small, searchable pieces ("chunks").
+- **Ask** in plain words. The answer streams in word by word, and each claim carries a note number like `[1]` that opens the exact passage and page it came from.
+- **Work as a team.** Each workspace has members with roles (owner, admin, member, viewer). One team's data is kept apart from every other team's, down to the database.
+- **Honest answers.** If the documents don't say it, DocQA says it couldn't find it, instead of guessing.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  browser([Browser<br/>React app])
+  api["API · Node.js<br/>routes · outbox relay · cleanup jobs"]
+  mq{{RabbitMQ}}
+  worker["Worker · Python"]
+  redis[(Redis)]
+  pg[("Postgres<br/>+ pgvector")]
+  gemini[[Gemini API]]
+  s3[(S3 storage)]
+
+  browser -- REST + streaming --> api
+  api -- rate limits --> redis
+  api --> pg
+  api -- question, answer --> gemini
+  api -- jobs --> mq
+  mq --> worker
+  worker -- chunks + vectors --> pg
+  worker -- embeddings --> gemini
+  worker -- reads file --> s3
+  browser -- uploads the file --> s3
 ```
-Browser ──1. "I want to upload report.pdf"──> API ──> documents row (status: uploading)
-        <──── pre-signed upload URL ────────
-Browser ──2. PUT the file bytes ────────────> S3 (SeaweedFS locally)
-Browser ──3. "done" ────────────────────────> API ──checks S3──> status: queued
-                                               └──> job ──> RabbitMQ ──> Python worker
-Worker: download -> check real file type -> read text -> split into chunks
-        -> embeddings (Gemini) -> save chunks + vectors -> status: ready
+
+| Part | What it does |
+| --- | --- |
+| **Web app** | React screens: library, conversation, the "Margin" with cited passages, members |
+| **API** | Sign-in, workspaces and roles, uploads, search and streaming answers. Also runs the outbox relay and the cleanup jobs |
+| **Worker** | Turns an uploaded file into chunks with vectors: download, check the real file type, read the text, split, embed, save |
+| **Postgres + pgvector** | All data, including the vectors and their search index |
+| **RabbitMQ** | Carries "process this document" jobs from the API to the worker, with retries |
+| **Redis** | Counters for rate limits |
+| **S3** | The original files (SeaweedFS locally, AWS S3 in production) |
+
+## How it works
+
+### Uploading a document
+
+The file goes from the browser straight to storage. The API never handles the file's bytes, so a large upload can't slow it down.
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant B as Browser
+  participant A as API
+  participant S as S3
+  participant P as Postgres
+  participant Q as RabbitMQ
+  participant W as Worker
+  participant G as Gemini
+
+  B->>A: Start upload (file name, size)
+  A->>P: New document, status "uploading"
+  A-->>B: Pre-signed upload URL
+  B->>S: PUT the file
+  B->>A: "Done"
+  A->>S: Is the file really there? How big?
+  A->>P: One transaction: status "queued" + job saved in the outbox
+  A-->>B: 202 Accepted
+  A->>Q: Outbox relay sends the job
+  Q->>W: Job
+  W->>S: Download the file
+  W->>W: Check type, read text, split into chunks
+  W->>G: Embed the chunks
+  W->>P: Save chunks + vectors, status "ready"
 ```
 
-The API never handles the file's bytes. The worker retries temporary failures (after 10 s, 1 min, 5 min); after that the job goes to a dead-letter queue.
+### Asking a question
 
-## How a question is answered
+```mermaid
+sequenceDiagram
+  autonumber
+  participant B as Browser
+  participant A as API
+  participant R as Redis
+  participant P as Postgres
+  participant G as Gemini
 
+  B->>A: Ask "How long do refunds take?"
+  A->>R: Rate limit check
+  A->>P: Check access, save the question, read recent messages
+  A->>G: Embed the question
+  A->>P: Find the 8 closest chunks in this workspace
+  A-->>B: event: sources (the numbered passages)
+  Note over A,G: Nothing found? A fixed "I couldn't find this" answer, no model call.
+  A->>G: Rules + numbered sources + recent messages + question
+  loop While Gemini writes
+    G-->>A: Text
+    A-->>B: event: token
+  end
+  A->>P: Save the answer and its citations
+  A-->>B: event: done
 ```
-Browser ──"How long do refunds take?"──> API
-API: save the question -> embed it (Gemini, RETRIEVAL_QUERY)
-     -> find the 8 closest chunks in THIS workspace (pgvector, ready documents only)
-     -> nothing found? send a fixed "I couldn't find this" answer, no model call
-     -> prompt = rules + numbered sources + last 6 messages + the question
-     -> Gemini streams the answer
-Browser <──── event: sources  (the numbered chunks, shown in the Margin)
-        <──── event: token    (pieces of the answer, many times)
-        <──── event: done     (the saved message with its citations [1] [2])
+
+The answer streams over Server-Sent Events on the same request. If the user closes the page, the API stops the model and saves the answer as `stopped`.
+
+### A document's life
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> uploading
+  uploading --> queued: file checked
+  uploading --> failed: missing, empty or too big
+  queued --> processing: worker takes the job
+  processing --> ready: chunks saved
+  processing --> failed: bad file, or 5 attempts
+  ready --> deleting: deleted
+  failed --> deleting: deleted
+  deleting --> [*]: cleanup removes file and rows
 ```
 
-The answer streams over SSE (Server-Sent Events) on the same POST request. If the browser closes the stream, the API stops the model and saves the answer as `stopped`.
+### Data model
 
-## What you need
+```mermaid
+erDiagram
+  users ||--o{ workspace_members : "belongs to"
+  workspaces ||--o{ workspace_members : has
+  workspaces ||--o{ documents : holds
+  documents ||--o{ document_chunks : "split into"
+  workspaces ||--o{ conversations : has
+  users ||--o{ conversations : starts
+  conversations ||--o{ messages : contains
 
-- **Docker Desktop**, running
-- **Node.js 22 or newer** (`node -v`)
-- **uv**, the Python package manager (`uv --version`). Install with `brew install uv` or `curl -LsSf https://astral.sh/uv/install.sh | sh`
-- About **3 GB of free disk** for the Docker images and the Python environment
-- A free **Gemini API key** from https://aistudio.google.com/apikey
+  workspace_members {
+    uuid workspace_id FK
+    uuid user_id FK
+    text role "owner, admin, member, viewer"
+  }
+  documents {
+    uuid id PK
+    uuid workspace_id FK
+    text status
+    text storage_key
+  }
+  document_chunks {
+    uuid id PK
+    uuid workspace_id FK
+    text content
+    vector embedding "768 numbers, HNSW index"
+    int page_start
+  }
+  messages {
+    uuid id PK
+    uuid workspace_id FK
+    text role "user or assistant"
+    jsonb sources
+    jsonb citations
+  }
+```
 
-## First-time setup
+Also in the database: `refresh_tokens` (sign-in sessions), `outbox` (jobs waiting to go to RabbitMQ), `ingestion_jobs` (each processing attempt) and `job_runs` (what each cleanup run did). Documents, chunks, conversations and messages are protected by Row-Level Security.
+
+## Design decisions
+
+| Problem | How DocQA solves it |
+| --- | --- |
+| Big files would slow down the API | The browser uploads **straight to S3** with a pre-signed URL. The API only checks that the file arrived |
+| A job can be lost between the database and the queue | **Transactional outbox**: the status change and the job are saved in one transaction; a relay sends the job to RabbitMQ and retries until it's stored |
+| A job can arrive twice, or fail half way | The worker's save is **idempotent** (same result if run twice). Temporary errors retry after 10 s, 1 min and 5 min, then go to a **dead-letter queue** |
+| One team must never see another's data | A role check on every route (non-members get 404), plus **Postgres Row-Level Security** as a safety net under every query |
+| Many teams share one vector index | **pgvector HNSW with iterative scan**, so a small workspace still gets its 8 results when the index is full of other teams' chunks |
+| Users need to trust the answer | Sources are numbered in the prompt; the answer's **citations** open the exact passage and page |
+| Cost and abuse | **Token-bucket rate limits** in Redis (one atomic Lua script per check) |
+| Deleted data must really go | **Soft delete**, then background **cleanup jobs**; a Postgres advisory lock makes sure only one server runs them |
+| Sessions | A 15-minute access token kept in memory, and a **rotating refresh token** in an httpOnly cookie with reuse detection |
+
+## Tech stack
+
+| Layer | Technology |
+| --- | --- |
+| Web | React 19, TypeScript, Vite |
+| API | Node.js 22, TypeScript, Express 5, zod, pino |
+| Worker | Python 3.11+, uv, pypdf, python-docx, aio-pika |
+| Data | PostgreSQL 17 + pgvector, Redis 7, S3 (SeaweedFS locally) |
+| Queue | RabbitMQ 4 (publisher confirms, retry queues, dead-letter queue) |
+| AI | Gemini: `gemini-embedding-001` (768 dimensions) and `gemini-3.1-flash-lite` |
+| Tests | Vitest + Supertest (API), pytest (worker), all against real services |
+
+## Quick start
+
+You need **Docker Desktop**, **Node.js 22+**, **[uv](https://docs.astral.sh/uv/)** and a free **[Gemini API key](https://aistudio.google.com/apikey)**.
 
 ```bash
-# 1. Create your .env file from the example
+# 1. Settings: copy the example, then add JWT_ACCESS_SECRET and GEMINI_API_KEY to .env
 cp .env.example .env
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"   # makes a secret
 
-# 2. In .env: paste a token secret after JWT_ACCESS_SECRET= (make one with the line below)
-#    and your Gemini key after GEMINI_API_KEY=
-node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+# 2. Services: Postgres, RabbitMQ, SeaweedFS, Redis
+docker compose up -d postgres rabbitmq seaweedfs redis
 
-# 3. Start Postgres, RabbitMQ and SeaweedFS (file storage)
-docker compose up -d postgres rabbitmq seaweedfs
+# 3. Install and set up the databases
+(cd api && npm install && npm run migrate && npm run migrate:test)
+(cd worker && uv sync)
+(cd web && npm install)
 
-# 4. API: install packages, set up both databases, run the tests
-cd api
-npm install
-npm run migrate        # dev database
-npm run migrate:test   # test database
-npm test               # 75 tests
-
-# 5. Worker: install packages and run the tests
-cd ../worker
-uv sync
-uv run pytest          # 40 tests
-
-# 6. Web app: install packages and check the types
-cd ../web
-npm install
-npm run typecheck
-
-# 7. Start all three, each in its own terminal
-cd api && npm run dev              # terminal 1: http://localhost:4000
-cd worker && uv run docqa-worker   # terminal 2
-cd web && npm run dev              # terminal 3: open http://localhost:5173
+# 4. Run each in its own terminal
+cd api && npm run dev              # API on http://localhost:4000
+cd worker && uv run docqa-worker   # worker
+cd web && npm run dev              # open http://localhost:5173
 ```
 
-Open http://localhost:5173, create an account, create a workspace, add a document, wait for it to show its chunk count, and ask a question. Click a red note number to see its passage in the Margin.
+Create an account, create a workspace, add a file from `api/samples/` and ask *"What is the hotel limit per night in Pune?"*
 
-Check the API with `curl localhost:4000/health/ready`. To try requests by hand, open `api/requests.http` in VS Code with the REST Client extension: steps 9 to 14 upload a sample file, steps 15 to 20 ask questions.
+> [!IMPORTANT]
+> On Gemini's free tier, Google may use what you send to improve its products. Use only public or made-up documents (like the ones in `api/samples/`), never private or personal ones. To work fully offline, run the API with `EMBEDDING_PROVIDER=fake CHAT_PROVIDER=fake` and the worker with `EMBEDDING_PROVIDER=fake`.
 
-Useful pages while it runs:
+More: [all settings and commands](docs/configuration.md) · [if something goes wrong](docs/troubleshooting.md)
 
-- RabbitMQ: http://localhost:15672 (user `docqa`, password `docqa`): queues, waiting jobs, the dead-letter queue
-- SeaweedFS file browser: http://localhost:8888, under `buckets/docqa-documents`
+## Testing
 
-## Everyday commands
-
-In the `api` folder:
-
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the API and restart it when code changes |
-| `npm test` | Run all API tests (needs Postgres, RabbitMQ and SeaweedFS running) |
-| `npm run typecheck` | Check TypeScript types without building |
-| `npm run migrate` | Apply new migrations to the dev database |
-| `npm run build` then `npm start` | Build and run the production version |
-
-In the `web` folder:
-
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the web app on http://localhost:5173. It passes `/api` requests to the API on port 4000 |
-| `API_URL=http://localhost:4300 npm run dev` | Same, with the API on another port |
-| `npm run typecheck` | Check TypeScript types |
-| `npm run build` | Build the production files into `web/dist` |
-
-In the `worker` folder:
-
-| Command | What it does |
-| --- | --- |
-| `uv run docqa-worker` | Start the worker. Ctrl+C finishes the current job, then stops |
-| `uv run pytest` | Run all worker tests |
-| `EMBEDDING_PROVIDER=fake uv run docqa-worker` | Run without Gemini (simple word-count vectors, for offline testing) |
-
-To run everything without Gemini, start the worker as above and the API with `EMBEDDING_PROVIDER=fake CHAT_PROVIDER=fake npm run dev`. The fake answer just repeats the first sentence of the best source.
-
-From the project root:
-
-| Command | What it does |
-| --- | --- |
-| `docker compose up -d postgres rabbitmq seaweedfs` | Start the services the app needs |
-| `docker compose ps` | See what is running |
-| `docker compose down` | Stop everything (data is kept) |
-| `docker compose down -v` | Stop everything and **delete all data** |
-
-## API
-
-All routes start with `/api/v1`. Routes with a role need `Authorization: Bearer <accessToken>`.
-
-| Method | Path | What it does | Who can |
-| --- | --- | --- | --- |
-| POST | /auth/signup | Create an account; returns an access token and sets a refresh cookie | Anyone |
-| POST | /auth/login | Log in; same response as signup | Anyone |
-| POST | /auth/refresh | Swap the refresh cookie for a new access token and a new cookie | Has refresh cookie |
-| POST | /auth/logout | End the session and clear the cookie | Anyone |
-| GET | /auth/me | The logged-in user | Logged in |
-| POST | /workspaces | Create a workspace; you become its owner | Logged in |
-| GET | /workspaces | List my workspaces with my role in each | Logged in |
-| GET | /workspaces/:wid | One workspace | Viewer and above |
-| GET | /workspaces/:wid/members | List members | Viewer and above |
-| POST | /workspaces/:wid/members | Add a registered user by email | Admin and above |
-| PATCH | /workspaces/:wid/members/:uid | Change a member's role | Admin and above |
-| DELETE | /workspaces/:wid/members/:uid | Remove a member, or leave (your own id) | Admin and above; anyone to leave |
-| POST | /workspaces/:wid/documents | Start an upload: creates the document, returns a pre-signed URL | Member and above |
-| POST | /workspaces/:wid/documents/:did/complete | Finish an upload: checks S3, queues processing | The uploader, admin, owner |
-| GET | /workspaces/:wid/documents | List documents with their status, newest first | Viewer and above |
-| GET | /workspaces/:wid/documents/:did | One document and its status | Viewer and above |
-| DELETE | /workspaces/:wid/documents/:did | Delete the document, its chunks and its file | The uploader, admin, owner |
-| POST | /workspaces/:wid/conversations | Start a conversation | Viewer and above |
-| GET | /workspaces/:wid/conversations | My conversations in this workspace, newest first | Viewer and above |
-| GET | /workspaces/:wid/conversations/:cid/messages | All messages, with sources and citations | Its creator |
-| POST | /workspaces/:wid/conversations/:cid/messages | Ask a question. The answer streams back as SSE events: `sources`, `token`, `done` or `error` | Its creator |
-| DELETE | /workspaces/:wid/conversations/:cid | Delete a conversation and its messages | Its creator |
-
-**Rules:**
-
-- You can only give, change or remove a role lower than your own. The owner can't leave.
-- One user can't create two workspaces with the same name (letter case ignored).
-- Uploads: PDF, DOCX, TXT and MD, up to 50 MB (`MAX_UPLOAD_MB`).
-- Document status: `uploading` -> `queued` -> `processing` -> `ready`, or `failed` with an `errorMessage` that says why.
-- Conversations are private: only the person who started one can see it (everyone else gets 404).
-- Answers use only `ready` documents of this workspace, made with the same embedding model as the question.
-- Answer status: `complete`, `stopped` (the browser closed the stream) or `error` (the model failed part way).
-
-**Errors** always look like this:
-
-```json
-{ "error": { "code": "VALIDATION_ERROR", "message": "Some fields are not valid.", "details": [] } }
+```bash
+cd api && npm test          # 116 tests
+cd worker && uv run pytest  # 40 tests
 ```
 
-## Project layout
+The tests run against real Postgres, RabbitMQ, Redis and S3, with fake AI models, so they need no key and no network. They cover sign-in and token reuse, roles, uploads, the outbox with RabbitMQ stopped, the retry and dead-letter path, search with a crowded vector index, streaming and citations, rate limits, cleanup jobs and Row-Level Security.
+
+## Project structure
 
 ```
 docqa/
-├── docker-compose.yml        Postgres (pgvector), RabbitMQ, SeaweedFS (S3), Redis
-├── .env.example              All settings, with safe defaults
-├── infra/
-│   ├── postgres/init/        Creates the test database on first start
-│   └── seaweedfs/s3.json     Local S3 access keys (development only)
-├── api/                      Node.js + TypeScript + Express
-│   ├── migrations/           Plain SQL, applied in name order
-│   ├── requests.http         Sample requests for VS Code REST Client
-│   ├── samples/              A sample file to upload
+├── api/          Node.js API: routes, search, streaming answers, outbox relay, cleanup jobs
+│   ├── migrations/   Plain SQL, applied in order
+│   ├── samples/      Made-up documents to try
 │   ├── src/
-│   │   ├── app.ts            Builds the Express app (used by tests too)
-│   │   ├── server.ts         Starts it; graceful shutdown
-│   │   ├── config/env.ts     Reads and checks settings at startup
-│   │   ├── db/               Connection pool, transactions, migration runner
-│   │   ├── auth/             Passwords, tokens, signup/login/refresh/logout
-│   │   ├── workspaces/       Workspaces, members, roles
-│   │   ├── documents/        Upload, complete, list, delete
-│   │   ├── storage/s3.ts     Pre-signed URLs, file checks
-│   │   ├── queue/            Sends jobs to RabbitMQ (with confirms)
-│   │   ├── ai/               Gemini embeddings and chat (and fakes for tests)
-│   │   ├── chat/             Search, prompt, SSE streaming, conversations
-│   │   ├── middleware/       requireAuth, requireWorkspaceRole, error handler
-│   │   └── lib/              Errors, roles, logger
-│   └── test/                 Integration tests against real services
-├── web/                      React + TypeScript + Vite
-│   ├── vite.config.ts        Dev server; passes /api to the API (no CORS needed)
-│   └── src/
-│       ├── api/              fetch wrapper: access token in memory, one refresh at a time
-│       ├── auth/             Logged-in user, login, signup, logout
-│       ├── lib/              SSE reader, upload with progress
-│       ├── pages/            Login, workspaces, one workspace
-│       ├── components/       Library (documents), conversation, Margin (sources)
-│       └── styles.css        The whole look, with CSS variables
-└── worker/                   Python: turns uploaded files into searchable chunks
-    ├── pyproject.toml        Packages (managed with uv)
-    ├── src/docqa_worker/
-    │   ├── __main__.py       Start-up and Ctrl+C handling
-    │   ├── config.py         Reads and checks settings at startup
-    │   ├── consumer.py       RabbitMQ: jobs, retries, dead-letter queue
-    │   ├── pipeline.py       The steps for one document
-    │   ├── filetypes.py      Real file type from the bytes
-    │   ├── parsers.py        PDF, DOCX and text -> text with page numbers
-    │   ├── chunker.py        Overlapping chunks, page ranges
-    │   ├── embeddings.py     Gemini (and a fake for tests)
-    │   ├── storage.py        Reads files from S3
-    │   └── db.py             All the worker's SQL
-    └── tests/                Unit tests + integration tests
+│   └── test/
+├── worker/       Python worker: file → text → chunks → vectors
+├── web/          React app
+├── infra/        Local service settings (Postgres init, SeaweedFS keys)
+├── docs/         API, settings, operations, troubleshooting
+└── docker-compose.yml
 ```
 
-## If something goes wrong
+<details>
+<summary><b>Full folder guide</b></summary>
 
-- **"port is already allocated" or the API can't log in to Postgres:** another Postgres (for example one installed with pgAdmin) is already using port 5432. In `.env`, set `POSTGRES_PORT=5433` and change `5432` to `5433` in both `DATABASE_URL` and `TEST_DATABASE_URL`. Then run `docker compose up -d postgres` again.
-- **"Invalid environment settings" or "Invalid worker settings":** a value in `.env` is missing or wrong; the message names it. Both the API and the worker check every setting at startup.
-- **"GEMINI_API_KEY is empty":** add your key to `.env`, or run the worker with `EMBEDDING_PROVIDER=fake`.
-- **A document stays `queued`:** the worker isn't running, or can't reach RabbitMQ. Start it with `uv run docqa-worker` and watch its log.
-- **A document is `failed`:** read its `errorMessage`. File problems (damaged, password-protected, scanned PDF, wrong type) fail at once. Temporary problems are retried 3 times first; the job is then kept in the `ingest.jobs.dead` queue (see the RabbitMQ page).
-- **Uploads fail with a connection error:** SeaweedFS isn't running (`docker compose up -d seaweedfs`), or another program uses port 8333 or 8888.
-- **Tests fail with `database "docqa_test" does not exist`:** the test database is created only when the Postgres volume is first made. Run `docker compose exec postgres createdb -U docqa docqa_test`, then `npm run migrate:test`.
-- **"Migration ... was changed after it was applied":** never edit a migration that already ran. Put the change in a new file.
-- **Every answer says "I couldn't find anything":** the documents aren't `ready` yet, or they were processed with a different embedding model. Chunks made with `EMBEDDING_PROVIDER=fake` can't be found by Gemini questions (and the other way round). Delete and upload them again with the worker on Gemini.
-- **Asking returns `AI_UNAVAILABLE` (503):** Gemini didn't answer, often the free-tier rate limit. Wait a minute and try again.
-- **The web page says "Can't reach the server":** the API isn't running on port 4000. Start it (`cd api && npm run dev`), or run the web app with `API_URL` set to the right address.
-- **A document stays `uploading`, or the page says "Couldn't send the file to storage":** the browser couldn't send the file to SeaweedFS. Check that SeaweedFS is running (`docker compose ps`). When the API starts, it adds a CORS rule to the bucket that allows uploads from `WEB_ORIGIN` (default http://localhost:5173). If you open the web app at another address, set `WEB_ORIGIN` in `.env` and restart the API. On real S3 the same rule is set with infrastructure tools.
+```
+api/src/
+├── app.ts            Builds the Express app (used by tests too)
+├── server.ts         Starts it; graceful shutdown
+├── config/env.ts     Reads and checks every setting at startup
+├── db/               Connection pool, transactions, withWorkspace (RLS), migration runner
+├── auth/             Passwords, tokens, signup / login / refresh / logout
+├── workspaces/       Workspaces, members, roles
+├── documents/        Upload, complete, list, delete
+├── storage/s3.ts     Pre-signed URLs, file checks, bucket CORS
+├── queue/            Outbox and relay, RabbitMQ with publisher confirms
+├── ai/               Gemini embeddings and chat (and fakes for tests)
+├── chat/             Search, prompt, streaming, conversations
+├── rateLimit/        Token bucket (Lua script in Redis)
+├── jobs/             Cleanup jobs and their runner
+├── middleware/       requireAuth, requireWorkspaceRole, error handler
+└── lib/              Errors, roles, logger
 
-`.env` is in `.gitignore`, so your secrets stay out of Git. Run `git status` before every commit to check.
+worker/src/docqa_worker/
+├── consumer.py       RabbitMQ: jobs, retries, dead-letter queue
+├── pipeline.py       The steps for one document
+├── filetypes.py      Real file type from the bytes, not the name
+├── parsers.py        PDF, DOCX and text → text with page numbers
+├── chunker.py        Overlapping chunks (2,000 characters, 200 overlap)
+├── embeddings.py     Gemini (and a fake for tests)
+└── db.py             All the worker's SQL
+
+web/src/
+├── api/              fetch wrapper: token in memory, one refresh at a time
+├── auth/             Logged-in user, login, signup, logout
+├── lib/              Stream reader, upload with progress, role rules
+├── pages/            Login (with a live demo), workspaces, one workspace, members
+└── components/       Library, conversation and History, Margin (sources)
+```
+
+</details>
+
+## Roadmap
+
+| Phase | Focus | Status |
+| --- | --- | --- |
+| 1. Foundations | Project setup, migrations, sign-up and login, workspaces and roles | ✅ Done |
+| 2. Upload pipeline | Storage, queue, Python worker, parsing, chunking, embeddings | ✅ Done |
+| 3. Ask | Search, prompt, streaming answers, citations, React app | ✅ Done |
+| 4. Teams and safety | Rate limits, cleanup jobs, transactional outbox, Row-Level Security | ✅ Done |
+| 5. Answer quality | Measure first, then improve (see below) | Next |
+| 6. Production | Run the whole app in Docker and deploy it (see below) | Planned |
+
+**Phase 5: answer quality**
+
+- An **evaluation set**: questions with known answers, scored on every change, so "better" is a number, not a feeling
+- **Hybrid search**: keyword search (Postgres full text) together with vector search, merged with reciprocal rank fusion
+- **Reranking** the top results before they go to the model
+- **Follow-up questions** rewritten into full questions before searching ("and for Pune?")
+- A **distance threshold**, so weak matches aren't sent to the model
+- More file types and **OCR** for scanned PDFs
+
+**Phase 6: production**
+
+- **Docker images** for the API, worker and web app, and one `docker compose up` for everything
+- **CI/CD** with GitHub Actions: tests on every push, then build and deploy
+- **Monitoring**: structured logs, metrics and tracing across the API, queue and worker
+- **Load tests** to find the limits, and **caching** where it pays off
+- **Deploy to AWS**: managed Postgres, S3, a managed queue and containers
+
+## Documentation
+
+| Page | What's in it |
+| --- | --- |
+| [API reference](docs/api.md) | Every route, who can call it, the streaming events, errors and rate limits |
+| [Configuration](docs/configuration.md) | Every setting in `.env`, everyday commands, local dashboards |
+| [Operations](docs/operations.md) | Cleanup jobs, the outbox, Row-Level Security, and how to check each one |
+| [Troubleshooting](docs/troubleshooting.md) | Common problems and their fixes |

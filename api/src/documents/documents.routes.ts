@@ -2,6 +2,7 @@ import { Router, type Request } from 'express';
 import { notFound } from '../lib/errors.js';
 import { currentUser } from '../middleware/requireAuth.js';
 import { currentMembership, requireWorkspaceRole } from '../middleware/requireWorkspaceRole.js';
+import { uploadLimit } from '../rateLimit/limits.js';
 import { createDocumentSchema, documentIdSchema } from './documents.schemas.js';
 import { completeUpload, createDocument, deleteDocument, getDocument, listDocuments } from './documents.service.js';
 
@@ -18,7 +19,7 @@ function actorFrom(req: Request) {
   return { userId: currentUser(req).id, role: currentMembership(req).role };
 }
 
-documentsRouter.post('/', requireWorkspaceRole('member'), async (req, res) => {
+documentsRouter.post('/', requireWorkspaceRole('member'), uploadLimit, async (req, res) => {
   const input = createDocumentSchema.parse(req.body);
   const result = await createDocument(currentMembership(req).workspaceId, currentUser(req).id, input);
   res.status(201).json(result);

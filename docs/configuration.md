@@ -1,0 +1,146 @@
+# Configuration and commands
+
+All settings live in `.env` at the project root. Copy `.env.example` to start; it lists every setting with a short note. Both the API and the worker check every setting when they start, and stop with a clear message if one is missing or wrong.
+
+`.env` is in `.gitignore`, so your secrets stay out of Git. Run `git status` before every commit to check.
+
+[Back to the README](../README.md)
+
+## Settings
+
+<details open>
+<summary><b>Must set</b></summary>
+
+| Setting | What it is |
+| --- | --- |
+| `JWT_ACCESS_SECRET` | Signs access tokens. At least 32 characters. Make one with `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"` |
+| `GEMINI_API_KEY` | Free key from https://aistudio.google.com/apikey. Not needed when both providers are `fake` |
+
+</details>
+
+<details>
+<summary><b>Services</b> (Postgres, RabbitMQ, S3, Redis)</summary>
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| `DATABASE_URL` | `postgres://docqa:docqa@localhost:5432/docqa` | Dev database |
+| `TEST_DATABASE_URL` | `.../docqa_test` | Tests refuse to run on a database whose name doesn't end in `_test` |
+| `RABBITMQ_URL` | `amqp://docqa:docqa@localhost:5672` | |
+| `INGEST_QUEUE` | `ingest.jobs` | Retry queues and `ingest.jobs.dead` are named after it |
+| `S3_ENDPOINT` | `http://localhost:8333` | SeaweedFS locally |
+| `S3_BUCKET` | `docqa-documents` | Created by the API at start, with a CORS rule for `WEB_ORIGIN` |
+| `S3_ACCESS_KEY`, `S3_SECRET_KEY` | local keys | Must match `infra/seaweedfs/s3.json` |
+| `REDIS_URL` | `redis://localhost:6379` | |
+| `WEB_ORIGIN` | `http://localhost:5173` | The web app's address |
+
+</details>
+
+<details>
+<summary><b>AI</b></summary>
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| `EMBEDDING_PROVIDER` | `gemini` | `fake` matches words instead of meaning, but needs no key or network. Must be the same for the API and the worker |
+| `EMBEDDING_MODEL` | `gemini-embedding-001` | |
+| `EMBEDDING_DIMENSIONS` | `768` | Must match the `vector(768)` column |
+| `CHAT_PROVIDER` | `gemini` | `fake` repeats the first sentence of the best source |
+| `CHAT_MODEL` | `gemini-3.1-flash-lite` | |
+| `CHAT_MAX_OUTPUT_TOKENS` | `1024` | |
+| `RETRIEVAL_TOP_K` | `8` | Chunks sent with each question |
+| `CHAT_HISTORY_MESSAGES` | `6` | Earlier messages sent for follow-up questions |
+
+</details>
+
+<details>
+<summary><b>Limits and safety</b></summary>
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| `MAX_UPLOAD_MB` | `50` | |
+| `ACCESS_TOKEN_TTL_SECONDS` | `900` | 15 minutes |
+| `REFRESH_TOKEN_TTL_DAYS` | `30` | |
+| `RATE_LIMIT_ASK_PER_MINUTE` | `10` | Per person |
+| `RATE_LIMIT_UPLOADS_PER_HOUR` | `30` | Per person |
+| `RATE_LIMIT_LOGINS_PER_15_MIN` | `10` | Per email; per IP address it's 5 times this |
+| `TRUST_PROXY_HOPS` | `0` | Proxies in front of the API (load balancer, nginx). Used to read the real client IP |
+
+</details>
+
+<details>
+<summary><b>Background work</b> (cleanup jobs and outbox)</summary>
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| `JOBS_ENABLED` | `true` | `false` to run the jobs as a separate process instead (`npm run jobs`) |
+| `JOBS_INTERVAL_SECONDS` | `60` | |
+| `STUCK_UPLOAD_MINUTES` | `20` | Upload links last 15 minutes |
+| `STUCK_PROCESSING_MINUTES` | `30` | |
+| `MAX_PROCESSING_ATTEMPTS` | `5` | Then the document is marked failed |
+| `PURGE_AFTER_MINUTES` | `1` | Wait after a delete before removing files and rows |
+| `ORPHAN_FILE_HOURS` | `24` | Remove files that no document row knows about, once this old |
+| `OUTBOX_POLL_MS` | `1000` | How often the API looks for unsent jobs |
+
+</details>
+
+## Commands
+
+**API** (in `api/`)
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start the API and restart it when code changes |
+| `npm test` | Run all API tests (needs Postgres, RabbitMQ, Redis and SeaweedFS running) |
+| `npm run typecheck` | Check TypeScript types without building |
+| `npm run migrate` / `npm run migrate:test` | Apply new migrations to the dev / test database |
+| `npm run jobs -- --once` | Run the cleanup jobs once now and print what they did |
+| `npm run build` then `npm start` | Build and run the production version |
+
+**Worker** (in `worker/`)
+
+| Command | What it does |
+| --- | --- |
+| `uv run docqa-worker` | Start the worker. Ctrl+C finishes the current job, then stops |
+| `uv run pytest` | Run all worker tests |
+| `EMBEDDING_PROVIDER=fake uv run docqa-worker` | Run without Gemini |
+
+**Web app** (in `web/`)
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Start on http://localhost:5173; passes `/api` requests to the API on port 4000 |
+| `API_URL=http://localhost:4300 npm run dev` | Same, with the API on another port |
+| `npm run typecheck` | Check TypeScript types |
+| `npm run build` | Build the production files into `web/dist` |
+
+**Services** (in the project root)
+
+| Command | What it does |
+| --- | --- |
+| `docker compose up -d postgres rabbitmq seaweedfs redis` | Start the services |
+| `docker compose ps` | See what is running |
+| `docker compose down` | Stop everything (data is kept) |
+| `docker compose down -v` | Stop everything and **delete all data** |
+
+## Running without Gemini
+
+Start the worker with `EMBEDDING_PROVIDER=fake uv run docqa-worker` and the API with `EMBEDDING_PROVIDER=fake CHAT_PROVIDER=fake npm run dev`. Everything works offline; search matches words instead of meaning, and the answer repeats one sentence from the best source.
+
+Chunks made with one provider can't be found with the other. After switching, delete the documents and upload them again.
+
+## Local dashboards
+
+| Page | Address | Login |
+| --- | --- | --- |
+| RabbitMQ (queues, waiting jobs, dead-letter queue) | http://localhost:15672 | `docqa` / `docqa` |
+| SeaweedFS file browser (under `buckets/docqa-documents`) | http://localhost:8888 | none |
+| API health | http://localhost:4000/health/ready | none |
+
+## Sample documents
+
+All about a made-up company, so they are safe to send to Gemini:
+
+| File | Type | Try asking |
+| --- | --- | --- |
+| `api/samples/payment-policy.txt` | Text | How long do refunds take? |
+| `api/samples/expense-policy-sample.pdf` | PDF, 3 pages | What is the hotel limit per night in Pune? |
+| `api/samples/vendor-payment-procedure-sample.docx` | Word | On which days are vendors paid? |

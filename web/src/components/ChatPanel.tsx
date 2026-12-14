@@ -140,6 +140,13 @@ export function ChatPanel({ workspaceId, onFocus }: { workspaceId: string; onFoc
     } catch (err) {
       if (abort.signal.aborted) {
         setMessages((list) => [...list, { ...local, id: `stop-${Date.now()}`, role: 'assistant', content: text, status: 'stopped', sources }]);
+      } else if (err instanceof ApiError && err.status >= 400 && err.status < 500) {
+        // Refused before anything was saved (too many questions, invalid
+        // input): take the question back out and put it back in the box,
+        // so it can be sent again.
+        setMessages((list) => list.filter((m) => m.id !== local.id));
+        setDraft(question);
+        setError(err.message);
       } else {
         setError(err instanceof ApiError || err instanceof Error ? err.message : 'Something went wrong.');
       }

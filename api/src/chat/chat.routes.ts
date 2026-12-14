@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { notFound } from '../lib/errors.js';
 import { currentUser } from '../middleware/requireAuth.js';
 import { currentMembership, requireWorkspaceRole } from '../middleware/requireWorkspaceRole.js';
+import { askLimit } from '../rateLimit/limits.js';
 import {
   createConversation,
   deleteConversation,
@@ -56,7 +57,7 @@ chatRouter.delete('/:cid', async (req, res) => {
  *   done     the saved answer, with the source numbers it cited
  *   error    the answer couldn't be finished
  */
-chatRouter.post('/:cid/messages', async (req, res) => {
+chatRouter.post('/:cid/messages', askLimit, async (req, res) => {
   const { content } = askSchema.parse(req.body);
   // Validation, access checks, embedding and search run first: if they fail,
   // the client gets a normal JSON error.

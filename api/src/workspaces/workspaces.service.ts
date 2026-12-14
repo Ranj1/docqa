@@ -94,19 +94,41 @@ const toWorkspace = (row: WorkspaceRow): Workspace => ({
 });
 
 export async function listWorkspacesForUser(userId: string): Promise<Workspace[]> {
-  const { rows } = await pool.query<WorkspaceRow>(`${WORKSPACE_SELECT} WHERE m.user_id = $1 ORDER BY w.created_at`, [
-    userId,
-  ]);
+  const { rows } = await pool.query<WorkspaceRow>(
+    `${WORKSPACE_SELECT} WHERE m.user_id = $1 AND w.deleted_at IS NULL ORDER BY w.created_at`,
+    [userId],
+  );
   return rows.map(toWorkspace);
 }
 
 export async function getWorkspace(workspaceId: string, userId: string): Promise<Workspace> {
   const { rows } = await pool.query<WorkspaceRow>(
-    `${WORKSPACE_SELECT} WHERE m.workspace_id = $1 AND m.user_id = $2`,
+    `${WORKSPACE_SELECT} WHERE m.workspace_id = $1 AND m.user_id = $2 AND w.deleted_at IS NULL`,
     [workspaceId, userId],
   );
   if (!rows[0]) throw notFound('Workspace not found.');
   return toWorkspace(rows[0]);
+}
+
+/**
+ * Deletes a workspace for everyone, at once (owner only; the route checks).
+ *
+ * This is a soft delete: the workspace and its documents are only marked as
+ * deleted, in one transaction, so they disappear immediately. The cleanup
+ * job then removes the stored files and the rows in small batches. Deleting
+ * everything here could mean millions of rows in one transaction, and the
+ * database can't remove files from storage anyway.
+ */
+export async function deleteWorkspace(workspaceId: string): Promise<void> {
+  await withTransaction(async (client) => {
+    await client.query('UPDATE workspaces SET deleted_at = now() WHERE id = $1 AND deleted_at IS NULL', [workspaceId]);
+    // Also stops the worker: it skips documents that are marked deleted.
+    await client.query(
+      `UPDATE documents SET status = 'deleting', deleted_at = now()
+       WHERE workspace_id = $1 AND deleted_at IS NULL`,
+      [workspaceId],
+    );
+  });
 }
 
 export async function listMembers(workspaceId: string): Promise<Member[]> {
