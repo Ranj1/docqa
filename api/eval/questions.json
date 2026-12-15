@@ -1,5 +1,5 @@
 {
-  "about": "DocQA evaluation set. Each question has a known answer in api/samples/. 'evidence' is a short phrase copied exactly from the document: search is right when it returns a chunk from 'file' (and 'page', set only for PDFs) that contains it. 'answerIncludes' lists facts the answer must contain: each fact is a list of accepted spellings, and every fact must appear. Types: fact (one document, often worded differently from it), exact (codes or numbers that look like many others; keyword search is good at these), followup (asked after 'history', in the same conversation), not-found (the documents don't answer it, though some come close).",
+  "about": "DocQA evaluation set. Each question has a known answer in api/samples/. 'evidence' is a short phrase copied exactly from the document: search is right when it returns a chunk from 'file' (and 'page', set only for PDFs) that contains it. 'answerIncludes' lists facts the answer must contain: each fact is a list of accepted spellings, and every fact must appear. Types: fact (one document, often worded differently from it), exact (codes or numbers that look like many others; keyword search is good at these), followup (asked after 'history', in the same conversation), switch (a new topic after an unrelated question: rewriting must not drag the old topic into search), not-found (the documents don't answer it, though some come close).",
   "questions": [
     {
       "id": "hotel-pune",
@@ -402,6 +402,28 @@
         "file": "office-facilities-handbook.txt",
         "evidence": "Pune: parking for cars",
         "answerIncludes": [["basement"]]
+      }
+    },
+    {
+      "id": "switch-refund-approver",
+      "type": "switch",
+      "history": ["What is the hotel limit per night in Mumbai?"],
+      "question": "Who has to approve a refund of Rs. 60,000?",
+      "expected": {
+        "file": "customer-refund-handbook.docx",
+        "evidence": "Support team lead and finance head",
+        "answerIncludes": [["team lead"], ["finance head", "head of finance"]]
+      }
+    },
+    {
+      "id": "switch-premium-p1",
+      "type": "switch",
+      "history": ["How quickly does the IT service desk respond to a P1 ticket?"],
+      "question": "How quickly does customer support reply to a P1 ticket on the Premium plan?",
+      "expected": {
+        "file": "customer-support-sla.md",
+        "evidence": "The service is down for all users",
+        "answerIncludes": [["30 minutes", "thirty minutes"]]
       }
     },
     {

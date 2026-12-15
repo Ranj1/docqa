@@ -3,7 +3,7 @@
  * (search, answers), the questions that failed, and what changed since the
  * previous run. Pure functions, so they're easy to test.
  */
-import { QUESTION_TYPES, type GroupSummary, type QuestionScore, type QuestionType } from './score.js';
+import { QUESTION_TYPES, summarize, type GroupSummary, type QuestionScore, type QuestionType } from './score.js';
 
 export interface RunSettings {
   embeddingModel: string;
@@ -103,8 +103,11 @@ export function failedQuestions(run: RunResult): QuestionResult[] {
 }
 
 function comparison(run: RunResult, previous: RunResult, previousName: string): string[] {
-  const a = previous.summary.all;
-  const b = run.summary.all;
+  // Compare only the questions both runs have, so adding a question doesn't move the numbers.
+  const ids = run.questions.map((q) => q.id).filter((id) => previous.questions.some((q) => q.id === id));
+  const shared = (r: RunResult) => r.questions.filter((q) => ids.includes(q.id));
+  const a = summarize(shared(previous));
+  const b = summarize(shared(run));
   const change = (before: number | null, after: number | null, asPct: boolean) => {
     if (before === null || after === null) return '-';
     const diff = after - before;
@@ -113,6 +116,9 @@ function comparison(run: RunResult, previous: RunResult, previousName: string): 
     return `${asPct ? pct(before) : num(before)} → ${asPct ? pct(after) : num(after)} (${sign}${shown})`;
   };
   const lines = [`COMPARED WITH ${previousName} ("${previous.label}")`];
+  if (ids.length !== run.questions.length || ids.length !== previous.questions.length) {
+    lines.push(`  (only the ${ids.length} question${ids.length === 1 ? '' : 's'} both runs have)`);
+  }
   lines.push(`  top 1: ${change(a.hitAt1, b.hitAt1, true)}   top 3: ${change(a.hitAt3, b.hitAt3, true)}   MRR: ${change(a.mrr, b.mrr, false)}`);
   if (run.settings.answers && previous.settings.answers) {
     lines.push(`  correct: ${change(a.correct, b.correct, true)}`);
@@ -120,7 +126,6 @@ function comparison(run: RunResult, previous: RunResult, previousName: string): 
   const passed = (r: RunResult) => new Set(r.questions.filter((q) => !failedQuestions(r).includes(q)).map((q) => q.id));
   const before = passed(previous);
   const after = passed(run);
-  const ids = run.questions.map((q) => q.id).filter((id) => previous.questions.some((q) => q.id === id));
   const fixed = ids.filter((id) => after.has(id) && !before.has(id));
   const broke = ids.filter((id) => before.has(id) && !after.has(id));
   lines.push(`  now passing: ${fixed.length ? fixed.join(', ') : 'none'}`);

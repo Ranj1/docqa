@@ -228,6 +228,7 @@ function currentSettings(answers: boolean): RunSettings {
     answers,
     searchMode: config.ai.searchMode,
     searchCandidates: config.ai.searchCandidates,
+    keywordMinShare: config.ai.keywordMinShare,
     followupRewrite: providers.rewriter.name,
   };
 }

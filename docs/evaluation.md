@@ -20,10 +20,10 @@ npm run eval -- --only hotel-pune,grn  # just these questions
 | `--label <name>` | A name for this run, used in the saved file name |
 | `--search-only` | Skip the answers; only check whether search finds the right source. Follow-ups still make one short rewrite call when `FOLLOWUP_REWRITE=model` |
 | `--only <ids>` | Run only these question ids (comma-separated) |
-| `--compare <file>` | Compare with this result file (default: the latest run of the same kind) |
+| `--compare <file>` | Compare with this result file (default: the latest run of the same kind). Only the questions both runs have are compared, so adding a question doesn't move the numbers |
 | `--delay <ms>` | Wait between questions. Default with Gemini: 4 s (1 s for search only), to stay inside the free tier's per-minute limit |
 
-A full run with Gemini takes about 6 minutes. It asks 52 questions (45, plus 7 that come first in follow-up conversations), so it makes about 52 embedding calls and 59 chat calls: one per answer, plus one to rewrite each follow-up. The first run also embeds the 33 chunks of the sample documents.
+A full run with Gemini takes about 7 minutes. It asks 56 questions (47, plus 9 that come first in follow-up and topic-change conversations), so it makes about 56 embedding calls and 65 chat calls: one per answer, plus one rewrite for each of the 9 questions that come after another. The first run also embeds the 33 chunks of the sample documents.
 
 ### Comparing search modes
 
@@ -53,13 +53,14 @@ The settings are saved with each run and shown in the report's second line, so a
 
 ## The questions
 
-The 45 questions are in [`api/eval/questions.json`](../api/eval/questions.json). The 14 sample documents (33 chunks) are about one made-up company. They contain many similar numbers and phrases on purpose: several approval tables, two sets of P1 to P4 priorities, and a team directory full of 44xx extensions. Search has to pick the right one.
+The 47 questions are in [`api/eval/questions.json`](../api/eval/questions.json). The 14 sample documents (33 chunks) are about one made-up company. They contain many similar numbers and phrases on purpose: several approval tables, two sets of P1 to P4 priorities, and a team directory full of 44xx extensions. Search has to pick the right one.
 
 | Type | Count | What it tests |
 | --- | --- | --- |
 | `fact` | 24 | A fact from one document, often asked in different words ("register a guest" when the document says "visitors") |
 | `exact` | 8 | Codes and numbers that look like many others ("extension 4460", "GL code 6105"), where keyword search should help |
 | `followup` | 7 | A question that makes no sense on its own ("Who has to approve it?", "And for P2?") |
+| `switch` | 2 | A new topic right after an unrelated question. Rewriting must not drag the old topic into the search: this is where "join" (which always adds the previous question) can go wrong |
 | `not-found` | 6 | The documents don't answer it, though some come close (a referral bonus exists, a joining bonus doesn't). The right answer is "I couldn't find this" |
 
 **Why this many documents.** The first version had 7 documents and 15 chunks, and scored 27 of 28. That looked good but taught little: search returns 8 chunks, so the model saw more than half of everything for every question, and search could hardly miss. A test that is almost always passed can't show whether a change helps. So the set was made bigger, with look-alike content and harder questions.

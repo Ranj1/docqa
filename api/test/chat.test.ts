@@ -175,17 +175,22 @@ describe('asking a question', () => {
     const owner = await createUser('Owner');
     const big = await workspaceWith(owner, 'Big');
     const small = await workspaceWith(owner, 'Small');
-    // 400 similar chunks elsewhere fill the index's first 40 results.
-    await insertDocument(big, owner, 'big.txt', Array.from({ length: 400 }, (_, i) => ({ text: `Refunds take days ${i}` })));
+    // 400 chunks in another workspace, all CLOSER to the question than this
+    // workspace's 3, fill the index's first 40 results. Each vector points its
+    // own way, as real embeddings do: hundreds of near-identical vectors can
+    // leave parts of the HNSW graph unreachable, which is a different problem.
+    const random = seededRandom(42);
+    const near = (spread: number) => vec(1, ...Array.from({ length: 767 }, () => spread * random()));
+    await insertDocument(big, owner, 'big.txt', Array.from({ length: 400 }, (_, i) => ({ text: `Other team's note ${i}`, vector: near(0.05) })));
     await insertDocument(small, owner, 'small.txt', [
-      { text: 'Refunds take 5 days.' },
-      { text: 'Refunds take a week for cards.' },
-      { text: 'Refunds take longer abroad.' },
+      { text: 'Refunds take 5 days.', vector: near(0.15) },
+      { text: 'Refunds take a week for cards.', vector: near(0.15) },
+      { text: 'Refunds take longer abroad.', vector: near(0.15) },
     ]);
     await pool.query('ANALYZE document_chunks');
 
     // Make Postgres use the HNSW index, as it would for a large workspace.
-    // Without hnsw.iterative_scan this search returns 1 chunk instead of 3.
+    // Without hnsw.iterative_scan this search returns nothing instead of 3 chunks.
     // It runs the way the API runs it: inside withWorkspace, with Row-Level Security on.
     const { sources, plan } = await withWorkspace(small, async (client) => {
       await client.query('SET LOCAL enable_sort = off');
@@ -193,13 +198,13 @@ describe('asking a question', () => {
         sources: await searchChunksOn(
           client,
           small,
-          { text: 'refunds take days', embedding: hashing.embed('refunds take days'), embeddingModel: hashing.modelName },
+          { text: 'refunds take days', embedding: vec(1), embeddingModel: hashing.modelName },
           8,
-          { mode: 'vector', candidates: 20 }, // this test is about the vector index
+          { mode: 'vector', candidates: 20, keywordMinShare: 0.5 }, // this test is about the vector index
         ),
         plan: await client.query(
           `EXPLAIN SELECT id FROM document_chunks WHERE workspace_id = $1 ORDER BY embedding <=> $2::vector LIMIT 8`,
-          [small, `[${hashing.embed('refunds take days').join(',')}]`],
+          [small, `[${vec(1).join(',')}]`],
         ),
       };
     });
@@ -376,6 +381,14 @@ describe('asking a question', () => {
   });
 });
 
+/** Repeatable "random" numbers between -0.5 and 0.5, so the test data is the same on every run. */
+function seededRandom(seed: number): () => number {
+  return () => {
+    seed = (seed * 1664525 + 1013904223) % 4294967296;
+    return seed / 4294967296 - 0.5;
+  };
+}
+
 /** A 768-number vector that starts with these values, scaled to length 1. */
 function vec(...head: number[]): number[] {
   const length = Math.hypot(...head);
@@ -408,7 +421,7 @@ describe('hybrid search', () => {
   });
 
   const search = (mode: 'hybrid' | 'vector' | 'keyword', k: number, text = question.text) =>
-    withWorkspace(wid, (client) => searchChunksOn(client, wid, { ...question, text }, k, { mode, candidates: 3 }));
+    withWorkspace(wid, (client) => searchChunksOn(client, wid, { ...question, text }, k, { mode, candidates: 3, keywordMinShare: 0.5 }));
   const names = (sources: Source[]) =>
     sources.map((s) => Object.entries(id).find(([, documentId]) => documentId === s.documentId)![0]);
 
@@ -426,6 +439,33 @@ describe('hybrid search', () => {
     expect(sources[1]!.keywordRank).toBeUndefined();
     expect(sources[2]).toMatchObject({ keywordRank: 1, distance: expect.closeTo(1, 5) });
     expect(sources[2]!.vectorRank).toBeUndefined();
+  });
+
+  it('drops weak keyword matches, so chunks that only share a common word cannot outvote the exact match', async () => {
+    // The ext-4460 failure from the eval, in small: "extension" is in every
+    // chunk, "4460" in one. The 4460 chunk is the furthest in meaning.
+    const owner = await createUser('Owner');
+    const ws = await workspaceWith(owner, 'Extensions');
+    const common = await insertDocument(ws, owner, 'contacts.txt', [
+      { text: 'Questions? Call extension 4401.', vector: vec(1, 0.1) },
+      { text: 'Questions? Call extension 4411.', vector: vec(1, 0.2) },
+      { text: 'Questions? Call extension 4421.', vector: vec(1, 0.3) },
+      { text: 'Questions? Call extension 4431.', vector: vec(1, 0.4) },
+    ]);
+    const exact = await insertDocument(ws, owner, 'vendor.txt', [{ text: 'AP helpdesk: extension 4460.', vector: vec(0, 1) }]);
+    const ask4460 = (keywordMinShare: number) =>
+      withWorkspace(ws, (client) =>
+        // candidates: 5, so every chunk is in both lists and the result doesn't depend on chance.
+        searchChunksOn(client, ws, { ...question, text: 'What is extension 4460 for?' }, 3, { mode: 'hybrid', candidates: 5, keywordMinShare }),
+      );
+
+    // Keeping every keyword match: each "extension" chunk gets 1/(60+its vector place) + 1/62 (all
+    // tie for 2nd in keyword search). The 4460 chunk gets 1/65 + 1/61, which comes 4th: left out.
+    expect((await ask4460(0)).map((s) => s.documentId)).toEqual([common, common, common]);
+    // Dropping weak matches: "extension" is in 5 of 5 chunks, so it weighs almost nothing next to
+    // "4460", and the "extension" chunks leave the keyword list. Now only the 4460 chunk gets two shares.
+    const [first] = await ask4460(0.5);
+    expect(first).toMatchObject({ documentId: exact, vectorRank: 5, keywordRank: 1 });
   });
 
   it('keyword search finds nothing for a question of only common words, and hybrid still has the vector results', async () => {

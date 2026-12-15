@@ -128,4 +128,12 @@ describe('the report', () => {
     expect(text).toMatch(/now passing: b\b/);
     expect(text).toMatch(/now failing: a\b/);
   });
+
+  it('compares only the questions both runs have, so a new question does not move the numbers', () => {
+    const before = run('baseline', [result('a', false)]);
+    const after = run('more', [result('a', true), result('new', false)]);
+    const text = formatReport(after, { run: before, name: 'old.json' });
+    expect(text).toContain('(only the 1 question both runs have)');
+    expect(text).toMatch(/correct: 0% → 100%/);
+  });
 });

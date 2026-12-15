@@ -77,6 +77,8 @@ const envSchema = z.object({
   SEARCH_MODE: z.enum(['hybrid', 'vector', 'keyword']).default('hybrid'),
   // How many chunks each search brings before the two lists are merged.
   SEARCH_CANDIDATES: z.coerce.number().int().min(1).max(100).default(20),
+  // Keyword matches that score less than this share of the best one are dropped (0 keeps all).
+  KEYWORD_MIN_SHARE: z.coerce.number().min(0).max(1).default(0.5),
   // How a follow-up ("And for P2?") becomes a search question: "model" asks the
   // chat model to rewrite it, "join" adds the previous question, "off" searches as typed.
   FOLLOWUP_REWRITE: z.enum(['model', 'join', 'off']).default('model'),
@@ -173,6 +175,7 @@ export const config = {
     historyMessages: env.CHAT_HISTORY_MESSAGES,
     searchMode: env.SEARCH_MODE,
     searchCandidates: env.SEARCH_CANDIDATES,
+    keywordMinShare: env.KEYWORD_MIN_SHARE,
     followupRewrite: env.FOLLOWUP_REWRITE,
     rewriteTimeoutMs: env.REWRITE_TIMEOUT_MS,
   },

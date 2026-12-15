@@ -10,7 +10,7 @@
  */
 import type { Source } from '../chat/retrieval.js';
 
-export type QuestionType = 'fact' | 'exact' | 'followup' | 'not-found';
+export type QuestionType = 'fact' | 'exact' | 'followup' | 'switch' | 'not-found';
 
 export interface Expected {
   file: string;
@@ -153,7 +153,7 @@ export function summarize(scores: QuestionScore[]): GroupSummary {
   };
 }
 
-export const QUESTION_TYPES: QuestionType[] = ['fact', 'exact', 'followup', 'not-found'];
+export const QUESTION_TYPES: QuestionType[] = ['fact', 'exact', 'followup', 'switch', 'not-found'];
 
 /** One summary per question type, plus "all". */
 export function summarizeByType(scores: QuestionScore[]): Record<QuestionType | 'all', GroupSummary> {

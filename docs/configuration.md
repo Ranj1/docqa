@@ -50,6 +50,7 @@ All settings live in `.env` at the project root. Copy `.env.example` to start; i
 | `CHAT_HISTORY_MESSAGES` | `6` | Earlier messages sent for follow-up questions |
 | `SEARCH_MODE` | `hybrid` | `hybrid` = vector search and keyword search, merged. `vector` or `keyword` = one of them alone, to compare in the [evaluation](evaluation.md) |
 | `SEARCH_CANDIDATES` | `20` | How many chunks each search brings before the two lists are merged |
+| `KEYWORD_MIN_SHARE` | `0.5` | Keyword matches that score less than this share of the best match are dropped before merging, so chunks that only share a common word ("extension") can't outvote the exact match. `0` keeps every match |
 | `FOLLOWUP_REWRITE` | `model` | How a follow-up ("And for P2?") becomes a search question. `model` = one short call to the chat model, `join` = add the previous question (no AI call), `off` = search as typed. With `CHAT_PROVIDER=fake`, `model` works like `join` |
 | `REWRITE_TIMEOUT_MS` | `8000` | If the rewrite takes longer, search for the question as typed |
 

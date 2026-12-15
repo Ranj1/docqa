@@ -41,6 +41,11 @@ export interface SearchOptions {
   mode: SearchMode;
   /** How many chunks each search brings before the two lists are merged. */
   candidates: number;
+  /**
+   * Keyword matches that score less than this share of the best keyword match
+   * are dropped (0 to 1; 0 keeps every match). See keyword_hits below for why.
+   */
+  keywordMinShare: number;
 }
 
 /**
@@ -77,7 +82,11 @@ function supportsIterativeScan(): Promise<boolean> {
   return iterativeScanSupported;
 }
 
-const defaultOptions = (): SearchOptions => ({ mode: config.ai.searchMode, candidates: config.ai.searchCandidates });
+const defaultOptions = (): SearchOptions => ({
+  mode: config.ai.searchMode,
+  candidates: config.ai.searchCandidates,
+  keywordMinShare: config.ai.keywordMinShare,
+});
 
 /**
  * Finds the k chunks that best answer the question, in one workspace only.
@@ -99,9 +108,11 @@ export async function searchChunks(
  *
  * Hybrid search, in one SQL query:
  * 1. Vector search: the `candidates` chunks closest in meaning.
- * 2. Keyword search: the `candidates` chunks that best match the question's
- *    words. The words are joined with OR, so a chunk needs only some of them;
- *    ts_rank puts chunks with more (and more repeated) matches first.
+ * 2. Keyword search: the chunks that share the question's words. Each word
+ *    weighs as much as it is rare in this workspace (IDF, as in BM25): "4460"
+ *    in 1 of 33 chunks weighs about 3.1, "extension" in 14 of 33 about 0.85.
+ *    A chunk's score is the sum of the weights of the words it contains, and
+ *    weak matches (under `keywordMinShare` of the best score) are dropped.
  * 3. Merge with reciprocal rank fusion (RRF): add up 1 / (60 + rank) from each
  *    list, and keep the best k. RRF uses only the positions, never the raw
  *    scores, because a cosine distance and a ts_rank score can't be compared.
@@ -147,29 +158,50 @@ export async function searchChunksOn(
          LIMIT $5
        ) nearest
      ),
-     keyword_query AS (
-       -- The question's words, stemmed the same way as the chunks, joined
-       -- with OR: "What is extension 4460 for?" -> 'extens' | '4460'.
-       -- Casting text to tsquery takes the words as they are (no second stemming).
-       -- A question of only stop words gives NULL, which matches nothing.
-       SELECT (SELECT string_agg(quote_literal(word), ' | ')
-               FROM unnest(tsvector_to_array(to_tsvector('english', $4))) AS word)::tsquery AS q
+     -- The chunks keyword search may look at. NOT MATERIALIZED: Postgres
+     -- puts this into each query below, so each one can use its own index.
+     searchable AS NOT MATERIALIZED (
+       SELECT c.id, c.content_tsv
+       FROM document_chunks c
+       JOIN documents d ON d.id = c.document_id
+       WHERE c.workspace_id = $1
+         AND c.embedding_model = $3
+         AND d.status = 'ready'
+         AND d.deleted_at IS NULL
+     ),
+     keyword_terms AS (
+       -- The question's words, stemmed the same way as the chunks
+       -- ("What is extension 4460 for?" -> extens, 4460; stop words are dropped),
+       -- each with its IDF: ln(1 + (chunks - chunks with the word + 0.5) / (chunks with the word + 0.5)).
+       -- Casting text to tsquery takes the word as it is (no second stemming).
+       SELECT term.q, ln(1 + (total.n - matches.n + 0.5) / (matches.n + 0.5)) AS idf
+       FROM (
+         SELECT DISTINCT quote_literal(word)::tsquery AS q
+         FROM unnest(tsvector_to_array(to_tsvector('english', $4))) AS word
+       ) term
+       CROSS JOIN (SELECT count(*) AS n FROM searchable) total
+       CROSS JOIN LATERAL (SELECT count(*) AS n FROM searchable s WHERE s.content_tsv @@ term.q) matches
+       WHERE $6 > 0
+     ),
+     keyword_scores AS (
+       SELECT s.id, sum(t.idf) AS score
+       FROM searchable s
+       JOIN keyword_terms t ON s.content_tsv @@ t.q
+       GROUP BY s.id
      ),
      keyword_hits AS (
-       SELECT id, row_number() OVER (ORDER BY score DESC, id) AS rank
-       FROM (
-         SELECT c.id, ts_rank(c.content_tsv, keyword_query.q) AS score
-         FROM document_chunks c
-         JOIN documents d ON d.id = c.document_id
-         CROSS JOIN keyword_query
-         WHERE c.workspace_id = $1
-           AND c.embedding_model = $3
-           AND d.status = 'ready'
-           AND d.deleted_at IS NULL
-           AND c.content_tsv @@ keyword_query.q
-         ORDER BY score DESC, c.id
-         LIMIT $6
-       ) best
+       -- rank(), not row_number(): chunks with the same score share a place.
+       -- For "Who approves it?" every chunk with "approve" ties, and an
+       -- arbitrary order among them would only add noise to the merge.
+       SELECT id, rank() OVER (ORDER BY score DESC) AS rank
+       FROM keyword_scores
+       -- Why weak matches are dropped: a chunk that only shares a common word
+       -- ("extension") would get a little credit here AND a little from vector
+       -- search, and RRF adds them up. Many "a bit relevant in both" chunks
+       -- then beat the one chunk that is exactly right in one list.
+       WHERE score >= $8 * (SELECT max(score) FROM keyword_scores)
+       ORDER BY score DESC, id
+       LIMIT $6
      ),
      fused AS (
        SELECT id,
@@ -191,7 +223,7 @@ export async function searchChunksOn(
      -- On a tie (say, 1st in one list only vs 1st in the other only), the closer meaning wins.
      ORDER BY f.score DESC, distance, c.id
      LIMIT $7`,
-    [workspaceId, `[${query.embedding.join(',')}]`, query.embeddingModel, query.text, vectorLimit, keywordLimit, k],
+    [workspaceId, `[${query.embedding.join(',')}]`, query.embeddingModel, query.text, vectorLimit, keywordLimit, k, options.keywordMinShare],
   );
   return rows.map((row, i) => ({
     n: i + 1,
