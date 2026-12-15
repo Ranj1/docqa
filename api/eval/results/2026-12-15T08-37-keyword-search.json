@@ -1,0 +1,3552 @@
+{
+  "label": "keyword",
+  "startedAt": "2026-12-15T08:37:35.984Z",
+  "settings": {
+    "embeddingModel": "gemini-embedding-001",
+    "chatModel": "gemini-3.1-flash-lite",
+    "topK": 8,
+    "answers": false,
+    "searchMode": "keyword",
+    "searchCandidates": 20
+  },
+  "collection": {
+    "documents": 14,
+    "chunks": 33
+  },
+  "summary": {
+    "fact": {
+      "questions": 24,
+      "hitAt1": 1,
+      "hitAt3": 1,
+      "hitAt8": 1,
+      "mrr": 1,
+      "correct": 0,
+      "falseNotFound": 0
+    },
+    "exact": {
+      "questions": 8,
+      "hitAt1": 1,
+      "hitAt3": 1,
+      "hitAt8": 1,
+      "mrr": 1,
+      "correct": 0,
+      "falseNotFound": 0
+    },
+    "followup": {
+      "questions": 7,
+      "hitAt1": 0.42857142857142855,
+      "hitAt3": 0.7142857142857143,
+      "hitAt8": 1,
+      "mrr": 0.5714285714285714,
+      "correct": 0,
+      "falseNotFound": 0
+    },
+    "not-found": {
+      "questions": 6,
+      "hitAt1": null,
+      "hitAt3": null,
+      "hitAt8": null,
+      "mrr": null,
+      "correct": 0,
+      "falseNotFound": 0
+    },
+    "all": {
+      "questions": 45,
+      "hitAt1": 0.8974358974358975,
+      "hitAt3": 0.9487179487179487,
+      "hitAt8": 1,
+      "mrr": 0.9230769230769231,
+      "correct": 0,
+      "falseNotFound": 0
+    }
+  },
+  "questions": [
+    {
+      "id": "hotel-pune",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3482428594899958,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "What is the hotel limit per night in Pune?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3482428594899958,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3922047200141906,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3771174550056413,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.41596557450396854,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4366278984172395,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3971264721675819,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4545437747783929,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4487643570444362,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 610,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "claim-deadline",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3055214881896924,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "How many days do I have to submit an expense claim?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3055214881896924,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.30973319353263296,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.33351371686200704,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.43431616612480095,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4240221128450554,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.40077446685293805,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4179632316805766,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.40547783954507355,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 416,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "claim-approver-30k",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2391273068341383,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 2,
+      "citedRight": false,
+      "correct": false,
+      "question": "Who has to approve an expense claim of Rs. 30,000?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.2391273068341383,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3512042374136578,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.31867859455198255,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3094228917704178,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.2930732544108172,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.28557266079972066,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.33205171418498125,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.31173777387181856,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 495,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "meal-abroad",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2866670276721347,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "What is the daily meal allowance when travelling outside India?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.2866670276721347,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3393660384605489,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.31703365140551476,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.448620829068372,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3402943611144973,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.331542114523522,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.33983357728023333,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.45173481969806695,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 535,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "own-car",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.35727817034227927,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "How much does the company pay per km if I use my own car?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.35727817034227927,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4421751000441678,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.40743983895303315,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.46514960915741876,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.38213473558425903,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4617234468460083,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.44607547246959867,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.43785873425848776,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 524,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "msme-payment",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2911729427822519,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "When are vendors registered as MSME paid?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2911729427822519,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.370279707295911,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4324125309236275,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.45036063485849376,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.32011723754693666,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4094502681821415,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3635612915885038,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3471533254637297,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 426,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "vendor-payment-days",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3243513115330283,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 2,
+      "citedRight": false,
+      "correct": false,
+      "question": "On which days of the week are vendor payment runs?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3243513115330283,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3820572636059164,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.33470867044718966,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4155091047286821,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.43584884742525876,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38778417815706845,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4652570645434423,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41597381735003147,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 483,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "vendor-bank-change",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3655860831018112,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 2,
+      "citedRight": false,
+      "correct": false,
+      "question": "How must a request to change a vendor's bank account be confirmed?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3655860831018112,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4208721016797857,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.421141291924791,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3534962113504112,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.45491550728426866,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.43963054182347305,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4149069611700461,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.44349095562154217,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 486,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "late-fee",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3397050702396077,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "What late fee is added to an unpaid invoice?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3397050702396077,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4594555609931551,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.37935441320945407,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38274814979721006,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.45131979157325286,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.45525015490503484,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.48306237110681427,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4334001372277775,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 511,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "payment-methods",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3401735627754666,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 3,
+      "citedRight": false,
+      "correct": false,
+      "question": "Which payment methods do you accept from customers?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3401735627754666,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4042601052755209,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4374534245511009,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38135623502525884,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4422613880996593,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42936740605137935,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3804399597907042,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.46961136252846025,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 527,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "annual-leave-days",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.310889285153788,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "How many days of annual leave do employees get each year?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.310889285153788,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3334419131376043,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3956458568572998,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4277505192459208,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3789018207461182,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.44826555252075195,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4226950407028198,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.43533197430777604,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 425,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "carry-forward",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3283927840952394,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "How many unused annual leave days can be carried forward to the next year?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3283927840952394,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3760434427300169,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.41535407304763794,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4102111351741672,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4466011194348992,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.40702937266318095,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4659944176673889,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.49585776018672445,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 515,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "medical-certificate",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.35056074409005544,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "When do I need a medical certificate for sick leave?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.35056074409005544,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.36323241749196145,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.45041595251607724,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.45088163776421886,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.467719721699972,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.43943224666810743,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.45644395442807484,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4378878735237046,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 434,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "password-length",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.33382707825414804,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "How long does my password have to be?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.33382707825414804,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.43879711627958606,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.42105518202986936,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.39879586725333516,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4095178354361212,
+          "vectorRank": null,
+          "keywordRank": 5
+        }
+      ],
+      "citations": [],
+      "latencyMs": 534,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "lost-laptop",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.37694394588470015,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "How quickly must I report a lost laptop?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.37694394588470015,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.35653170088122377,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4021971225738483,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3768728150801073,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4199816834915677,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3879283581822641,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.44608789039705876,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.38442691471737,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 433,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "agent-refund-limit",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.29788799869346483,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "Up to what amount can a support agent approve a refund without a manager?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.29788799869346483,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3476196138632056,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4124686226286104,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42110977831810026,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4279734492301941,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3435082845101649,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.357114315032959,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3983754278197619,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 424,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "travel-request-days",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2698347350905753,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "How many days before a trip should I raise a request with the travel desk?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2698347350905753,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3508901596069336,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.25616606996463365,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.36595372164525153,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.34893405576950554,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3310202360153198,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38644478876724186,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39405524730682373,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 527,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "non-catalogue-approval",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.27307778058149845,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 2,
+      "citedRight": false,
+      "correct": false,
+      "question": "Who has to approve a graphics tablet that is not in the IT catalogue and costs Rs. 22,000?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.27307778058149845,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.39949903491145056,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.37185635054539334,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3984540521637746,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3973245979950061,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.33294973773063674,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3615045547485306,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39096003770827814,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 400,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "it-p1-response",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2460210919380188,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "How quickly does the IT service desk respond to a P1 ticket?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.2460210919380188,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2771909236907959,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3589323545138613,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.327839035963861,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "distance": 0.34153131741658194,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.39967548847198486,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.426760290458184,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4248325824737549,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 434,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "two-lakh-quotes",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2752833366394043,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "I want to buy office furniture worth two lakh rupees. How many vendor quotations do I need?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2752833366394043,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.301566222356743,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3356520729479655,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39976100918781443,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3523178327557124,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3667410989558031,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.39969801902770996,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4003738879711719,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 539,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "learning-budget",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3455659953097091,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "How much money can I spend on courses and certifications each year?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3455659953097091,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3901913762092547,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4096387937126744,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4032982712921379,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3504334107428856,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3803358304700739,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.38146774978262676,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38880084619532185,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 445,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "health-cover",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.26952972204894365,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "How much does the company health insurance cover?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.26952972204894365,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3630984615356163,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3183006251364733,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3476508234171576,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.437746524810787,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41660641134862597,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3378347553113237,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4168830265472505,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 505,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "register-guest",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.36928065189353354,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "How far ahead do I have to register a guest who is coming to the office?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.36928065189353354,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.37231647968292236,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4621611192418441,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.443745358101885,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4473620653152466,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4395011401473786,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "distance": 0.42927687517128477,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4580208932173775,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 514,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "cctv-retention",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.33863504759281104,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "For how long is CCTV footage stored?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.33863504759281104,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.49318285306743026,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.49371108450227386,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4414150784712937,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4342045007578421,
+          "vectorRank": null,
+          "keywordRank": 5
+        }
+      ],
+      "citations": [],
+      "latencyMs": 401,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "ext-4460",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.41335218111898575,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "What is extension 4460 for?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41335218111898575,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.37134832483663827,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2990599243992471,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38486510975942756,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3721874543372419,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.39284818087198403,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42112000366211,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3827100580122915,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 426,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "report-phish",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.3768925627864027,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "What is report-phish@example.com used for?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3768925627864027,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.44703938224794104,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3901385250646291,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.45103783467750236,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4499263063138984,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.46216123845115076,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4539637240149811,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4628953889483668,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 431,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "grn",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.4149356585817703,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "What does GRN stand for?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4149356585817703,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3872152980332163,
+          "vectorRank": null,
+          "keywordRank": 2
+        }
+      ],
+      "citations": [],
+      "latencyMs": 416,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "tds-certificate",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.3774597088211512,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "How often are TDS certificates sent?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3774597088211512,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3981739641324207,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4448074963574099,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.40837175324902686,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4555151843302224,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4126005768775898,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4273678915123865,
+          "vectorRank": null,
+          "keywordRank": 7
+        }
+      ],
+      "citations": [],
+      "latencyMs": 410,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "tier-2-cities",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.39557509369553145,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 3,
+      "citedRight": false,
+      "correct": false,
+      "question": "Which cities are Tier 2?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.39557509369553145,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.430204834354212,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4145968977986839,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.425691740939265,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4755443490879411,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4466746550805556,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4739559167066829,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.47162584875899083,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 486,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "ext-4466",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.4088721938913039,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "Which team is on extension 4466?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4088721938913039,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3861689201694073,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2918157155403909,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3930180722193184,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "distance": 0.3757324890612035,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.405512416691327,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38302687507706634,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42061026464884144,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 530,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "gl-6105",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.36384997856169843,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "What is GL code 6105 used for?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.36384997856169843,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.43298057121154143,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.43455580266977434,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41432144727238596,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.43973512175856166,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.43377287093754224,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.43049693976315084,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4258787720347874,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 523,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "asset-tag-sl-mn",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.32680064381365304,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "What kind of item has an asset tag starting with SL-MN?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.32680064381365304,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39147879506710537,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.38139326794227746,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4019956349137036,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4266295178753414,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.42836121151678397,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4011945246226162,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3880895278293728,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 528,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "followup-jaipur",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.4028270662673368,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "And in Jaipur?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4028270662673368,
+          "vectorRank": null,
+          "keywordRank": 1
+        }
+      ],
+      "citations": [],
+      "latencyMs": 395,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "followup-casual-leave",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.30003607273101307,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "What about casual leave?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.30003607273101307,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.32516695934041695,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4279930760848052,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3899917238945786,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.43739062547683316,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3800043690207213,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.41407736623748237,
+          "vectorRank": null,
+          "keywordRank": 7
+        }
+      ],
+      "citations": [],
+      "latencyMs": 448,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "followup-password-change",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.40861065958110276,
+      "rank": 6,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "How often do I have to change it?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.40861065958110276,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.41200344347892115,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4235131912376503,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42697290021342527,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4446185992771783,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.40736086280812467,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4263452633413505,
+          "vectorRank": null,
+          "keywordRank": 7
+        }
+      ],
+      "citations": [],
+      "latencyMs": 434,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "followup-monitor-approver",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.31775567882524935,
+      "rank": 6,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "Who has to approve it?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.31775567882524935,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.31545807811367854,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.32724191817737125,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3419571722720356,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.33331143856048584,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.34157635891084515,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3946305513381958,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.35549161699464105,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 443,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "followup-learning-carry",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.37397343283653894,
+      "rank": 3,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "Does it carry forward if I don't use it?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.37397343283653894,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3667623778127196,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.37771785259246826,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4207501756697778,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4144116989128759,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.40211417687619677,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4124847158807813,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4150322501370979,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 433,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "followup-it-p2",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.38201203239035686,
+      "rank": 1,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "And for P2?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.38201203239035686,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3753614053345553,
+          "vectorRank": null,
+          "keywordRank": 2
+        }
+      ],
+      "citations": [],
+      "latencyMs": 455,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "followup-pune-parking",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.389517784118648,
+      "rank": 3,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "What about Pune?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.389517784118648,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3903170460651534,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3658161541333005,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38540173042432013,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.39270725737620227,
+          "vectorRank": null,
+          "keywordRank": 5
+        }
+      ],
+      "citations": [],
+      "latencyMs": 412,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "work-from-home",
+      "type": "not-found",
+      "saidNotFound": false,
+      "topDistance": 0.4035425008398974,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": false,
+      "question": "How many days a week can I work from home?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4035425008398974,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.41159055163916536,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4153101196700253,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.44978300036293173,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4130108110302193,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.47726579078239617,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39878494754017024,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4425762891769369,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 441,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "yearly-bonus",
+      "type": "not-found",
+      "saidNotFound": false,
+      "topDistance": 0.3735935501335126,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": false,
+      "question": "How is the yearly bonus calculated?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3735935501335126,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.35725762589321286,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4503398910671288,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39507760420210103,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3817845214476896,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42502181828281993,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.43554161296908867,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.43591125653586993,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 530,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "dress-code",
+      "type": "not-found",
+      "saidNotFound": false,
+      "topDistance": 0.40972901073655554,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": false,
+      "question": "What is the dress code for the office?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.40972901073655554,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3461871536858482,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3918695087355072,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.39306962490081354,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "distance": 0.39675803126538256,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.400188767921254,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41090930895375666,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3972479701042132,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 431,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "joining-bonus",
+      "type": "not-found",
+      "saidNotFound": false,
+      "topDistance": 0.3391092818709991,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": false,
+      "question": "Do new employees get a joining bonus?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3391092818709991,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3244980171023617,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4162937576683212,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.36396022820235663,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.44219013014854935,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.44240622737351387,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4674973925202306,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41471271979396407,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 436,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "dental-cover",
+      "type": "not-found",
+      "saidNotFound": false,
+      "topDistance": 0.36409944570953634,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": false,
+      "question": "Does the health insurance cover dental treatment?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.36409944570953634,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42365092846610475,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3862590837114227,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41123214893148496,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.47807291280787867,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.49819788326012304,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4995165466685947,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.43464263884083165,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 685,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "pune-gym",
+      "type": "not-found",
+      "saidNotFound": false,
+      "topDistance": 0.33973367932632936,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": false,
+      "question": "Is there a gym in the Pune office?",
+      "answer": "",
+      "sources": [
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.33973367932632936,
+          "vectorRank": null,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3838069438934326,
+          "vectorRank": null,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3688509244411622,
+          "vectorRank": null,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4387496542557968,
+          "vectorRank": null,
+          "keywordRank": 4
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4258770092799051,
+          "vectorRank": null,
+          "keywordRank": 5
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "distance": 0.40982257244855613,
+          "vectorRank": null,
+          "keywordRank": 6
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.45512932538986206,
+          "vectorRank": null,
+          "keywordRank": 7
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4310442723088549,
+          "vectorRank": null,
+          "keywordRank": 8
+        }
+      ],
+      "citations": [],
+      "latencyMs": 463,
+      "inputTokens": 0,
+      "outputTokens": 0
+    }
+  ]
+}

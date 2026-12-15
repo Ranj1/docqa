@@ -48,6 +48,8 @@ All settings live in `.env` at the project root. Copy `.env.example` to start; i
 | `CHAT_MAX_OUTPUT_TOKENS` | `1024` | |
 | `RETRIEVAL_TOP_K` | `8` | Chunks sent with each question |
 | `CHAT_HISTORY_MESSAGES` | `6` | Earlier messages sent for follow-up questions |
+| `SEARCH_MODE` | `hybrid` | `hybrid` = vector search and keyword search, merged. `vector` or `keyword` = one of them alone, to compare in the [evaluation](evaluation.md) |
+| `SEARCH_CANDIDATES` | `20` | How many chunks each search brings before the two lists are merged |
 
 </details>
 

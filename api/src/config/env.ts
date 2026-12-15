@@ -72,6 +72,11 @@ const envSchema = z.object({
   // How many chunks to send with each question, and how many earlier messages.
   RETRIEVAL_TOP_K: z.coerce.number().int().min(1).max(30).default(8),
   CHAT_HISTORY_MESSAGES: z.coerce.number().int().min(0).max(20).default(6),
+  // "hybrid" runs vector search (meaning) AND keyword search (exact words) and
+  // merges the two lists. "vector" or "keyword" runs one alone, to compare in the eval.
+  SEARCH_MODE: z.enum(['hybrid', 'vector', 'keyword']).default('hybrid'),
+  // How many chunks each search brings before the two lists are merged.
+  SEARCH_CANDIDATES: z.coerce.number().int().min(1).max(100).default(20),
 }).refine(
   (env) => (env.EMBEDDING_PROVIDER !== 'gemini' && env.CHAT_PROVIDER !== 'gemini') || Boolean(env.GEMINI_API_KEY),
   { path: ['GEMINI_API_KEY'], message: 'is empty. Add it to .env, or set EMBEDDING_PROVIDER=fake and CHAT_PROVIDER=fake' },
@@ -161,6 +166,8 @@ export const config = {
     chatMaxOutputTokens: env.CHAT_MAX_OUTPUT_TOKENS,
     topK: env.RETRIEVAL_TOP_K,
     historyMessages: env.CHAT_HISTORY_MESSAGES,
+    searchMode: env.SEARCH_MODE,
+    searchCandidates: env.SEARCH_CANDIDATES,
   },
 } as const;
 

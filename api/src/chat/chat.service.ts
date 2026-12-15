@@ -162,7 +162,11 @@ export async function prepareQuestion(
     throw new AppError(503, 'AI_UNAVAILABLE', 'The search service is not available right now. Please try again.');
   }
 
-  const sources = await searchChunks(workspaceId, embedding, providers.embedder.modelName, config.ai.topK);
+  const sources = await searchChunks(
+    workspaceId,
+    { text: question, embedding, embeddingModel: providers.embedder.modelName },
+    config.ai.topK,
+  );
   return { workspaceId, conversationId, question, history, sources };
 }
 

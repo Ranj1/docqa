@@ -25,12 +25,24 @@ npm run eval -- --only hotel-pune,grn  # just these questions
 
 A full run with Gemini takes about 6 minutes. It asks 52 questions (45, plus 7 that come first in follow-up conversations), so it makes about 52 chat calls and 52 embedding calls. The first run also embeds the 33 chunks of the sample documents.
 
+### Comparing search modes
+
+Search can run as `hybrid` (the default: vector search and keyword search, merged), `vector` or `keyword`. A setting on the command line wins over `.env`, so one search-only run per mode compares them cheaply (no chat model calls):
+
+```bash
+SEARCH_MODE=vector  npm run eval -- --search-only --label vector
+SEARCH_MODE=keyword npm run eval -- --search-only --label keyword
+npm run eval -- --search-only --label hybrid
+```
+
+The settings are saved with each run and shown in the report's second line, so a result file always says how it was made.
+
 ## How it works
 
 - The documents in `api/samples/` are uploaded once into a workspace that belongs to a separate user, `eval-bot@example.com`. There is one workspace per embedding model, because vectors from different models can't be compared. A changed file is uploaded again.
 - Each question runs in a new conversation, through the same code as the API (`prepareQuestion` and `streamAnswer`). Follow-up questions ask their `history` first, in the same conversation.
 - If Gemini fails (usually the per-minute limit), the question is tried again after 15, 30 and 60 seconds.
-- Each run is saved in `api/eval/results/` with every answer, source and score, so runs can be compared later.
+- Each run is saved in `api/eval/results/` with every answer, source and score, so runs can be compared later. Each source also records where vector search and keyword search placed it (`vectorRank`, `keywordRank`), which shows which search found it.
 - The report's first lines show the models and the size of the collection, for example "top 8 of 33 chunks (14 documents)". The same search is a much easier test on 15 chunks than on 10,000, so the size belongs next to the numbers.
 
 ## The questions

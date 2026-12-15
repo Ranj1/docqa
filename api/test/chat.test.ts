@@ -37,7 +37,8 @@ async function insertDocument(
   workspaceId: string,
   uploader: User,
   fileName: string,
-  chunks: Array<{ text: string; page?: number }>,
+  // `vector` sets the chunk's embedding by hand; by default it is made from the text.
+  chunks: Array<{ text: string; page?: number; vector?: number[] }>,
   options: { status?: string; deleted?: boolean; model?: string } = {},
 ) {
   const documentId = randomUUID();
@@ -51,7 +52,15 @@ async function insertDocument(
       `INSERT INTO document_chunks (workspace_id, document_id, chunk_index, content, page_start, page_end,
                                     token_count, embedding, embedding_model)
        VALUES ($1, $2, $3, $4, $5, $5, 10, $6::vector, $7)`,
-      [workspaceId, documentId, index, chunk.text, chunk.page ?? null, `[${hashing.embed(chunk.text).join(',')}]`, options.model ?? hashing.modelName],
+      [
+        workspaceId,
+        documentId,
+        index,
+        chunk.text,
+        chunk.page ?? null,
+        `[${(chunk.vector ?? hashing.embed(chunk.text)).join(',')}]`,
+        options.model ?? hashing.modelName,
+      ],
     );
   }
   return documentId;
@@ -181,7 +190,13 @@ describe('asking a question', () => {
     const { sources, plan } = await withWorkspace(small, async (client) => {
       await client.query('SET LOCAL enable_sort = off');
       return {
-        sources: await searchChunksOn(client, small, hashing.embed('refunds take days'), hashing.modelName, 8),
+        sources: await searchChunksOn(
+          client,
+          small,
+          { text: 'refunds take days', embedding: hashing.embed('refunds take days'), embeddingModel: hashing.modelName },
+          8,
+          { mode: 'vector', candidates: 20 }, // this test is about the vector index
+        ),
         plan: await client.query(
           `EXPLAIN SELECT id FROM document_chunks WHERE workspace_id = $1 ORDER BY embedding <=> $2::vector LIMIT 8`,
           [small, `[${hashing.embed('refunds take days').join(',')}]`],
@@ -323,6 +338,64 @@ describe('asking a question', () => {
       .set(bearer(owner.token))
       .send({ content: '   ' })
       .expect(400);
+  });
+});
+
+/** A 768-number vector that starts with these values, scaled to length 1. */
+function vec(...head: number[]): number[] {
+  const length = Math.hypot(...head);
+  return [...head, ...Array<number>(768 - head.length).fill(0)].map((x) => x / length);
+}
+
+describe('hybrid search', () => {
+  // Hand-made vectors, so vector search's order is known exactly. Like a real
+  // embedding model, they don't "see" the number 4460: the chunk that has it
+  // is the FURTHEST from the question in meaning.
+  //   vector order:  A (distance 0), D (0.11), C (0.29), B (1.0)
+  //   keyword order: B (helpdesk + extension + 4460), C (helpdesk + extension); A and D share no words
+  const question = { text: 'Which helpdesk is on extension 4460?', embedding: vec(1), embeddingModel: hashing.modelName };
+  let wid: string;
+  const id: Record<'A' | 'B' | 'C' | 'D', string> = { A: '', B: '', C: '', D: '' };
+
+  beforeEach(async () => {
+    const owner = await createUser('Owner');
+    wid = await workspaceWith(owner);
+    const chunks = {
+      A: { text: 'Travel desk phone line.', vector: vec(1) },
+      D: { text: 'Office opening hours.', vector: vec(1, 0, 0.5) },
+      C: { text: 'IT helpdesk: extension 4480.', vector: vec(1, 1) },
+      B: { text: 'AP helpdesk: extension 4460.', vector: vec(0, 1) },
+    };
+    for (const [name, chunk] of Object.entries(chunks)) {
+      const documentId = await insertDocument(wid, owner, `${name}.txt`, [chunk]);
+      id[name as keyof typeof id] = documentId;
+    }
+  });
+
+  const search = (mode: 'hybrid' | 'vector' | 'keyword', k: number, text = question.text) =>
+    withWorkspace(wid, (client) => searchChunksOn(client, wid, { ...question, text }, k, { mode, candidates: 3 }));
+  const names = (sources: Source[]) =>
+    sources.map((s) => Object.entries(id).find(([, documentId]) => documentId === s.documentId)![0]);
+
+  it('vector search alone misses the chunk with the exact number; keyword search puts it first', async () => {
+    expect(names(await search('vector', 3))).toEqual(['A', 'D', 'C']);
+    expect(names(await search('keyword', 3))).toEqual(['B', 'C']);
+  });
+
+  it('merges the two lists: a chunk found by both comes first, and the keyword find replaces a weaker vector one', async () => {
+    // Scores: C = 1/63 + 1/62 (both lists), A = 1/61, B = 1/61 (a tie: the closer meaning wins), D = 1/62.
+    const sources = await search('hybrid', 3);
+    expect(names(sources)).toEqual(['C', 'A', 'B']);
+    expect(sources[0]).toMatchObject({ vectorRank: 3, keywordRank: 2 });
+    expect(sources[1]).toMatchObject({ vectorRank: 1 });
+    expect(sources[1]!.keywordRank).toBeUndefined();
+    expect(sources[2]).toMatchObject({ keywordRank: 1, distance: expect.closeTo(1, 5) });
+    expect(sources[2]!.vectorRank).toBeUndefined();
+  });
+
+  it('keyword search finds nothing for a question of only common words, and hybrid still has the vector results', async () => {
+    expect(await search('keyword', 3, 'What is it?')).toEqual([]);
+    expect(names(await search('hybrid', 3, 'What is it?'))).toEqual(['A', 'D', 'C']);
   });
 });
 

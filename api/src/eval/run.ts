@@ -194,7 +194,14 @@ function toResult(q: EvalQuestion, a: EvalAnswer): QuestionResult {
     ...scoreQuestion(q, a),
     question: q.question,
     answer: a.answer,
-    sources: a.sources.map((s) => ({ fileName: s.fileName, pageStart: s.pageStart, pageEnd: s.pageEnd, distance: s.distance })),
+    sources: a.sources.map((s) => ({
+      fileName: s.fileName,
+      pageStart: s.pageStart,
+      pageEnd: s.pageEnd,
+      distance: s.distance,
+      vectorRank: s.vectorRank ?? null,
+      keywordRank: s.keywordRank ?? null,
+    })),
     citations: a.citations,
     latencyMs: a.latencyMs,
     inputTokens: a.inputTokens,
@@ -209,6 +216,8 @@ function currentSettings(answers: boolean): RunSettings {
     chatModel: providers.chat.modelName,
     topK: config.ai.topK,
     answers,
+    searchMode: config.ai.searchMode,
+    searchCandidates: config.ai.searchCandidates,
   };
 }
 

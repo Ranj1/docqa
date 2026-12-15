@@ -18,7 +18,15 @@ export interface RunSettings {
 export interface QuestionResult extends QuestionScore {
   question: string;
   answer: string;
-  sources: { fileName: string; pageStart: number | null; pageEnd: number | null; distance: number }[];
+  sources: {
+    fileName: string;
+    pageStart: number | null;
+    pageEnd: number | null;
+    distance: number;
+    /** Where vector search and keyword search placed this chunk; null = not in that list. */
+    vectorRank?: number | null;
+    keywordRank?: number | null;
+  }[];
   citations: number[];
   latencyMs: number;
   inputTokens: number;

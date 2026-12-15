@@ -52,6 +52,9 @@ export interface Source {
   pageEnd: number | null;
   content: string;
   distance: number;
+  /** Where vector search and keyword search placed this chunk (1 = best); missing if that search didn't find it. */
+  vectorRank?: number;
+  keywordRank?: number;
 }
 
 export interface Message {
