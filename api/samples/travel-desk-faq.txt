@@ -1,0 +1,33 @@
+Travel Desk FAQ - Saffron Ledger Pvt. Ltd.
+Sample document for testing DocQA. Saffron Ledger is a made-up company.
+Last updated: September 2026. Owner: Travel desk lead.
+
+Q: What does the travel desk do?
+A: The travel desk books flights, trains, hotels and airport cabs for business trips. For trips outside India, it also arranges visas, travel insurance and foreign currency.
+
+Q: How do I ask the travel desk to book a trip?
+A: Raise a request in the Travel Portal at least 10 days before the trip. Your reporting manager must approve the request before anything is booked. For trips outside India, raise the request at least 30 days before the trip, so there is time for the visa.
+
+Q: Can I book my own hotel instead?
+A: Yes. The company then pays only up to the hotel limit for that city, as set out in section 4.3 of the Travel and Expense Reimbursement Policy. Tier 1 cities such as Mumbai, Bengaluru and Pune have the highest hotel limits. Hotels booked through the travel desk are paid in full, so booking through the desk is usually the better choice.
+
+Q: Which flight can I book?
+A: The class of travel follows the Travel and Expense Reimbursement Policy. The travel desk books the cheapest fare within one hour of your preferred time, unless your manager approves a more expensive flight.
+
+Q: What if I need to cancel or change a booking?
+A: Cancel or change it in the Travel Portal at least 24 hours before departure or check-in. The company pays the cancellation charges. If you do not turn up and did not cancel, the no-show charge is recovered from your salary, unless your manager confirms the reason.
+
+Q: Am I insured when I travel?
+A: Yes. Every trip outside India booked through the travel desk includes travel insurance with medical cover of USD 100,000. For trips inside India, the company's group accident cover applies.
+
+Q: How do I get foreign currency?
+A: The travel desk gives you a forex card loaded with up to USD 100 for each day of the trip. Return any unused currency within 15 days of coming back.
+
+Q: Do I need a travel advance?
+A: Usually not, because the travel desk pays for flights and hotels directly. For other costs, you can ask for a travel advance as explained in the Travel and Expense Reimbursement Policy.
+
+Q: When is the travel desk open?
+A: Monday to Saturday, 9 am to 7 pm. For emergencies outside these hours, call the 24-hour travel helpline at +91 22 5550 0199.
+
+Q: How do I contact the travel desk?
+A: Email travel@example.com or call extension 4490.

@@ -1,0 +1,50 @@
+Office and Facilities Handbook - Saffron Ledger Pvt. Ltd.
+Sample document for testing DocQA. Saffron Ledger is a made-up company.
+Last updated: August 2026. Owner: Facilities manager.
+
+1. Our offices
+- Mumbai (head office): Lower Parel, floors 3 to 5. Open Monday to Saturday, 8 am to 9 pm.
+- Pune: Baner, floor 2. Open Monday to Friday, 8 am to 8 pm.
+- Bengaluru: Whitefield, floor 7. Open Monday to Friday, 8 am to 8 pm.
+To work in an office on a Sunday or a public holiday, ask the facilities team at least 1 working day before, so that security and air conditioning can be arranged.
+
+2. Access cards
+- Your access card opens the office doors and the printers. Wear it at all times in the office.
+- Report a lost access card to the security desk at once. It is blocked within 30 minutes.
+- A replacement card costs Rs. 500, deducted from salary. The first replacement in a year is free if the card simply stopped working.
+- Do not let anyone follow you through a door without tapping their own card.
+
+3. Visitors
+- Register visitors in the Visitor Portal at least 24 hours before they arrive.
+- Visitors show a photo ID at reception and get a visitor badge. Their host collects them from reception and stays with them.
+- Visitors may not use the office Wi-Fi. They can use the guest Wi-Fi, which works for 8 hours.
+
+4. Parking
+- Mumbai: the office has 40 car parking slots. They are given out by a lottery every 6 months, in January and July. Two-wheeler parking is free, first come, first served.
+- Pune: parking for cars and two-wheelers in the basement, free, first come, first served.
+- Bengaluru: no company parking. Paid parking is available in the building, at the employee's own cost.
+- Electric vehicle charging: 4 charging points in Mumbai, booked in the Facilities Portal for up to 3 hours at a time.
+
+5. Cafeteria
+- Breakfast: 8 am to 10 am. Lunch: 12:30 pm to 3 pm. Snacks: 4 pm to 6 pm.
+- Lunch is subsidised and costs Rs. 60, paid with the meal card.
+- Tell the cafeteria team by 11 am if you need lunch for a guest.
+
+6. Meeting rooms
+- Book rooms in Outlook. A booking can be for at most 2 hours. For longer meetings, ask the facilities team.
+- If nobody checks in on the room screen within 10 minutes of the start time, the booking is released automatically.
+- Leave the room clean and switch off the screen when you finish.
+- The large training room in Mumbai (40 seats) must be booked through the facilities team at least 3 working days ahead.
+
+7. Lost and found
+Items found in the office are kept at the security desk for 30 days. After that, they are given to charity, except laptops, phones and ID documents, which go to the IT service desk or HR.
+
+8. Safety
+- Fire drills happen every quarter. When the alarm sounds, leave by the stairs, not the lifts, and go to the assembly point (Mumbai: the open ground opposite Gate 2).
+- First-aid kits are at reception on every floor. Trained first-aiders are listed on each floor's notice board.
+- In a medical emergency, call the security desk on extension 4401. Security calls an ambulance and guides it to the right floor.
+
+9. Contacts
+- Security desk (24 hours): extension 4401
+- Facilities team: facilities@example.com or extension 4404
+- Reception, Mumbai: extension 4400

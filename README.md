@@ -11,7 +11,7 @@
 ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-queue-FF6600?logo=rabbitmq&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-rate_limits-DC382D?logo=redis&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-embeddings_%26_answers-8E75B2?logo=googlegemini&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-158_passing-2EA44F)
+![Tests](https://img.shields.io/badge/tests-165_passing-2EA44F)
 
 <img src="docs/images/login-demo.webp" alt="DocQA login page: a live demo answers 'What is the hotel limit per night in Pune?' and shows the cited passage from page 2 of a PDF" width="820">
 
@@ -237,11 +237,13 @@ More: [all settings and commands](docs/configuration.md) · [if something goes w
 ## Testing
 
 ```bash
-cd api && npm test          # 118 tests
+cd api && npm test          # 125 tests
 cd worker && uv run pytest  # 40 tests
 ```
 
 The tests run against real Postgres, RabbitMQ, Redis and S3, with fake AI models, so they need no key and no network. They cover sign-in and token reuse, roles, uploads, the outbox with RabbitMQ stopped, the retry and dead-letter path, search with a crowded vector index, streaming and citations, rate limits, cleanup jobs and Row-Level Security.
+
+Answer quality is measured separately, with a fixed set of 45 questions about the sample documents: `npm run eval` in `api/`. See [Evaluation](docs/evaluation.md).
 
 ## Project structure
 
@@ -334,4 +336,5 @@ web/src/
 | [API reference](docs/api.md) | Every route, who can call it, the streaming events, errors and rate limits |
 | [Configuration](docs/configuration.md) | Every setting in `.env`, everyday commands, local dashboards |
 | [Operations](docs/operations.md) | Cleanup jobs, the outbox, Row-Level Security, and how to check each one |
+| [Evaluation](docs/evaluation.md) | The question set that measures answer quality, and how to run it |
 | [Troubleshooting](docs/troubleshooting.md) | Common problems and their fixes |

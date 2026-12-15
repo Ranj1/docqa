@@ -1,0 +1,1988 @@
+{
+  "label": "baseline",
+  "startedAt": "2026-12-15T07:37:18.265Z",
+  "settings": {
+    "embeddingModel": "gemini-embedding-001",
+    "chatModel": "gemini-3.1-flash-lite",
+    "topK": 8,
+    "answers": true
+  },
+  "summary": {
+    "fact": {
+      "questions": 17,
+      "hitAt1": 0.9411764705882353,
+      "hitAt3": 1,
+      "hitAt8": 1,
+      "mrr": 0.9705882352941176,
+      "correct": 1,
+      "falseNotFound": 0
+    },
+    "exact": {
+      "questions": 5,
+      "hitAt1": 0.6,
+      "hitAt3": 0.8,
+      "hitAt8": 1,
+      "mrr": 0.7285714285714285,
+      "correct": 0.8,
+      "falseNotFound": 1
+    },
+    "followup": {
+      "questions": 3,
+      "hitAt1": 0.6666666666666666,
+      "hitAt3": 1,
+      "hitAt8": 1,
+      "mrr": 0.7777777777777777,
+      "correct": 1,
+      "falseNotFound": 0
+    },
+    "not-found": {
+      "questions": 3,
+      "hitAt1": null,
+      "hitAt3": null,
+      "hitAt8": null,
+      "mrr": null,
+      "correct": 1,
+      "falseNotFound": 0
+    },
+    "all": {
+      "questions": 28,
+      "hitAt1": 0.84,
+      "hitAt3": 0.96,
+      "hitAt8": 1,
+      "mrr": 0.899047619047619,
+      "correct": 0.9642857142857143,
+      "falseNotFound": 1
+    }
+  },
+  "questions": [
+    {
+      "id": "hotel-pune",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3482428594899958,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What is the hotel limit per night in Pune?",
+      "answer": "The hotel limit per night in Pune is Rs. 6,000 [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3482428594899958
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3771174550056413
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3922047200141906
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3971264721675819
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42652065437785935
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4354604300033267
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4411555695189343
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4506997852266209
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1617,
+      "inputTokens": 3500,
+      "outputTokens": 19
+    },
+    {
+      "id": "claim-deadline",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3055214881896924,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How many days do I have to submit an expense claim?",
+      "answer": "You must submit every expense claim in the Expense Portal within 30 days of the expense date [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3055214881896924
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.30973319353263296
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.33351371686200704
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.36703809001928045
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3914346591053012
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.40077446685293805
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.40547783954507355
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41116341419000957
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1917,
+      "inputTokens": 3393,
+      "outputTokens": 22
+    },
+    {
+      "id": "claim-approver-30k",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2391273068341383,
+      "rank": 1,
+      "factsFound": 2,
+      "factsTotal": 2,
+      "citedRight": true,
+      "correct": true,
+      "question": "Who has to approve an expense claim of Rs. 30,000?",
+      "answer": "For an expense claim of Rs. 30,000, approval is required from your reporting manager and the finance head [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.2391273068341383
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.28557266079972066
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.2930732544108172
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3094228917704178
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.31173777387181856
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3410607982946394
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3481072796679088
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.35775361312903253
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1765,
+      "inputTokens": 3773,
+      "outputTokens": 29
+    },
+    {
+      "id": "meal-abroad",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2866670276721347,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What is the daily meal allowance when travelling outside India?",
+      "answer": "The daily meal allowance for travel outside India is USD 60 [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.2866670276721347
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.31703365140551476
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.331542114523522
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3393660384605489
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3402943611144973
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39513428269216033
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.428298217901528
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.44277775287627774
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1607,
+      "inputTokens": 3588,
+      "outputTokens": 16
+    },
+    {
+      "id": "own-car",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.34232020378112793,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How much does the company pay per km if I use my own car?",
+      "answer": "If you use your own car, the company pays Rs. 12 per km [2].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.34232020378112793
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.35727817034227927
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3881699078184301
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4051995100140423
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42098159539918545
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42906085079545575
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4421751000441678
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.44607547246959867
+        }
+      ],
+      "citations": [
+        2
+      ],
+      "latencyMs": 2126,
+      "inputTokens": 3478,
+      "outputTokens": 20
+    },
+    {
+      "id": "msme-payment",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2911729427822519,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "When are vendors registered as MSME paid?",
+      "answer": "Vendors registered as MSME are paid within 30 days of the invoice date [1].",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2911729427822519
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.32011723754693666
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3471533254637297
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4007627964019733
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4094502681821415
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4144177436828572
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.43038001241563917
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.43095169706016134
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1599,
+      "inputTokens": 3336,
+      "outputTokens": 20
+    },
+    {
+      "id": "vendor-payment-days",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3243513115330283,
+      "rank": 1,
+      "factsFound": 2,
+      "factsTotal": 2,
+      "citedRight": true,
+      "correct": true,
+      "question": "On which days of the week are vendor payment runs?",
+      "answer": "Vendor payment runs occur every Tuesday and Friday [1].",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3243513115330283
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.33470867044718966
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38778417815706845
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41597381735003147
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4341300804459912
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.43584884742525876
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4370937086883867
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4401650428771814
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1614,
+      "inputTokens": 3338,
+      "outputTokens": 11
+    },
+    {
+      "id": "vendor-bank-change",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3534962113504112,
+      "rank": 1,
+      "factsFound": 2,
+      "factsTotal": 2,
+      "citedRight": true,
+      "correct": true,
+      "question": "How must a request to change a vendor's bank account be confirmed?",
+      "answer": "A request to change a vendor's bank account must be confirmed by a phone call to the number already on file [2]. You must never use a number provided in the request itself [2][4]. Additionally, the finance head must approve the change [2].",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3534962113504112
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3655860831018112
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4149069611700461
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4208721016797857
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.421141291924791
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.43888264165909385
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4434482719569358
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.44349095562154217
+        }
+      ],
+      "citations": [
+        2,
+        4
+      ],
+      "latencyMs": 1802,
+      "inputTokens": 3262,
+      "outputTokens": 54
+    },
+    {
+      "id": "late-fee",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3397050702396077,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What late fee is added to an unpaid invoice?",
+      "answer": "If an invoice is not paid within 30 days, a reminder is sent [1]. After 45 days, a late fee of 2% of the unpaid amount is added each month [1].",
+      "sources": [
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3397050702396077
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.37935441320945407
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38274814979721006
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.43845437283677946
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4513569252724813
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.45525015490503484
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4594555609931551
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.47137548114730266
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 2001,
+      "inputTokens": 3421,
+      "outputTokens": 43
+    },
+    {
+      "id": "payment-methods",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3401735627754666,
+      "rank": 1,
+      "factsFound": 3,
+      "factsTotal": 3,
+      "citedRight": true,
+      "correct": true,
+      "question": "Which payment methods do you accept from customers?",
+      "answer": "We accept bank transfers, credit cards, and UPI [1]. Cash and cheques are not accepted [1].",
+      "sources": [
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3401735627754666
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3804399597907042
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38135623502525884
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4042601052755209
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4113066511313074
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4350217075665329
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4376206062806014
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4422613880996593
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1662,
+      "inputTokens": 3322,
+      "outputTokens": 22
+    },
+    {
+      "id": "annual-leave-days",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.310889285153788,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How many days of annual leave do employees get each year?",
+      "answer": "Employees get 24 days of annual leave each year [1].",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.310889285153788
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3334419131376043
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41563744358569643
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.427134735200844
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.43139415979385376
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4342114407764107
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.43533197430777604
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4371185563277328
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1536,
+      "inputTokens": 3428,
+      "outputTokens": 14
+    },
+    {
+      "id": "carry-forward",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3283927840952394,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How many unused annual leave days can be carried forward to the next year?",
+      "answer": "Up to 12 days of unused annual leave can be carried forward to the next leave year [1]. Any days exceeding this amount will lapse on 31 December [1].",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3283927840952394
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3760434427300169
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.43729668855667114
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4466011194348992
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4534700946053888
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.45599557065923924
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.45763838291168213
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.45814288161481453
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1605,
+      "inputTokens": 3517,
+      "outputTokens": 37
+    },
+    {
+      "id": "medical-certificate",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.35056074409005544,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "When do I need a medical certificate for sick leave?",
+      "answer": "You need a medical certificate for sick leave if you are unwell for more than 2 days in a row [1][2].",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.35056074409005544
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.36323241749196145
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.43588514052794614
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4378878735237046
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.44291256198026396
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4458739693014575
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4541426192990523
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4545683698227513
+        }
+      ],
+      "citations": [
+        1,
+        2
+      ],
+      "latencyMs": 1903,
+      "inputTokens": 3581,
+      "outputTokens": 26
+    },
+    {
+      "id": "password-length",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.33382707825414804,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How long does my password have to be?",
+      "answer": "Your password must be at least 12 characters long [1].",
+      "sources": [
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.33382707825414804
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.39879586725333516
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4095178354361212
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4640450563323364
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4697139737265671
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.47700545602939226
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4793614459418305
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4816307292910701
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1657,
+      "inputTokens": 3531,
+      "outputTokens": 14
+    },
+    {
+      "id": "lost-laptop",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.35653170088122377,
+      "rank": 2,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How quickly must I report a lost laptop?",
+      "answer": "You must report a lost or stolen laptop to the IT service desk within 2 hours, even outside of office hours [3].",
+      "sources": [
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.35653170088122377
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3768728150801073
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.37694394588470015
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4182300220865014
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4390056489416432
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.44083523750304776
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.44419136976054197
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.44608789039705876
+        }
+      ],
+      "citations": [
+        3
+      ],
+      "latencyMs": 1613,
+      "inputTokens": 3256,
+      "outputTokens": 26
+    },
+    {
+      "id": "agent-refund-limit",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.29788799869346483,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "Up to what amount can a support agent approve a refund without a manager?",
+      "answer": "A support agent can approve a refund of up to Rs. 5,000 without a manager [1].",
+      "sources": [
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.29788799869346483
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3435082845101649
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3476196138632056
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3777750174202016
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.38456910848617554
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.40212426787985145
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.40502188175786136
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41126142177764813
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1617,
+      "inputTokens": 3376,
+      "outputTokens": 24
+    },
+    {
+      "id": "travel-request-days",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.25616606996463365,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How many days before a trip should I raise a request with the travel desk?",
+      "answer": "You should raise a request in the Travel Portal at least 10 days before the trip [2]. For trips outside India, you must raise the request at least 30 days before the trip [2].",
+      "sources": [
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.25616606996463365
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2698347350905753
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3310202360153198
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.34777792380916506
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.34893405576950554
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3694605011069465
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38644478876724186
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3894910862586849
+        }
+      ],
+      "citations": [
+        2
+      ],
+      "latencyMs": 2111,
+      "inputTokens": 3603,
+      "outputTokens": 43
+    },
+    {
+      "id": "ext-4460",
+      "type": "exact",
+      "saidNotFound": true,
+      "topDistance": 0.3827100580122915,
+      "rank": 7,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "What is extension 4460 for?",
+      "answer": "I couldn't find this in your documents. The provided sources mention extension 4490 for the travel desk [1] and extension 4480 for the IT service desk [2].",
+      "sources": [
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3827100580122915
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3911729506706825
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.39364685435154145
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.39441470487160923
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39607509912179373
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.40605577916738056
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4064393220412804
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.40699522578659264
+        }
+      ],
+      "citations": [
+        1,
+        2
+      ],
+      "latencyMs": 2161,
+      "inputTokens": 3411,
+      "outputTokens": 42
+    },
+    {
+      "id": "report-phish",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.3768925627864027,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What is report-phish@example.com used for?",
+      "answer": "The email address report-phish@example.com is used to report any suspicious emails [1]. You should report such emails within 24 hours and then delete them [1].",
+      "sources": [
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3768925627864027
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3820335084805936
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3901385250646291
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4404236770055002
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.44526868057828406
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.44996227473132766
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4509077563070216
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.45093401974046343
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 2520,
+      "inputTokens": 3448,
+      "outputTokens": 38
+    },
+    {
+      "id": "grn",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.4059542063447349,
+      "rank": 2,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What does GRN stand for?",
+      "answer": "GRN stands for goods receipt note [2].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4059542063447349
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4149356585817703
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4242585554277025
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4286178180163446
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.43357119360141694
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4371114801499686
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4443020323784954
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4453109437597883
+        }
+      ],
+      "citations": [
+        2
+      ],
+      "latencyMs": 2275,
+      "inputTokens": 3645,
+      "outputTokens": 10
+    },
+    {
+      "id": "tds-certificate",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.3774597088211512,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How often are TDS certificates sent?",
+      "answer": "TDS certificates are sent to each vendor every quarter [1].",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3774597088211512
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3981739641324207
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4031296434816397
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.40662353117746486
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.40837175324902686
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.40964051542523494
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4126005768775898
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4134778277251515
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1641,
+      "inputTokens": 3744,
+      "outputTokens": 13
+    },
+    {
+      "id": "tier-2-cities",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.39557509369553145,
+      "rank": 1,
+      "factsFound": 3,
+      "factsTotal": 3,
+      "citedRight": true,
+      "correct": true,
+      "question": "Which cities are Tier 2?",
+      "answer": "The Tier 2 cities are Jaipur, Lucknow, Kochi, Indore, and Nagpur [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.39557509369553145
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.430204834354212
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.44177673583557386
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4466746550805556
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4495966538426266
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4541692625728848
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.45769844823176975
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4667571663775534
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1706,
+      "inputTokens": 3496,
+      "outputTokens": 19
+    },
+    {
+      "id": "followup-jaipur",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.3857959691942915,
+      "rank": 3,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "And in Jaipur?",
+      "answer": "The hotel limit per night in Jaipur is Rs. 4,000 [3].",
+      "sources": [
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3857959691942915
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3944713960043069
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4028270662673368
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4032362814860009
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4038517349031435
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.40514051914214666
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4091225266456562
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.421371179182194
+        }
+      ],
+      "citations": [
+        3
+      ],
+      "latencyMs": 2733,
+      "inputTokens": 3800,
+      "outputTokens": 19
+    },
+    {
+      "id": "followup-casual-leave",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.30003607273101307,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What about casual leave?",
+      "answer": "Employees receive 6 days of casual leave per year [1]. This leave is intended for short personal needs, and you may take at most 2 days at a time [1].",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.30003607273101307
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.32516695934041695
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3923140402027382
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39478746683671295
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39587277733142145
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4121995463609155
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.41407736623748237
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4144183891318308
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 2474,
+      "inputTokens": 3452,
+      "outputTokens": 37
+    },
+    {
+      "id": "followup-password-change",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.40736086280812467,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How often do I have to change it?",
+      "answer": "You must change your password every 90 days [1].",
+      "sources": [
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.40736086280812467
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.41200344347892115
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4148658862789927
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4235131912376503
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.425703866653942
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.43463172213340406
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.44025329823732906
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.44419654871203895
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 2183,
+      "inputTokens": 2901,
+      "outputTokens": 13
+    },
+    {
+      "id": "work-from-home",
+      "type": "not-found",
+      "saidNotFound": true,
+      "topDistance": 0.39878494754017024,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": true,
+      "question": "How many days a week can I work from home?",
+      "answer": "I couldn't find this in your documents. The provided policies cover leave, information security, and travel/expense reimbursement, but they do not mention a work-from-home or remote work policy.",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39878494754017024
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4035425008398974
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.41929892186528805
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.42204891048987214
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.42296738350780205
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4286764689885454
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4357834198603966
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4360179901123007
+        }
+      ],
+      "citations": [],
+      "latencyMs": 1547,
+      "inputTokens": 3515,
+      "outputTokens": 41
+    },
+    {
+      "id": "yearly-bonus",
+      "type": "not-found",
+      "saidNotFound": true,
+      "topDistance": 0.39507760420210103,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": true,
+      "question": "How is the yearly bonus calculated?",
+      "answer": "I couldn't find this in your documents. The provided sources cover leave policies, customer refund procedures, travel and expense reimbursement, and vendor payment procedures, but they do not mention yearly bonuses.",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39507760420210103
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4168298915174504
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42502181828281993
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.43158609553451177
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.43872414346707267
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4459100301158454
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.44627701226379746
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4464867977194069
+        }
+      ],
+      "citations": [],
+      "latencyMs": 1503,
+      "inputTokens": 3833,
+      "outputTokens": 39
+    },
+    {
+      "id": "dress-code",
+      "type": "not-found",
+      "saidNotFound": true,
+      "topDistance": 0.38656917890493014,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": true,
+      "question": "What is the dress code for the office?",
+      "answer": "I couldn't find this in your documents.",
+      "sources": [
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.38656917890493014
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.39306962490081354
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3990164995193439
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39916256671174
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4028343860558248
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.40544214281094815
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.40943629229989253
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4119856007090559
+        }
+      ],
+      "citations": [],
+      "latencyMs": 1630,
+      "inputTokens": 3279,
+      "outputTokens": 10
+    }
+  ]
+}

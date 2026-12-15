@@ -1,0 +1,438 @@
+{
+  "about": "DocQA evaluation set. Each question has a known answer in api/samples/. 'evidence' is a short phrase copied exactly from the document: search is right when it returns a chunk from 'file' (and 'page', set only for PDFs) that contains it. 'answerIncludes' lists facts the answer must contain: each fact is a list of accepted spellings, and every fact must appear. Types: fact (one document, often worded differently from it), exact (codes or numbers that look like many others; keyword search is good at these), followup (asked after 'history', in the same conversation), not-found (the documents don't answer it, though some come close).",
+  "questions": [
+    {
+      "id": "hotel-pune",
+      "type": "fact",
+      "question": "What is the hotel limit per night in Pune?",
+      "expected": {
+        "file": "expense-policy-sample.pdf",
+        "page": 2,
+        "evidence": "Rs. 6,000",
+        "answerIncludes": [["6,000", "6000"]]
+      }
+    },
+    {
+      "id": "claim-deadline",
+      "type": "fact",
+      "question": "How many days do I have to submit an expense claim?",
+      "expected": {
+        "file": "expense-policy-sample.pdf",
+        "page": 1,
+        "evidence": "within 30 days of the expense date",
+        "answerIncludes": [["30 days"]]
+      }
+    },
+    {
+      "id": "claim-approver-30k",
+      "type": "fact",
+      "question": "Who has to approve an expense claim of Rs. 30,000?",
+      "expected": {
+        "file": "expense-policy-sample.pdf",
+        "page": 1,
+        "evidence": "Rs. 10,001 to Rs. 50,000",
+        "answerIncludes": [["reporting manager", "your manager"], ["finance head", "head of finance"]]
+      }
+    },
+    {
+      "id": "meal-abroad",
+      "type": "fact",
+      "question": "What is the daily meal allowance when travelling outside India?",
+      "expected": { "file": "expense-policy-sample.pdf", "page": 2, "evidence": "USD 60", "answerIncludes": [["60"]] }
+    },
+    {
+      "id": "own-car",
+      "type": "fact",
+      "question": "How much does the company pay per km if I use my own car?",
+      "expected": {
+        "file": "expense-policy-sample.pdf",
+        "page": 2,
+        "evidence": "Rs. 12 per km",
+        "answerIncludes": [["12"]]
+      }
+    },
+    {
+      "id": "msme-payment",
+      "type": "fact",
+      "question": "When are vendors registered as MSME paid?",
+      "expected": {
+        "file": "vendor-payment-procedure-sample.docx",
+        "evidence": "registered as MSME",
+        "answerIncludes": [["30 days"]]
+      }
+    },
+    {
+      "id": "vendor-payment-days",
+      "type": "fact",
+      "question": "On which days of the week are vendor payment runs?",
+      "expected": {
+        "file": "vendor-payment-procedure-sample.docx",
+        "evidence": "every Tuesday and Friday",
+        "answerIncludes": [["tuesday"], ["friday"]]
+      }
+    },
+    {
+      "id": "vendor-bank-change",
+      "type": "fact",
+      "question": "How must a request to change a vendor's bank account be confirmed?",
+      "expected": {
+        "file": "vendor-payment-procedure-sample.docx",
+        "evidence": "confirmed by a phone call",
+        "answerIncludes": [["phone", "call"], ["finance head", "head of finance"]]
+      }
+    },
+    {
+      "id": "late-fee",
+      "type": "fact",
+      "question": "What late fee is added to an unpaid invoice?",
+      "expected": {
+        "file": "payment-policy.txt",
+        "evidence": "late fee of 2%",
+        "answerIncludes": [["2%", "2 %", "2 per cent", "2 percent"]]
+      }
+    },
+    {
+      "id": "payment-methods",
+      "type": "fact",
+      "question": "Which payment methods do you accept from customers?",
+      "expected": {
+        "file": "payment-policy.txt",
+        "evidence": "bank transfer, credit card and UPI",
+        "answerIncludes": [["bank transfer"], ["credit card"], ["upi"]]
+      }
+    },
+    {
+      "id": "annual-leave-days",
+      "type": "fact",
+      "question": "How many days of annual leave do employees get each year?",
+      "expected": { "file": "leave-policy.md", "evidence": "| Annual leave | 24 |", "answerIncludes": [["24"]] }
+    },
+    {
+      "id": "carry-forward",
+      "type": "fact",
+      "question": "How many unused annual leave days can be carried forward to the next year?",
+      "expected": {
+        "file": "leave-policy.md",
+        "evidence": "Up to 12 days of unused annual leave",
+        "answerIncludes": [["12"]]
+      }
+    },
+    {
+      "id": "medical-certificate",
+      "type": "fact",
+      "question": "When do I need a medical certificate for sick leave?",
+      "expected": {
+        "file": "leave-policy.md",
+        "evidence": "medical certificate is needed",
+        "answerIncludes": [["more than 2", "more than two", "over 2", "over two", "3 or more", "three or more"]]
+      }
+    },
+    {
+      "id": "password-length",
+      "type": "fact",
+      "question": "How long does my password have to be?",
+      "expected": {
+        "file": "information-security-policy.pdf",
+        "page": 1,
+        "evidence": "at least 12 characters",
+        "answerIncludes": [["12"]]
+      }
+    },
+    {
+      "id": "lost-laptop",
+      "type": "fact",
+      "question": "How quickly must I report a lost laptop?",
+      "expected": {
+        "file": "information-security-policy.pdf",
+        "page": 1,
+        "evidence": "IT service desk within 2 hours",
+        "answerIncludes": [["2 hours", "two hours"]]
+      }
+    },
+    {
+      "id": "agent-refund-limit",
+      "type": "fact",
+      "question": "Up to what amount can a support agent approve a refund without a manager?",
+      "expected": {
+        "file": "customer-refund-handbook.docx",
+        "evidence": "Up to Rs. 5,000",
+        "answerIncludes": [["5,000", "5000"]]
+      }
+    },
+    {
+      "id": "travel-request-days",
+      "type": "fact",
+      "question": "How many days before a trip should I raise a request with the travel desk?",
+      "expected": {
+        "file": "travel-desk-faq.txt",
+        "evidence": "at least 10 days before the trip",
+        "answerIncludes": [["10 days", "ten days"]]
+      }
+    },
+    {
+      "id": "non-catalogue-approval",
+      "type": "fact",
+      "question": "Who has to approve a graphics tablet that is not in the IT catalogue and costs Rs. 22,000?",
+      "expected": {
+        "file": "it-service-desk-guide.pdf",
+        "page": 2,
+        "evidence": "Rs. 15,001 to Rs. 1,00,000",
+        "answerIncludes": [["manager"], ["head of it", "it head"]]
+      }
+    },
+    {
+      "id": "it-p1-response",
+      "type": "fact",
+      "question": "How quickly does the IT service desk respond to a P1 ticket?",
+      "expected": {
+        "file": "it-service-desk-guide.pdf",
+        "page": 1,
+        "evidence": "P1 Critical",
+        "answerIncludes": [["15 minutes", "fifteen minutes"]]
+      }
+    },
+    {
+      "id": "two-lakh-quotes",
+      "type": "fact",
+      "question": "I want to buy office furniture worth two lakh rupees. How many vendor quotations do I need?",
+      "expected": {
+        "file": "procurement-policy.docx",
+        "evidence": "3 written quotes",
+        "answerIncludes": [["3", "three"]]
+      }
+    },
+    {
+      "id": "learning-budget",
+      "type": "fact",
+      "question": "How much money can I spend on courses and certifications each year?",
+      "expected": {
+        "file": "employee-benefits-guide.pdf",
+        "page": 2,
+        "evidence": "Rs. 20,000 per financial year",
+        "answerIncludes": [["20,000", "20000"]]
+      }
+    },
+    {
+      "id": "health-cover",
+      "type": "fact",
+      "question": "How much does the company health insurance cover?",
+      "expected": {
+        "file": "employee-benefits-guide.pdf",
+        "page": 1,
+        "evidence": "Rs. 5,00,000 per family",
+        "answerIncludes": [["5,00,000", "500,000", "5 lakh", "five lakh"]]
+      }
+    },
+    {
+      "id": "register-guest",
+      "type": "fact",
+      "question": "How far ahead do I have to register a guest who is coming to the office?",
+      "expected": {
+        "file": "office-facilities-handbook.txt",
+        "evidence": "at least 24 hours before they arrive",
+        "answerIncludes": [["24 hours"]]
+      }
+    },
+    {
+      "id": "cctv-retention",
+      "type": "fact",
+      "question": "For how long is CCTV footage stored?",
+      "expected": {
+        "file": "records-retention-schedule.md",
+        "evidence": "| CCTV footage |",
+        "answerIncludes": [["30 days", "thirty days"]]
+      }
+    },
+    {
+      "id": "ext-4460",
+      "type": "exact",
+      "question": "What is extension 4460 for?",
+      "expected": {
+        "file": "vendor-payment-procedure-sample.docx",
+        "evidence": "extension 4460",
+        "answerIncludes": [["ap helpdesk", "ap-help", "accounts payable"]]
+      }
+    },
+    {
+      "id": "report-phish",
+      "type": "exact",
+      "question": "What is report-phish@example.com used for?",
+      "expected": {
+        "file": "information-security-policy.pdf",
+        "page": 2,
+        "evidence": "report-phish@example.com",
+        "answerIncludes": [["phishing", "suspicious email"]]
+      }
+    },
+    {
+      "id": "grn",
+      "type": "exact",
+      "question": "What does GRN stand for?",
+      "expected": {
+        "file": "vendor-payment-procedure-sample.docx",
+        "evidence": "goods receipt note",
+        "answerIncludes": [["goods receipt note"]]
+      }
+    },
+    {
+      "id": "tds-certificate",
+      "type": "exact",
+      "question": "How often are TDS certificates sent?",
+      "expected": {
+        "file": "vendor-payment-procedure-sample.docx",
+        "evidence": "TDS certificate",
+        "answerIncludes": [["quarter"]]
+      }
+    },
+    {
+      "id": "tier-2-cities",
+      "type": "exact",
+      "question": "Which cities are Tier 2?",
+      "expected": {
+        "file": "expense-policy-sample.pdf",
+        "page": 2,
+        "evidence": "Jaipur, Lucknow",
+        "answerIncludes": [["jaipur"], ["lucknow"], ["nagpur"]]
+      }
+    },
+    {
+      "id": "ext-4466",
+      "type": "exact",
+      "question": "Which team is on extension 4466?",
+      "expected": {
+        "file": "procurement-policy.docx",
+        "evidence": "extension 4466",
+        "answerIncludes": [["procurement"]]
+      }
+    },
+    {
+      "id": "gl-6105",
+      "type": "exact",
+      "question": "What is GL code 6105 used for?",
+      "expected": {
+        "file": "procurement-policy.docx",
+        "evidence": "6105",
+        "answerIncludes": [["it hardware", "hardware"]]
+      }
+    },
+    {
+      "id": "asset-tag-sl-mn",
+      "type": "exact",
+      "question": "What kind of item has an asset tag starting with SL-MN?",
+      "expected": {
+        "file": "it-service-desk-guide.pdf",
+        "page": 2,
+        "evidence": "SL-MN",
+        "answerIncludes": [["monitor"]]
+      }
+    },
+    {
+      "id": "followup-jaipur",
+      "type": "followup",
+      "history": ["What is the hotel limit per night in Mumbai?"],
+      "question": "And in Jaipur?",
+      "expected": {
+        "file": "expense-policy-sample.pdf",
+        "page": 2,
+        "evidence": "Rs. 4,000",
+        "answerIncludes": [["4,000", "4000"]]
+      }
+    },
+    {
+      "id": "followup-casual-leave",
+      "type": "followup",
+      "history": ["How many days of sick leave do employees get?"],
+      "question": "What about casual leave?",
+      "expected": { "file": "leave-policy.md", "evidence": "| Casual leave | 6 |", "answerIncludes": [["6"]] }
+    },
+    {
+      "id": "followup-password-change",
+      "type": "followup",
+      "history": ["How long does my password have to be?"],
+      "question": "How often do I have to change it?",
+      "expected": {
+        "file": "information-security-policy.pdf",
+        "page": 1,
+        "evidence": "every 90 days",
+        "answerIncludes": [["90 days", "ninety days"]]
+      }
+    },
+    {
+      "id": "followup-monitor-approver",
+      "type": "followup",
+      "history": ["Can I get a second monitor for my desk?"],
+      "question": "Who has to approve it?",
+      "expected": {
+        "file": "it-service-desk-guide.pdf",
+        "page": 2,
+        "evidence": "A second monitor is a catalogue item",
+        "answerIncludes": [["reporting manager", "your manager"]]
+      }
+    },
+    {
+      "id": "followup-learning-carry",
+      "type": "followup",
+      "history": ["How much is the yearly learning budget?"],
+      "question": "Does it carry forward if I don't use it?",
+      "expected": {
+        "file": "employee-benefits-guide.pdf",
+        "page": 2,
+        "evidence": "lapses on 31 March",
+        "answerIncludes": [["lapse", "not carr", "doesn't carry", "does not carry", "cannot be carr", "can't be carr", "won't carry", "will not carry"]]
+      }
+    },
+    {
+      "id": "followup-it-p2",
+      "type": "followup",
+      "history": ["How quickly does the IT service desk respond to a P1 ticket?"],
+      "question": "And for P2?",
+      "expected": {
+        "file": "it-service-desk-guide.pdf",
+        "page": 1,
+        "evidence": "P2 High",
+        "answerIncludes": [["1 hour", "one hour"]]
+      }
+    },
+    {
+      "id": "followup-pune-parking",
+      "type": "followup",
+      "history": ["Is there car parking at the Mumbai office?"],
+      "question": "What about Pune?",
+      "expected": {
+        "file": "office-facilities-handbook.txt",
+        "evidence": "Pune: parking for cars",
+        "answerIncludes": [["basement"]]
+      }
+    },
+    {
+      "id": "work-from-home",
+      "type": "not-found",
+      "question": "How many days a week can I work from home?"
+    },
+    {
+      "id": "yearly-bonus",
+      "type": "not-found",
+      "question": "How is the yearly bonus calculated?"
+    },
+    {
+      "id": "dress-code",
+      "type": "not-found",
+      "question": "What is the dress code for the office?"
+    },
+    {
+      "id": "joining-bonus",
+      "type": "not-found",
+      "question": "Do new employees get a joining bonus?"
+    },
+    {
+      "id": "dental-cover",
+      "type": "not-found",
+      "question": "Does the health insurance cover dental treatment?"
+    },
+    {
+      "id": "pune-gym",
+      "type": "not-found",
+      "question": "Is there a gym in the Pune office?"
+    }
+  ]
+}

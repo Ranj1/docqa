@@ -14,6 +14,7 @@
     "migrate": "tsx src/db/migrate.ts",
     "migrate:test": "tsx src/db/migrate.ts --test",
     "jobs": "tsx src/jobs/cli.ts",
+    "eval": "LOG_LEVEL=warn tsx src/eval/run.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

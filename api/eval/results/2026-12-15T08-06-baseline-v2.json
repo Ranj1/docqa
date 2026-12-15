@@ -1,0 +1,3166 @@
+{
+  "label": "baseline-v2",
+  "startedAt": "2026-12-15T08:06:40.295Z",
+  "settings": {
+    "embeddingModel": "gemini-embedding-001",
+    "chatModel": "gemini-3.1-flash-lite",
+    "topK": 8,
+    "answers": true
+  },
+  "collection": {
+    "documents": 14,
+    "chunks": 33
+  },
+  "summary": {
+    "fact": {
+      "questions": 24,
+      "hitAt1": 0.8333333333333334,
+      "hitAt3": 1,
+      "hitAt8": 1,
+      "mrr": 0.9097222222222223,
+      "correct": 1,
+      "falseNotFound": 0
+    },
+    "exact": {
+      "questions": 8,
+      "hitAt1": 0.625,
+      "hitAt3": 0.625,
+      "hitAt8": 0.75,
+      "mrr": 0.65625,
+      "correct": 0.75,
+      "falseNotFound": 2
+    },
+    "followup": {
+      "questions": 7,
+      "hitAt1": 0.42857142857142855,
+      "hitAt3": 0.5714285714285714,
+      "hitAt8": 1,
+      "mrr": 0.580952380952381,
+      "correct": 1,
+      "falseNotFound": 0
+    },
+    "not-found": {
+      "questions": 6,
+      "hitAt1": null,
+      "hitAt3": null,
+      "hitAt8": null,
+      "mrr": null,
+      "correct": 1,
+      "falseNotFound": 0
+    },
+    "all": {
+      "questions": 45,
+      "hitAt1": 0.717948717948718,
+      "hitAt3": 0.8461538461538461,
+      "hitAt8": 0.9487179487179487,
+      "mrr": 0.7987179487179488,
+      "correct": 0.9555555555555556,
+      "falseNotFound": 2
+    }
+  },
+  "questions": [
+    {
+      "id": "hotel-pune",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3482428594899958,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What is the hotel limit per night in Pune?",
+      "answer": "The hotel limit per night in Pune is Rs. 6,000 [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3482428594899958
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3771174550056413
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3922047200141906
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3971264721675819
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39785682001289857
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.41596557450396854
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4244002446889721
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42652065437785935
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1721,
+      "inputTokens": 3848,
+      "outputTokens": 19
+    },
+    {
+      "id": "claim-deadline",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3055214881896924,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How many days do I have to submit an expense claim?",
+      "answer": "You must submit every expense claim in the Expense Portal within 30 days of the expense date [1]. \n\nClaims submitted 31 to 60 days after the expense date require approval from the finance head and a written reason, while claims older than 60 days are rejected unless the CFO approves an exception [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3055214881896924
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.30973319353263296
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.33351371686200704
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.36703809001928045
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3777276462993703
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3826915209683298
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.38859202299737616
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3914346591053012
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1612,
+      "inputTokens": 3325,
+      "outputTokens": 68
+    },
+    {
+      "id": "claim-approver-30k",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2391273068341383,
+      "rank": 1,
+      "factsFound": 2,
+      "factsTotal": 2,
+      "citedRight": true,
+      "correct": true,
+      "question": "Who has to approve an expense claim of Rs. 30,000?",
+      "answer": "For an expense claim of Rs. 30,000, approval is required from the reporting manager and the finance head [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.2391273068341383
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.28557266079972066
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.2930732544108172
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3094228917704178
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.31173777387181856
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.31867859455198255
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.32011639953700266
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3206755507596326
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1737,
+      "inputTokens": 3879,
+      "outputTokens": 29
+    },
+    {
+      "id": "meal-abroad",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2866670276721347,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What is the daily meal allowance when travelling outside India?",
+      "answer": "The daily meal allowance for travel outside India is USD 60 [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.2866670276721347
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.31703365140551476
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.331542114523522
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3393660384605489
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.33983357728023333
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3402943611144973
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3795215076350692
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3800380599476052
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1591,
+      "inputTokens": 3396,
+      "outputTokens": 16
+    },
+    {
+      "id": "own-car",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.34232020378112793,
+      "rank": 2,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How much does the company pay per km if I use my own car?",
+      "answer": "If you use your own car, the company pays Rs. 12 per km [2].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.34232020378112793
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.35727817034227927
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3802897745457222
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.38213473558425903
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3881699078184301
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39853596687316895
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4031475008472053
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4051995100140423
+        }
+      ],
+      "citations": [
+        2
+      ],
+      "latencyMs": 2345,
+      "inputTokens": 3599,
+      "outputTokens": 20
+    },
+    {
+      "id": "msme-payment",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2911729427822519,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "When are vendors registered as MSME paid?",
+      "answer": "Vendors registered as MSME are paid within 30 days of the invoice date [1].",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2911729427822519
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.32011723754693666
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3471533254637297
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3635612915885038
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.370279707295911
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4007627964019733
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4094502681821415
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4144177436828572
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1759,
+      "inputTokens": 3714,
+      "outputTokens": 20
+    },
+    {
+      "id": "vendor-payment-days",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3243513115330283,
+      "rank": 1,
+      "factsFound": 2,
+      "factsTotal": 2,
+      "citedRight": true,
+      "correct": true,
+      "question": "On which days of the week are vendor payment runs?",
+      "answer": "Vendor payment runs occur every Tuesday and Friday [1].",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3243513115330283
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.33470867044718966
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.37511282785717504
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3820572636059164
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38778417815706845
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4155091047286821
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41597381735003147
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4180453517382876
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 2113,
+      "inputTokens": 3427,
+      "outputTokens": 11
+    },
+    {
+      "id": "vendor-bank-change",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3534962113504112,
+      "rank": 2,
+      "factsFound": 2,
+      "factsTotal": 2,
+      "citedRight": true,
+      "correct": true,
+      "question": "How must a request to change a vendor's bank account be confirmed?",
+      "answer": "A request to change a vendor's bank account must be confirmed by a phone call to the number already on file [2]. You must never use a number provided in the request itself [2]. Additionally, the finance head must approve the change [2].",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3534962113504112
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3655860831018112
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3941059528024776
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.404064416885376
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4149069611700461
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4208721016797857
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.421141291924791
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4230408496570838
+        }
+      ],
+      "citations": [
+        2
+      ],
+      "latencyMs": 3197,
+      "inputTokens": 3438,
+      "outputTokens": 52
+    },
+    {
+      "id": "late-fee",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3397050702396077,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What late fee is added to an unpaid invoice?",
+      "answer": "If an invoice is not paid within 30 days, a reminder is sent [1]. After 45 days, a late fee of 2% of the unpaid amount is added each month [1].",
+      "sources": [
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3397050702396077
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.37935441320945407
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38274814979721006
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4334001372277775
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.43845437283677946
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.43915614123083
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.44202773791302974
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.45131979157325286
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 5173,
+      "inputTokens": 3786,
+      "outputTokens": 43
+    },
+    {
+      "id": "payment-methods",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3401735627754666,
+      "rank": 1,
+      "factsFound": 3,
+      "factsTotal": 3,
+      "citedRight": true,
+      "correct": true,
+      "question": "Which payment methods do you accept from customers?",
+      "answer": "We accept bank transfers, credit cards, and UPI [1]. Cash and cheques are not accepted [1].",
+      "sources": [
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3401735627754666
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3804399597907042
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38135623502525884
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4042601052755209
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4098657193739924
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4113066511313074
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42380985163508966
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42936740605137935
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1421,
+      "inputTokens": 3486,
+      "outputTokens": 22
+    },
+    {
+      "id": "annual-leave-days",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.310889285153788,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How many days of annual leave do employees get each year?",
+      "answer": "Employees get 24 days of annual leave each year [1].",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.310889285153788
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3334419131376043
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3789018207461182
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3956458568572998
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4127173248743211
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41385127140864053
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41420936584472656
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "distance": 0.41504686058125806
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 3361,
+      "inputTokens": 3386,
+      "outputTokens": 14
+    },
+    {
+      "id": "carry-forward",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3283927840952394,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How many unused annual leave days can be carried forward to the next year?",
+      "answer": "Up to 12 days of unused annual leave can be carried forward to the next leave year [1]. Any days exceeding this amount will lapse on 31 December [1].",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3283927840952394
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3760434427300169
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.40702937266318095
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4102111351741672
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.41535407304763794
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.41680143525604685
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.43729668855667114
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4392499327659607
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1511,
+      "inputTokens": 3196,
+      "outputTokens": 37
+    },
+    {
+      "id": "medical-certificate",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.35056074409005544,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "When do I need a medical certificate for sick leave?",
+      "answer": "You need a medical certificate for sick leave if you are unwell for more than 2 days in a row [1][2].",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.35056074409005544
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.36323241749196145
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3944518801243234
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4016699434322085
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.43588514052794614
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4378878735237046
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.43943224666810743
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.44027679202465464
+        }
+      ],
+      "citations": [
+        1,
+        2
+      ],
+      "latencyMs": 1965,
+      "inputTokens": 3490,
+      "outputTokens": 26
+    },
+    {
+      "id": "password-length",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.33382707825414804,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How long does my password have to be?",
+      "answer": "Your password must be at least 12 characters long [1].",
+      "sources": [
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.33382707825414804
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.39879586725333516
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4095178354361212
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.42105518202986936
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "distance": 0.431526720523818
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4376482441844609
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.43879711627958606
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.43910144087972536
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1527,
+      "inputTokens": 3112,
+      "outputTokens": 14
+    },
+    {
+      "id": "lost-laptop",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.35653170088122377,
+      "rank": 3,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How quickly must I report a lost laptop?",
+      "answer": "You must report a lost or stolen laptop to the IT service desk within 2 hours, even outside of office hours [3].",
+      "sources": [
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.35653170088122377
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3768728150801073
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.37694394588470015
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.38442691471737
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3879283581822641
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3918447132018027
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4021971225738483
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4182300220865014
+        }
+      ],
+      "citations": [
+        3
+      ],
+      "latencyMs": 1514,
+      "inputTokens": 3190,
+      "outputTokens": 26
+    },
+    {
+      "id": "agent-refund-limit",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.29788799869346483,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "Up to what amount can a support agent approve a refund without a manager?",
+      "answer": "A support agent can approve a refund of up to Rs. 5,000 without a manager [1].",
+      "sources": [
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.29788799869346483
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3435082845101649
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3476196138632056
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.357114315032959
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3636239414846739
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3777750174202016
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38278885092867754
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.38456910848617554
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1973,
+      "inputTokens": 3329,
+      "outputTokens": 24
+    },
+    {
+      "id": "travel-request-days",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.25616606996463365,
+      "rank": 2,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How many days before a trip should I raise a request with the travel desk?",
+      "answer": "You should raise a request in the Travel Portal at least 10 days before a trip [2]. For trips outside India, you must raise the request at least 30 days before the trip [2].",
+      "sources": [
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.25616606996463365
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2698347350905753
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3310202360153198
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.34777792380916506
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.34893405576950554
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3508901596069336
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.36559906089291183
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "distance": 0.36569730826583746
+        }
+      ],
+      "citations": [
+        2
+      ],
+      "latencyMs": 5716,
+      "inputTokens": 3550,
+      "outputTokens": 43
+    },
+    {
+      "id": "non-catalogue-approval",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.27307778058149845,
+      "rank": 1,
+      "factsFound": 2,
+      "factsTotal": 2,
+      "citedRight": true,
+      "correct": true,
+      "question": "Who has to approve a graphics tablet that is not in the IT catalogue and costs Rs. 22,000?",
+      "answer": "For hardware outside the standard catalogue, the approval requirement is based on the price including tax [1]. For an item costing Rs. 22,000, the approval must come from the **reporting manager and the Head of IT** [1].",
+      "sources": [
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.27307778058149845
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.30849911843242617
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3194952822333238
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.33294973773063674
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3615045547485306
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3618154310098022
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.37043821148188993
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.37185635054539334
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1734,
+      "inputTokens": 3851,
+      "outputTokens": 52
+    },
+    {
+      "id": "it-p1-response",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2460210919380188,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How quickly does the IT service desk respond to a P1 ticket?",
+      "answer": "The IT service desk aims to provide a first response to a P1 ticket within 15 minutes [1].",
+      "sources": [
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.2460210919380188
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2771909236907959
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3272821513077985
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.327839035963861
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "distance": 0.34153131741658194
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3589323545138613
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3987843035926989
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.39967548847198486
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1504,
+      "inputTokens": 3310,
+      "outputTokens": 23
+    },
+    {
+      "id": "two-lakh-quotes",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2752833366394043,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "I want to buy office furniture worth two lakh rupees. How many vendor quotations do I need?",
+      "answer": "For a purchase valued at Rs. 2,00,000, you need 3 written quotes from different vendors [1].",
+      "sources": [
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2752833366394043
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.301566222356743
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3356520729479655
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3523178327557124
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.36295316704968084
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3667410989558031
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39136996217786935
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.39773435619659514
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 27412,
+      "inputTokens": 3860,
+      "outputTokens": 29
+    },
+    {
+      "id": "learning-budget",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3455659953097091,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How much money can I spend on courses and certifications each year?",
+      "answer": "You have a learning budget of Rs. 20,000 per financial year for courses, books, and certification exams [1].",
+      "sources": [
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3455659953097091
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3504334107428856
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.35339111269036916
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.35516272248777414
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3587395189314361
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3750326260943775
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3803358304700739
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.38146774978262676
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 16890,
+      "inputTokens": 3749,
+      "outputTokens": 29
+    },
+    {
+      "id": "health-cover",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.26952972204894365,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How much does the company health insurance cover?",
+      "answer": "The company's group health insurance provides a cover of Rs. 5,00,000 per family per year, which is shared by everyone on the policy as a family floater [1]. Additionally, parents or parents-in-law can be added at the employee's own cost for a cover of up to Rs. 3,00,000 [1].",
+      "sources": [
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.26952972204894365
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3183006251364733
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3378347553113237
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3476508234171576
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3630984615356163
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3727751525908527
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.37644062182661053
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3766701817512468
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1678,
+      "inputTokens": 3360,
+      "outputTokens": 82
+    },
+    {
+      "id": "register-guest",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.36928065189353354,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How far ahead do I have to register a guest who is coming to the office?",
+      "answer": "You must register visitors in the Visitor Portal at least 24 hours before they arrive [1].",
+      "sources": [
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.36928065189353354
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.37231647968292236
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.42442214488983154
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4282737459810042
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "distance": 0.42927687517128477
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.43029597817087206
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.43301403522491455
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.43813989872157244
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 8241,
+      "inputTokens": 3217,
+      "outputTokens": 20
+    },
+    {
+      "id": "cctv-retention",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.33863504759281104,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "For how long is CCTV footage stored?",
+      "answer": "CCTV footage is stored for 30 days, unless it is needed for an investigation [1].",
+      "sources": [
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.33863504759281104
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3784069193359054
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4236986980617812
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4342045007578421
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4414150784712937
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.44441900651114963
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4573332233031602
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.458554180946696
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1684,
+      "inputTokens": 3089,
+      "outputTokens": 21
+    },
+    {
+      "id": "ext-4460",
+      "type": "exact",
+      "saidNotFound": true,
+      "topDistance": 0.2990599243992471,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "What is extension 4460 for?",
+      "answer": "I couldn't find this in your documents. The provided sources do not list an extension 4460.",
+      "sources": [
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2990599243992471
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3036933333782278
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.31337088168002825
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3459756981708707
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.37134832483663827
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "distance": 0.37176619775186104
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3721874543372419
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3827100580122915
+        }
+      ],
+      "citations": [],
+      "latencyMs": 1365,
+      "inputTokens": 3226,
+      "outputTokens": 24
+    },
+    {
+      "id": "report-phish",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.3768925627864027,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What is report-phish@example.com used for?",
+      "answer": "The email address report-phish@example.com is used to report any suspicious emails [1]. You should report such emails within 24 hours and then delete them [1].",
+      "sources": [
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3768925627864027
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3820335084805936
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38996316820492594
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3901385250646291
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.40217242843426526
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4031525672421622
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4034341991971192
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.41635106254670184
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 3287,
+      "inputTokens": 3338,
+      "outputTokens": 38
+    },
+    {
+      "id": "grn",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.3872152980332163,
+      "rank": 4,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What does GRN stand for?",
+      "answer": "GRN stands for goods receipt note [1][4].",
+      "sources": [
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3872152980332163
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4059542063447349
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41395890712738037
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4149356585817703
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4242585554277025
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4269341571966305
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4286178180163446
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4329828540066266
+        }
+      ],
+      "citations": [
+        1,
+        4
+      ],
+      "latencyMs": 1684,
+      "inputTokens": 4190,
+      "outputTokens": 12
+    },
+    {
+      "id": "tds-certificate",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.3774597088211512,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How often are TDS certificates sent?",
+      "answer": "TDS certificates are sent to each vendor every quarter [1].",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3774597088211512
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3981739641324207
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4031296434816397
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.40662353117746486
+        },
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.40837175324902686
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.40964051542523494
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "distance": 0.41216386774132163
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4126005768775898
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 2785,
+      "inputTokens": 3568,
+      "outputTokens": 13
+    },
+    {
+      "id": "tier-2-cities",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.39557509369553145,
+      "rank": 1,
+      "factsFound": 3,
+      "factsTotal": 3,
+      "citedRight": true,
+      "correct": true,
+      "question": "Which cities are Tier 2?",
+      "answer": "The Tier 2 cities are Jaipur, Lucknow, Kochi, Indore, and Nagpur [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.39557509369553145
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4145968977986839
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.425691740939265
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4259239264107918
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.430204834354212
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.431394202452725
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4350784848653816
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4400438570936984
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 2972,
+      "inputTokens": 4097,
+      "outputTokens": 19
+    },
+    {
+      "id": "ext-4466",
+      "type": "exact",
+      "saidNotFound": true,
+      "topDistance": 0.2918157155403909,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "Which team is on extension 4466?",
+      "answer": "I couldn't find this in your documents. The provided team directories list extensions 4465 and 4467, but not 4466 [2].",
+      "sources": [
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2918157155403909
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.298472523689265
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3036580862795154
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3677743296488709
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "distance": 0.3757324890612035
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38184431899520843
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38302687507706634
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3861689201694073
+        }
+      ],
+      "citations": [
+        2
+      ],
+      "latencyMs": 1959,
+      "inputTokens": 3463,
+      "outputTokens": 38
+    },
+    {
+      "id": "gl-6105",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.36384997856169843,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What is GL code 6105 used for?",
+      "answer": "GL code 6105 is used for IT hardware, such as laptops, monitors, and accessories [1].",
+      "sources": [
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.36384997856169843
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4053688290935046
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41175011326371846
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4134681224822998
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41432144727238596
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4157596230506897
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4157704610550912
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4202341532428041
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1496,
+      "inputTokens": 3425,
+      "outputTokens": 24
+    },
+    {
+      "id": "asset-tag-sl-mn",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.32680064381365304,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What kind of item has an asset tag starting with SL-MN?",
+      "answer": "An item with an asset tag starting with SL-MN is a 24-inch monitor [1].",
+      "sources": [
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.32680064381365304
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3800151717653757
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.38139326794227746
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38255499913304947
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.38766832498689596
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38769189192700926
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3880895278293728
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39147879506710537
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1682,
+      "inputTokens": 3749,
+      "outputTokens": 22
+    },
+    {
+      "id": "followup-jaipur",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.3796301997369159,
+      "rank": 6,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "And in Jaipur?",
+      "answer": "The hotel limit per night in Jaipur is Rs. 4,000 [6].",
+      "sources": [
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3796301997369159
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3857959691942915
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.39416362660635385
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3944713960043069
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39609912657146784
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4028270662673368
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4032362814860009
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4038231132135909
+        }
+      ],
+      "citations": [
+        6
+      ],
+      "latencyMs": 4403,
+      "inputTokens": 3678,
+      "outputTokens": 19
+    },
+    {
+      "id": "followup-casual-leave",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.30003607273101307,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What about casual leave?",
+      "answer": "Employees are entitled to 6 days of casual leave per year [1]. This leave is intended for short personal needs and can be taken for at most 2 days at a time [1].",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.30003607273101307
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.32516695934041695
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3667925626152062
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3779395858591422
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3800043690207213
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3899917238945786
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3923140402027382
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3936956886234372
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 3208,
+      "inputTokens": 3547,
+      "outputTokens": 39
+    },
+    {
+      "id": "followup-password-change",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.40736086280812467,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How often do I have to change it?",
+      "answer": "You must change your password every 90 days [1].",
+      "sources": [
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.40736086280812467
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.40861065958110276
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "distance": 0.41072055165293175
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.41200344347892115
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41433015976368326
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4148658862789927
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4166191468607777
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4231523355679686
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1772,
+      "inputTokens": 2970,
+      "outputTokens": 13
+    },
+    {
+      "id": "followup-monitor-approver",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.31545807811367854,
+      "rank": 5,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "Who has to approve it?",
+      "answer": "You only need your reporting manager's approval in the IT Portal to get a second monitor [5].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.31545807811367854
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.31775567882524935
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.32724191817737125
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.33331143856048584
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.34157635891084515
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3419571722720356
+        },
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3521528050945042
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.35549161699464105
+        }
+      ],
+      "citations": [
+        5
+      ],
+      "latencyMs": 5479,
+      "inputTokens": 3937,
+      "outputTokens": 21
+    },
+    {
+      "id": "followup-learning-carry",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.3667623778127196,
+      "rank": 5,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "Does it carry forward if I don't use it?",
+      "answer": "No, the learning budget does not carry forward; any unused budget lapses on 31 March [5].",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3667623778127196
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.37397343283653894
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.37670574714856564
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3775870614524798
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.37771785259246826
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.38880735635757446
+        },
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.398646461802295
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4007171213840578
+        }
+      ],
+      "citations": [
+        5
+      ],
+      "latencyMs": 16680,
+      "inputTokens": 3582,
+      "outputTokens": 22
+    },
+    {
+      "id": "followup-it-p2",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.3753614053345553,
+      "rank": 2,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "And for P2?",
+      "answer": "The IT service desk aims to provide a first response to a P2 ticket within 1 hour [2].",
+      "sources": [
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3753614053345553
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.38201203239035686
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3888064622878985
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3921685505164487
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3936871290206866
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3939708832519623
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3946964379964125
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39679222068693887
+        }
+      ],
+      "citations": [
+        2
+      ],
+      "latencyMs": 2784,
+      "inputTokens": 3530,
+      "outputTokens": 22
+    },
+    {
+      "id": "followup-pune-parking",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.3658161541333005,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What about Pune?",
+      "answer": "In the Pune office, parking for both cars and two-wheelers is available in the basement [1]. It is free and provided on a first-come, first-served basis [1].",
+      "sources": [
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3658161541333005
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.38540173042432013
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3876670830051342
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.389517784118648
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3903170460651534
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.39270725737620227
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3957948324558028
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39970672130584295
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 1692,
+      "inputTokens": 4328,
+      "outputTokens": 40
+    },
+    {
+      "id": "work-from-home",
+      "type": "not-found",
+      "saidNotFound": true,
+      "topDistance": 0.39878494754017024,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": true,
+      "question": "How many days a week can I work from home?",
+      "answer": "I couldn't find information in your documents specifying a set number of days per week that you can work from home. \n\nHowever, the Employee Benefits Guide notes that employees may be \"approved for hybrid work by their manager\" [6].",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39878494754017024
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4010866759264442
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "distance": 0.40286966579374706
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4035425008398974
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.41159055163916536
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4130108110302193
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.4136175688023076
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4153101196700253
+        }
+      ],
+      "citations": [
+        6
+      ],
+      "latencyMs": 5746,
+      "inputTokens": 3700,
+      "outputTokens": 49
+    },
+    {
+      "id": "yearly-bonus",
+      "type": "not-found",
+      "saidNotFound": true,
+      "topDistance": 0.35725762589321286,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": true,
+      "question": "How is the yearly bonus calculated?",
+      "answer": "I couldn't find information about a yearly bonus in your documents. \n\nThe documents do mention an \"employee referral bonus\" of Rs. 30,000 (or Rs. 50,000 for manager roles and above) for referring a friend who is hired [2].",
+      "sources": [
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.35725762589321286
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3735935501335126
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3817845214476896
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39507760420210103
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4168298915174504
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4188160819873672
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42086510124400534
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42502181828281993
+        }
+      ],
+      "citations": [
+        2
+      ],
+      "latencyMs": 4131,
+      "inputTokens": 3246,
+      "outputTokens": 63
+    },
+    {
+      "id": "dress-code",
+      "type": "not-found",
+      "saidNotFound": true,
+      "topDistance": 0.3461871536858482,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": true,
+      "question": "What is the dress code for the office?",
+      "answer": "I couldn't find this in your documents.",
+      "sources": [
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3461871536858482
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.35102911895686983
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.38656917890493014
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3918695087355072
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.39306962490081354
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.396693551343294
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 3,
+          "pageEnd": 4,
+          "distance": 0.39675803126538256
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3972479701042132
+        }
+      ],
+      "citations": [],
+      "latencyMs": 2030,
+      "inputTokens": 3640,
+      "outputTokens": 10
+    },
+    {
+      "id": "joining-bonus",
+      "type": "not-found",
+      "saidNotFound": true,
+      "topDistance": 0.3244980171023617,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": true,
+      "question": "Do new employees get a joining bonus?",
+      "answer": "I couldn't find any information about a joining bonus in the provided documents. The documents do mention an employee referral bonus [2], but they do not mention a bonus for new employees upon joining.",
+      "sources": [
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3244980171023617
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3391092818709991
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.36396022820235663
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3795590215789978
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41109411848713273
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41184555782267773
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41471271979396407
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4162937576683212
+        }
+      ],
+      "citations": [
+        2
+      ],
+      "latencyMs": 1405,
+      "inputTokens": 3311,
+      "outputTokens": 40
+    },
+    {
+      "id": "dental-cover",
+      "type": "not-found",
+      "saidNotFound": true,
+      "topDistance": 0.36409944570953634,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": true,
+      "question": "Does the health insurance cover dental treatment?",
+      "answer": "I couldn't find this in your documents. The provided sources state that the group health insurance covers the employee, their spouse, and up to two children for a total of Rs. 5,00,000 per family per year, but they do not specify whether dental treatment is included [1].",
+      "sources": [
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.36409944570953634
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3862590837114227
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41123214893148496
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42365092846610475
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.4324005503893217
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.43464263884083165
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.44892350568227535
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.44994633793191174
+        }
+      ],
+      "citations": [
+        1
+      ],
+      "latencyMs": 4448,
+      "inputTokens": 3393,
+      "outputTokens": 64
+    },
+    {
+      "id": "pune-gym",
+      "type": "not-found",
+      "saidNotFound": true,
+      "topDistance": 0.33502376079559326,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": true,
+      "question": "Is there a gym in the Pune office?",
+      "answer": "I couldn't find information about a gym located within the Pune office. \n\nThe documents state that employees can claim up to Rs. 1,500 a month for gym or fitness classes, which is claimed every quarter with receipts [3].",
+      "sources": [
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.33502376079559326
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.33973367932632936
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3522946834564209
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3688509244411622
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.37032719012174276
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3731230310536331
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3788909727004458
+        },
+        {
+          "fileName": "team-directory.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3838069438934326
+        }
+      ],
+      "citations": [
+        3
+      ],
+      "latencyMs": 2846,
+      "inputTokens": 3774,
+      "outputTokens": 52
+    }
+  ]
+}

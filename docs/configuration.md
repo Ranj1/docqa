@@ -93,6 +93,7 @@ All settings live in `.env` at the project root. Copy `.env.example` to start; i
 | `npm run typecheck` | Check TypeScript types without building |
 | `npm run migrate` / `npm run migrate:test` | Apply new migrations to the dev / test database |
 | `npm run jobs -- --once` | Run the cleanup jobs once now and print what they did |
+| `npm run eval -- --label <name>` | Score answer quality on the 28 test questions ([Evaluation](evaluation.md)) |
 | `npm run build` then `npm start` | Build and run the production version |
 
 **Worker** (in `worker/`)
@@ -144,3 +145,14 @@ All about a made-up company, so they are safe to send to Gemini:
 | `api/samples/payment-policy.txt` | Text | How long do refunds take? |
 | `api/samples/expense-policy-sample.pdf` | PDF, 3 pages | What is the hotel limit per night in Pune? |
 | `api/samples/vendor-payment-procedure-sample.docx` | Word | On which days are vendors paid? |
+| `api/samples/leave-policy.md` | Markdown | How many leave days can I carry forward? |
+| `api/samples/information-security-policy.pdf` | PDF, 3 pages | How quickly must I report a lost laptop? |
+| `api/samples/travel-desk-faq.txt` | Text | How many days before a trip should I ask the travel desk? |
+| `api/samples/customer-refund-handbook.docx` | Word | Up to what amount can a support agent approve a refund? |
+| `api/samples/it-service-desk-guide.pdf` | PDF, 4 pages | How quickly does IT respond to a P1 ticket? |
+| `api/samples/employee-benefits-guide.pdf` | PDF, 3 pages | How much is the yearly learning budget? |
+| `api/samples/procurement-policy.docx` | Word | How many quotes do I need for a Rs. 2 lakh purchase? |
+| `api/samples/office-facilities-handbook.txt` | Text | How far ahead must I register a visitor? |
+| `api/samples/customer-support-sla.md` | Markdown | How fast does support reply to a Premium P1 ticket? |
+| `api/samples/records-retention-schedule.md` | Markdown | How long is CCTV footage kept? |
+| `api/samples/team-directory.md` | Markdown | Which team is on extension 4461? |
