@@ -5,6 +5,7 @@ import { FakeChatModel } from '../src/ai/chat.js';
 import { fnv1a, HashingEmbedder, wordsOf } from '../src/ai/embeddings.js';
 import { providers } from '../src/ai/providers.js';
 import { buildQuestionTurn, NOT_FOUND_ANSWER, parseCitations } from '../src/chat/prompt.js';
+import type { RelevanceScore } from '../src/chat/rerank.js';
 import { searchChunksOn, type Source } from '../src/chat/retrieval.js';
 import { pool, withWorkspace } from '../src/db/pool.js';
 import { api, app, bearer, createUser, resetDatabase } from './helpers.js';
@@ -278,6 +279,54 @@ describe('asking a question', () => {
     expect(spy.requests[1]!.turns.at(-1)!.text).toContain('Question: And for cards?');
     const saved = await api().get(`/api/v1/workspaces/${wid}/conversations/${cid}/messages`).set(bearer(owner.token)).expect(200);
     expect(saved.body.messages[2]).toMatchObject({ role: 'user', content: 'And for cards?' });
+  });
+
+  it('with reranking on, sends only the chunks the reranker keeps, best first, and saves their scores', async () => {
+    const owner = await createUser('Owner');
+    const wid = await workspaceWith(owner);
+    await insertDocument(wid, owner, 'policy.txt', [
+      { text: 'Refunds take 5 to 7 working days.' },
+      { text: 'Refunds for cards take 10 days.' },
+      { text: 'Lunch is served at 1 pm.' },
+    ]);
+    const spy = new SpyChatModel();
+    providers.chat = spy;
+    // A reranker that only likes the chunk about cards.
+    providers.reranker = {
+      name: 'test',
+      rerank: async (_question, candidates) => ({
+        scores: new Map(candidates.map((c): [number, RelevanceScore] => [c.n, c.content.includes('cards') ? 3 : 0])),
+      }),
+    };
+    const cid = await startConversation(owner, wid);
+
+    const { sources, answer } = await ask(owner, wid, cid, 'How long do card refunds take?');
+
+    expect(sources.map((s) => s.content)).toEqual(['Refunds for cards take 10 days.']);
+    expect(sources[0]).toMatchObject({ n: 1, rerankScore: 3 });
+    expect(spy.requests[0]!.turns.at(-1)!.text).not.toContain('Lunch');
+    expect(answer).toBe('According to your documents: Refunds for cards take 10 days. [1]');
+    const saved = await api().get(`/api/v1/workspaces/${wid}/conversations/${cid}/messages`).set(bearer(owner.token)).expect(200);
+    expect(saved.body.messages[1].sources[0]).toMatchObject({ rerankScore: 3 });
+  });
+
+  it('with reranking on, answers "not found" without calling the answer model when no chunk is good enough', async () => {
+    const owner = await createUser('Owner');
+    const wid = await workspaceWith(owner);
+    await insertDocument(wid, owner, 'policy.txt', [{ text: 'Refunds take 5 to 7 working days.' }]);
+    const spy = new SpyChatModel();
+    providers.chat = spy;
+    providers.reranker = {
+      name: 'test',
+      rerank: async (_question, candidates) => ({ scores: new Map(candidates.map((c): [number, RelevanceScore] => [c.n, 1])) }),
+    };
+    const cid = await startConversation(owner, wid);
+
+    const { sources, answer } = await ask(owner, wid, cid, 'What is the dress code?');
+
+    expect(sources).toEqual([]);
+    expect(answer).toBe(NOT_FOUND_ANSWER);
+    expect(spy.requests).toHaveLength(0);
   });
 
   it('reports a model failure as an error event and leaves it out of later history', async () => {

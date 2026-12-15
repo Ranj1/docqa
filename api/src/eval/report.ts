@@ -28,7 +28,12 @@ export interface QuestionResult extends QuestionScore {
     /** Where vector search and keyword search placed this chunk; null = not in that list. */
     vectorRank?: number | null;
     keywordRank?: number | null;
+    /** The reranker's score, 0-3, when reranking was on. */
+    rerankScore?: number;
   }[];
+  /** Only when reranking was on: did it work for this question, or fall back to search's order? */
+  reranked?: boolean;
+  rerankInputTokens?: number;
   citations: number[];
   latencyMs: number;
   inputTokens: number;
@@ -138,10 +143,14 @@ export function formatReport(run: RunResult, previous?: { run: RunResult; name: 
   const extra = Object.entries(s)
     .filter(([key]) => !['embeddingModel', 'chatModel', 'topK', 'answers'].includes(key))
     .map(([key, value]) => `${key}=${String(value)}`);
-  const size = run.collection ? ` of ${run.collection.chunks} chunks (${run.collection.documents} documents)` : ' sources';
+  const reranking = typeof s.rerank === 'string' && s.rerank !== 'off';
+  const searched = reranking ? Number(s.rerankCandidates) : s.topK;
+  const size =
+    (run.collection ? ` of ${run.collection.chunks} chunks (${run.collection.documents} documents)` : ' sources') +
+    (reranking ? `, reranked to at most ${String(s.rerankTopK)}` : '');
   const lines = [
     `DocQA evaluation · "${run.label}" · ${run.questions.length} questions${s.answers ? '' : ' · search only'}`,
-    `Models: ${s.embeddingModel} (search)${s.answers ? `, ${s.chatModel} (answers)` : ''} · top ${s.topK}${size}${extra.length ? ` · ${extra.join(', ')}` : ''}`,
+    `Models: ${s.embeddingModel} (search)${s.answers ? `, ${s.chatModel} (answers)` : ''} · top ${searched}${size}${extra.length ? ` · ${extra.join(', ')}` : ''}`,
     '',
     ...searchTable(run),
   ];
@@ -152,6 +161,16 @@ export function formatReport(run: RunResult, previous?: { run: RunResult; name: 
     const tokensOut = ran.reduce((sum, q) => sum + q.outputTokens, 0);
     lines.push('', ...answerTable(run), '');
     lines.push(`Time per question: ${avg.toFixed(1)} s on average · tokens: ${tokensIn.toLocaleString('en-IN')} in, ${tokensOut.toLocaleString('en-IN')} out`);
+  }
+  if (s.rerank && s.rerank !== 'off') {
+    const ran = run.questions.filter((q) => !q.error);
+    const fellBack = ran.filter((q) => q.reranked === false).length;
+    const rerankTokens = ran.reduce((sum, q) => sum + (q.rerankInputTokens ?? 0), 0);
+    const nothingKept = ran.filter((q) => q.reranked && q.sources.length === 0).length;
+    lines.push(
+      `Reranking: ${ran.length - fellBack} of ${ran.length} questions (${fellBack} fell back to search's order) · ` +
+        `${nothingKept} with no chunk good enough · ${rerankTokens.toLocaleString('en-IN')} tokens in`,
+    );
   }
   const failed = failedQuestions(run);
   lines.push('', `${s.answers ? 'FAILED' : 'RIGHT SOURCE NOT FIRST'} (${failed.length})`);

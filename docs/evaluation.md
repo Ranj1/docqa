@@ -41,6 +41,35 @@ The same works for the follow-up rewrite (`FOLLOWUP_REWRITE=off`, `join` or `mod
 FOLLOWUP_REWRITE=off npm run eval -- --search-only --only followup-jaipur,followup-it-p2 --label no-rewrite
 ```
 
+Reranking is off by default. To measure it:
+
+```bash
+RERANK=model npm run eval -- --label rerank
+```
+
+With reranking on, each question makes one more chat model call, so the eval waits 8 s between questions instead of 4. The report adds a line saying how many questions were reranked, how many fell back to search's order (the reranker failed or was too slow), how many had no chunk good enough, and how many tokens reranking used. A full run takes about 14 minutes.
+
+### What reranking showed
+
+One full run with `RERANK=model`, compared with the run just before it (the same settings, without reranking):
+
+| | Without reranking | With reranking |
+| --- | --- | --- |
+| Right chunk first | 93% | 95% |
+| Answers correct | 46 of 47 | 46 of 47 |
+| Chunks sent to the answer model | 8 | 1 or 2 (1.15 on average) |
+| Input tokens, whole run | 168,069 | 259,047 (38,482 answers + 220,565 reranking) |
+| Time per question (average) | 4.1 s | 6.9 s |
+
+- **The reranker is good at its job.** For every answerable question it scored (39), the chunk with the answer got 3 ("answers it"). It stopped 4 of the 6 unanswerable questions before the answer call, and it never wrongly stopped an answerable one.
+- **But there was little left to fix.** Search already had the right chunk in the top 3 for every question, and the answer model already said "not found" correctly without help.
+- **It costs more, not less.** The answer model now reads about 700 tokens per question instead of 3,600, but the reranker reads about 5,000 (12 chunks). When one model does both jobs, this can't pay off. It saves money only when the answer model costs more than about 1.7 times as much per token as the reranker (129,587 answer tokens saved against 220,565 reranking tokens spent).
+- **It is slower.** There is one more model call before the answer starts. 3 of the 47 reranking calls took longer than 10 s, and those questions fell back to search's order.
+
+So reranking stays off by default. In production, the usual choice is a **cross-encoder**: a small model trained only to score how well a chunk answers a question. It is much cheaper and faster than a chat model, so the trade-off is different.
+
+The one failure, `grn`, is the answer model's, not search's: both runs sent it the chunk that says "goods receipt note (GRN)". Without reranking, the model gave the right answer but cited the wrong chunk. With reranking, it said it couldn't find it. With 46 of 47 correct, this question set is close to its limit, so a future change will need harder questions to show a gain.
+
 The settings are saved with each run and shown in the report's second line, so a result file always says how it was made. When a follow-up was rewritten, the result file has a `searchQuestion`, and the FAILED list shows it as "searched for: ...". A bad rewrite is easy to spot there.
 
 ## How it works

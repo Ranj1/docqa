@@ -1,0 +1,1761 @@
+{
+  "label": "rerank",
+  "startedAt": "2026-12-15T10:45:35.562Z",
+  "settings": {
+    "embeddingModel": "gemini-embedding-001",
+    "chatModel": "gemini-3.1-flash-lite",
+    "topK": 8,
+    "answers": true,
+    "searchMode": "hybrid",
+    "searchCandidates": 20,
+    "keywordMinShare": 0.5,
+    "followupRewrite": "model",
+    "rerank": "model",
+    "rerankCandidates": 12,
+    "rerankTopK": 4,
+    "rerankMinScore": 2
+  },
+  "collection": {
+    "documents": 14,
+    "chunks": 33
+  },
+  "summary": {
+    "fact": {
+      "questions": 24,
+      "hitAt1": 0.9583333333333334,
+      "hitAt3": 1,
+      "hitAt8": 1,
+      "mrr": 0.9791666666666666,
+      "correct": 1,
+      "falseNotFound": 0
+    },
+    "exact": {
+      "questions": 8,
+      "hitAt1": 0.875,
+      "hitAt3": 1,
+      "hitAt8": 1,
+      "mrr": 0.9375,
+      "correct": 0.875,
+      "falseNotFound": 1
+    },
+    "followup": {
+      "questions": 7,
+      "hitAt1": 1,
+      "hitAt3": 1,
+      "hitAt8": 1,
+      "mrr": 1,
+      "correct": 1,
+      "falseNotFound": 0
+    },
+    "switch": {
+      "questions": 2,
+      "hitAt1": 1,
+      "hitAt3": 1,
+      "hitAt8": 1,
+      "mrr": 1,
+      "correct": 1,
+      "falseNotFound": 0
+    },
+    "not-found": {
+      "questions": 6,
+      "hitAt1": null,
+      "hitAt3": null,
+      "hitAt8": null,
+      "mrr": null,
+      "correct": 1,
+      "falseNotFound": 0
+    },
+    "all": {
+      "questions": 47,
+      "hitAt1": 0.9512195121951219,
+      "hitAt3": 1,
+      "hitAt8": 1,
+      "mrr": 0.975609756097561,
+      "correct": 0.9787234042553191,
+      "falseNotFound": 1
+    }
+  },
+  "questions": [
+    {
+      "id": "hotel-pune",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3482428594899958,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What is the hotel limit per night in Pune?",
+      "answer": "The hotel limit per night in Pune is Rs. 6,000 [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3482428594899958,
+          "vectorRank": 1,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3922047200141906,
+          "vectorRank": 3,
+          "keywordRank": 2
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3771174550056413,
+          "vectorRank": 2,
+          "keywordRank": null
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.3971264721675819,
+          "vectorRank": 4,
+          "keywordRank": null
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39785682001289857,
+          "vectorRank": 5,
+          "keywordRank": null
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.41596557450396854,
+          "vectorRank": 6,
+          "keywordRank": null
+        },
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4244002446889721,
+          "vectorRank": 7,
+          "keywordRank": null
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42652065437785935,
+          "vectorRank": 8,
+          "keywordRank": null
+        }
+      ],
+      "reranked": false,
+      "citations": [
+        1
+      ],
+      "latencyMs": 12796,
+      "inputTokens": 3848,
+      "outputTokens": 19
+    },
+    {
+      "id": "claim-deadline",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3055214881896924,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How many days do I have to submit an expense claim?",
+      "answer": "You must submit every claim in the Expense Portal within 30 days of the expense date [1]. \n\nClaims submitted between 31 and 60 days after the expense date require a written reason and approval from the finance head, while claims older than 60 days are rejected unless the CFO approves an exception [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3055214881896924,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5531,
+      "citations": [
+        1
+      ],
+      "latencyMs": 4777,
+      "inputTokens": 581,
+      "outputTokens": 68
+    },
+    {
+      "id": "claim-approver-30k",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2391273068341383,
+      "rank": 1,
+      "factsFound": 2,
+      "factsTotal": 2,
+      "citedRight": true,
+      "correct": true,
+      "question": "Who has to approve an expense claim of Rs. 30,000?",
+      "answer": "For an expense claim of Rs. 30,000, approval is required from the reporting manager and the finance head [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.2391273068341383,
+          "vectorRank": 1,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.28557266079972066,
+          "vectorRank": 2,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.2930732544108172,
+          "vectorRank": 3,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3094228917704178,
+          "vectorRank": 4,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.31867859455198255,
+          "vectorRank": 6,
+          "keywordRank": 3
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3512042374136578,
+          "vectorRank": 13,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.31173777387181856,
+          "vectorRank": 5,
+          "keywordRank": 10
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3206755507596326,
+          "vectorRank": 8,
+          "keywordRank": 7
+        }
+      ],
+      "reranked": false,
+      "citations": [
+        1
+      ],
+      "latencyMs": 11764,
+      "inputTokens": 4009,
+      "outputTokens": 29
+    },
+    {
+      "id": "meal-abroad",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2866670276721347,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What is the daily meal allowance when travelling outside India?",
+      "answer": "The daily meal allowance for travel outside India is USD 60 [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.2866670276721347,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4990,
+      "citations": [
+        1
+      ],
+      "latencyMs": 6484,
+      "inputTokens": 661,
+      "outputTokens": 16
+    },
+    {
+      "id": "own-car",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.35727817034227927,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How much does the company pay per km if I use my own car?",
+      "answer": "The company pays Rs. 12 per km if you use your own car [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.35727817034227927,
+          "vectorRank": 2,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4950,
+      "citations": [
+        1
+      ],
+      "latencyMs": 4999,
+      "inputTokens": 665,
+      "outputTokens": 19
+    },
+    {
+      "id": "msme-payment",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2911729427822519,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "When are vendors registered as MSME paid?",
+      "answer": "Vendors registered as MSME are paid within 30 days of the invoice date [1].",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2911729427822519,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5086,
+      "citations": [
+        1
+      ],
+      "latencyMs": 3280,
+      "inputTokens": 659,
+      "outputTokens": 20
+    },
+    {
+      "id": "vendor-payment-days",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3243513115330283,
+      "rank": 1,
+      "factsFound": 2,
+      "factsTotal": 2,
+      "citedRight": true,
+      "correct": true,
+      "question": "On which days of the week are vendor payment runs?",
+      "answer": "Payment runs occur every Tuesday and Friday [1].",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3243513115330283,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5001,
+      "citations": [
+        1
+      ],
+      "latencyMs": 2903,
+      "inputTokens": 661,
+      "outputTokens": 10
+    },
+    {
+      "id": "vendor-bank-change",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3655860831018112,
+      "rank": 1,
+      "factsFound": 2,
+      "factsTotal": 2,
+      "citedRight": true,
+      "correct": true,
+      "question": "How must a request to change a vendor's bank account be confirmed?",
+      "answer": "A request to change a vendor's bank account must be confirmed by a phone call to the number already on file, rather than a number provided in the request itself [1]. Additionally, this process must be approved by the finance head [1]. Per the information security policy, such requests arriving by email must always be confirmed by phone [2].",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3655860831018112,
+          "vectorRank": 2,
+          "keywordRank": 1,
+          "rerankScore": 3
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4208721016797857,
+          "vectorRank": 6,
+          "keywordRank": 1,
+          "rerankScore": 2
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4325,
+      "citations": [
+        1,
+        2
+      ],
+      "latencyMs": 5699,
+      "inputTokens": 1056,
+      "outputTokens": 70
+    },
+    {
+      "id": "late-fee",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3397050702396077,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What late fee is added to an unpaid invoice?",
+      "answer": "If an invoice is not paid within 45 days, a late fee of 2% of the unpaid amount is added each month [1].",
+      "sources": [
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3397050702396077,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5127,
+      "citations": [
+        1
+      ],
+      "latencyMs": 2499,
+      "inputTokens": 419,
+      "outputTokens": 30
+    },
+    {
+      "id": "payment-methods",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3401735627754666,
+      "rank": 1,
+      "factsFound": 3,
+      "factsTotal": 3,
+      "citedRight": true,
+      "correct": true,
+      "question": "Which payment methods do you accept from customers?",
+      "answer": "We accept bank transfers, credit cards, and UPI [1]. Cash and cheques are not accepted [1].",
+      "sources": [
+        {
+          "fileName": "payment-policy.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3401735627754666,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4042601052755209,
+          "vectorRank": 4,
+          "keywordRank": 2,
+          "rerankScore": 2
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5106,
+      "citations": [
+        1
+      ],
+      "latencyMs": 4097,
+      "inputTokens": 917,
+      "outputTokens": 22
+    },
+    {
+      "id": "annual-leave-days",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.310889285153788,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How many days of annual leave do employees get each year?",
+      "answer": "Employees get 24 days of annual leave each year [1].",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.310889285153788,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4985,
+      "citations": [
+        1
+      ],
+      "latencyMs": 13727,
+      "inputTokens": 628,
+      "outputTokens": 14
+    },
+    {
+      "id": "carry-forward",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3283927840952394,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How many unused annual leave days can be carried forward to the next year?",
+      "answer": "Up to 12 days of unused annual leave can be carried forward to the next leave year [1]. Any days exceeding this amount will lapse on 31 December [1].",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3283927840952394,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4779,
+      "citations": [
+        1
+      ],
+      "latencyMs": 7948,
+      "inputTokens": 631,
+      "outputTokens": 37
+    },
+    {
+      "id": "medical-certificate",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.35056074409005544,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "When do I need a medical certificate for sick leave?",
+      "answer": "You need a medical certificate if you take sick leave for more than 2 days in a row [1][2].",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.35056074409005544,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.36323241749196145,
+          "vectorRank": 2,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5178,
+      "citations": [
+        1,
+        2
+      ],
+      "latencyMs": 3998,
+      "inputTokens": 984,
+      "outputTokens": 24
+    },
+    {
+      "id": "password-length",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.33382707825414804,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How long does my password have to be?",
+      "answer": "Your password must be at least 12 characters long [1].",
+      "sources": [
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.33382707825414804,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4840,
+      "citations": [
+        1
+      ],
+      "latencyMs": 6316,
+      "inputTokens": 535,
+      "outputTokens": 14
+    },
+    {
+      "id": "lost-laptop",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.35653170088122377,
+      "rank": 2,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How quickly must I report a lost laptop?",
+      "answer": "You must report a lost laptop to the IT service desk within 2 hours, even if it is outside of office hours [2].",
+      "sources": [
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.35653170088122377,
+          "vectorRank": 1,
+          "keywordRank": 3,
+          "rerankScore": 3
+        },
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.37694394588470015,
+          "vectorRank": 3,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4790,
+      "citations": [
+        2
+      ],
+      "latencyMs": 6500,
+      "inputTokens": 888,
+      "outputTokens": 27
+    },
+    {
+      "id": "agent-refund-limit",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.29788799869346483,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "Up to what amount can a support agent approve a refund without a manager?",
+      "answer": "A support agent can approve a refund of up to Rs. 5,000 without a manager [1].",
+      "sources": [
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.29788799869346483,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4903,
+      "citations": [
+        1
+      ],
+      "latencyMs": 4181,
+      "inputTokens": 655,
+      "outputTokens": 24
+    },
+    {
+      "id": "travel-request-days",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2698347350905753,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How many days before a trip should I raise a request with the travel desk?",
+      "answer": "You should raise a request in the Travel Portal at least 10 days before a trip [1]. For trips outside India, you must raise the request at least 30 days in advance [1].",
+      "sources": [
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2698347350905753,
+          "vectorRank": 2,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5117,
+      "citations": [
+        1
+      ],
+      "latencyMs": 9321,
+      "inputTokens": 608,
+      "outputTokens": 42
+    },
+    {
+      "id": "non-catalogue-approval",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.27307778058149845,
+      "rank": 1,
+      "factsFound": 2,
+      "factsTotal": 2,
+      "citedRight": true,
+      "correct": true,
+      "question": "Who has to approve a graphics tablet that is not in the IT catalogue and costs Rs. 22,000?",
+      "answer": "For hardware outside the catalogue costing between Rs. 15,001 and Rs. 1,00,000, approval is required from the reporting manager and the Head of IT [1]. Therefore, a graphics tablet costing Rs. 22,000 requires approval from both the reporting manager and the Head of IT [1].",
+      "sources": [
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.27307778058149845,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5373,
+      "citations": [
+        1
+      ],
+      "latencyMs": 6683,
+      "inputTokens": 686,
+      "outputTokens": 74
+    },
+    {
+      "id": "it-p1-response",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2460210919380188,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How quickly does the IT service desk respond to a P1 ticket?",
+      "answer": "The IT service desk provides a first response to a P1 ticket within 15 minutes [1].",
+      "sources": [
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.2460210919380188,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4933,
+      "citations": [
+        1
+      ],
+      "latencyMs": 4794,
+      "inputTokens": 601,
+      "outputTokens": 21
+    },
+    {
+      "id": "two-lakh-quotes",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.2752833366394043,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "I want to buy office furniture worth two lakh rupees. How many vendor quotations do I need?",
+      "answer": "For a purchase worth two lakh rupees (Rs. 2,00,000), you need 3 written quotes from different vendors [1].",
+      "sources": [
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2752833366394043,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5548,
+      "citations": [
+        1
+      ],
+      "latencyMs": 7494,
+      "inputTokens": 695,
+      "outputTokens": 32
+    },
+    {
+      "id": "learning-budget",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.3455659953097091,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How much money can I spend on courses and certifications each year?",
+      "answer": "You have a learning budget of Rs. 20,000 per financial year for courses, books, and certification exams [1].",
+      "sources": [
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3455659953097091,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5368,
+      "citations": [
+        1
+      ],
+      "latencyMs": 5317,
+      "inputTokens": 643,
+      "outputTokens": 29
+    },
+    {
+      "id": "health-cover",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.26952972204894365,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How much does the company health insurance cover?",
+      "answer": "The company health insurance provides the following coverage:\n\n*   **For employees, their spouse, and up to two children:** Rs. 5,00,000 per family per year, provided as a family floater [1].\n*   **For parents or parents-in-law:** Up to Rs. 3,00,000, which must be added at the employee's own cost [1].",
+      "sources": [
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.26952972204894365,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4988,
+      "citations": [
+        1
+      ],
+      "latencyMs": 4138,
+      "inputTokens": 580,
+      "outputTokens": 91
+    },
+    {
+      "id": "register-guest",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.36928065189353354,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How far ahead do I have to register a guest who is coming to the office?",
+      "answer": "You must register visitors in the Visitor Portal at least 24 hours before they arrive [1].",
+      "sources": [
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.36928065189353354,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4472,
+      "citations": [
+        1
+      ],
+      "latencyMs": 8300,
+      "inputTokens": 646,
+      "outputTokens": 20
+    },
+    {
+      "id": "cctv-retention",
+      "type": "fact",
+      "saidNotFound": false,
+      "topDistance": 0.33863504759281104,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "For how long is CCTV footage stored?",
+      "answer": "CCTV footage is stored for 30 days, unless it is required for an investigation [1].",
+      "sources": [
+        {
+          "fileName": "records-retention-schedule.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.33863504759281104,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4601,
+      "citations": [
+        1
+      ],
+      "latencyMs": 8149,
+      "inputTokens": 659,
+      "outputTokens": 21
+    },
+    {
+      "id": "ext-4460",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.41335218111898575,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What is extension 4460 for?",
+      "answer": "Extension 4460 is for the AP helpdesk [1].",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.41335218111898575,
+          "vectorRank": null,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4697,
+      "citations": [
+        1
+      ],
+      "latencyMs": 7532,
+      "inputTokens": 660,
+      "outputTokens": 15
+    },
+    {
+      "id": "report-phish",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.3768925627864027,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What is report-phish@example.com used for?",
+      "answer": "The email address report-phish@example.com is used to report any suspicious emails [1]. You must report these emails within 24 hours and then delete them [1].",
+      "sources": [
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3768925627864027,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4510,
+      "citations": [
+        1
+      ],
+      "latencyMs": 4900,
+      "inputTokens": 545,
+      "outputTokens": 38
+    },
+    {
+      "id": "grn",
+      "type": "exact",
+      "saidNotFound": true,
+      "topDistance": 0.3872152980332163,
+      "rank": 2,
+      "factsFound": 0,
+      "factsTotal": 1,
+      "citedRight": false,
+      "correct": false,
+      "question": "What does GRN stand for?",
+      "answer": "I couldn't find the definition of the acronym \"GRN\" in your documents. However, the documents do state that the stores team records a GRN in the Procurement Portal within 2 working days of delivery [1].",
+      "sources": [
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3872152980332163,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        },
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4149356585817703,
+          "vectorRank": 4,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5687,
+      "citations": [
+        1
+      ],
+      "latencyMs": 10262,
+      "inputTokens": 1008,
+      "outputTokens": 46
+    },
+    {
+      "id": "tds-certificate",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.3774597088211512,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How often are TDS certificates sent?",
+      "answer": "TDS certificates are sent to each vendor every quarter [1].",
+      "sources": [
+        {
+          "fileName": "vendor-payment-procedure-sample.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.3774597088211512,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5102,
+      "citations": [
+        1
+      ],
+      "latencyMs": 5807,
+      "inputTokens": 657,
+      "outputTokens": 13
+    },
+    {
+      "id": "tier-2-cities",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.39557509369553145,
+      "rank": 1,
+      "factsFound": 3,
+      "factsTotal": 3,
+      "citedRight": true,
+      "correct": true,
+      "question": "Which cities are Tier 2?",
+      "answer": "The Tier 2 cities are Jaipur, Lucknow, Kochi, Indore, and Nagpur [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.39557509369553145,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5861,
+      "citations": [
+        1
+      ],
+      "latencyMs": 7667,
+      "inputTokens": 657,
+      "outputTokens": 19
+    },
+    {
+      "id": "ext-4466",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.4088721938913039,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "Which team is on extension 4466?",
+      "answer": "The procurement team is on extension 4466 [1].",
+      "sources": [
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4088721938913039,
+          "vectorRank": 18,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4929,
+      "citations": [
+        1
+      ],
+      "latencyMs": 2642,
+      "inputTokens": 511,
+      "outputTokens": 14
+    },
+    {
+      "id": "gl-6105",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.36384997856169843,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What is GL code 6105 used for?",
+      "answer": "GL code 6105 is used for IT hardware, such as laptops, monitors, and accessories [1].",
+      "sources": [
+        {
+          "fileName": "procurement-policy.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.36384997856169843,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5011,
+      "citations": [
+        1
+      ],
+      "latencyMs": 3882,
+      "inputTokens": 512,
+      "outputTokens": 24
+    },
+    {
+      "id": "asset-tag-sl-mn",
+      "type": "exact",
+      "saidNotFound": false,
+      "topDistance": 0.32680064381365304,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What kind of item has an asset tag starting with SL-MN?",
+      "answer": "A 24-inch monitor has an asset tag starting with SL-MN [1].",
+      "sources": [
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.32680064381365304,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5447,
+      "citations": [
+        1
+      ],
+      "latencyMs": 3882,
+      "inputTokens": 674,
+      "outputTokens": 19
+    },
+    {
+      "id": "followup-jaipur",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.3593896054675797,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "And in Jaipur?",
+      "searchQuestion": "What is the hotel limit per night in Jaipur?",
+      "answer": "The hotel limit per night in Jaipur is Rs. 4,000 [1].",
+      "sources": [
+        {
+          "fileName": "expense-policy-sample.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3593896054675797,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        },
+        {
+          "fileName": "travel-desk-faq.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39927409289104,
+          "vectorRank": 3,
+          "keywordRank": null,
+          "rerankScore": 2
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4902,
+      "citations": [
+        1
+      ],
+      "latencyMs": 4472,
+      "inputTokens": 1136,
+      "outputTokens": 19
+    },
+    {
+      "id": "followup-casual-leave",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.29540785266733327,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What about casual leave?",
+      "searchQuestion": "How many days of casual leave do employees get per year?",
+      "answer": "Employees are entitled to 6 days of casual leave per year [1]. This leave is intended for short personal needs and can be taken for at most 2 days at a time [1].",
+      "sources": [
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.29540785266733327,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4908,
+      "citations": [
+        1
+      ],
+      "latencyMs": 11220,
+      "inputTokens": 647,
+      "outputTokens": 39
+    },
+    {
+      "id": "followup-password-change",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.3518696041029352,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How often do I have to change it?",
+      "searchQuestion": "How often do I have to change my password?",
+      "answer": "You must change your password every 90 days [1].",
+      "sources": [
+        {
+          "fileName": "information-security-policy.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3518696041029352,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4335,
+      "citations": [
+        1
+      ],
+      "latencyMs": 5443,
+      "inputTokens": 560,
+      "outputTokens": 13
+    },
+    {
+      "id": "followup-monitor-approver",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.3263944575778257,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "Who has to approve it?",
+      "searchQuestion": "Who has to approve the request for a second monitor?",
+      "answer": "To get a second monitor, you only need approval from your reporting manager in the IT Portal [1].",
+      "sources": [
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3263944575778257,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4678,
+      "citations": [
+        1
+      ],
+      "latencyMs": 11538,
+      "inputTokens": 719,
+      "outputTokens": 21
+    },
+    {
+      "id": "followup-learning-carry",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.30003035068511963,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "Does it carry forward if I don't use it?",
+      "searchQuestion": "Does the yearly learning budget of Rs. 20,000 carry forward if I don't use it?",
+      "answer": "No, the unused learning budget does not carry forward; it lapses on 31 March [1].",
+      "sources": [
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.30003035068511963,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5192,
+      "citations": [
+        1
+      ],
+      "latencyMs": 7488,
+      "inputTokens": 672,
+      "outputTokens": 21
+    },
+    {
+      "id": "followup-it-p2",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.2567410469055176,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "And for P2?",
+      "searchQuestion": "How quickly does the IT service desk respond to a P2 ticket?",
+      "answer": "The IT service desk responds to a P2 ticket within 1 hour [1].",
+      "sources": [
+        {
+          "fileName": "it-service-desk-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.2567410469055176,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4693,
+      "citations": [
+        1
+      ],
+      "latencyMs": 5758,
+      "inputTokens": 626,
+      "outputTokens": 17
+    },
+    {
+      "id": "followup-pune-parking",
+      "type": "followup",
+      "saidNotFound": false,
+      "topDistance": 0.2876903455534189,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "What about Pune?",
+      "searchQuestion": "Is there car parking at the Pune office?",
+      "answer": "At the Pune office, parking for both cars and two-wheelers is available in the basement [1]. This parking is free and provided on a first-come, first-served basis [1].",
+      "sources": [
+        {
+          "fileName": "office-facilities-handbook.txt",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2876903455534189,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5186,
+      "citations": [
+        1
+      ],
+      "latencyMs": 8547,
+      "inputTokens": 677,
+      "outputTokens": 41
+    },
+    {
+      "id": "switch-refund-approver",
+      "type": "switch",
+      "saidNotFound": false,
+      "topDistance": 0.27556793239306643,
+      "rank": 1,
+      "factsFound": 2,
+      "factsTotal": 2,
+      "citedRight": true,
+      "correct": true,
+      "question": "Who has to approve a refund of Rs. 60,000?",
+      "answer": "A refund of Rs. 60,000 must be approved by the support team lead and the finance head [1].",
+      "sources": [
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.27556793239306643,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5364,
+      "citations": [
+        1
+      ],
+      "latencyMs": 4647,
+      "inputTokens": 688,
+      "outputTokens": 27
+    },
+    {
+      "id": "switch-premium-p1",
+      "type": "switch",
+      "saidNotFound": false,
+      "topDistance": 0.2374425388906859,
+      "rank": 1,
+      "factsFound": 1,
+      "factsTotal": 1,
+      "citedRight": true,
+      "correct": true,
+      "question": "How quickly does customer support reply to a P1 ticket on the Premium plan?",
+      "answer": "Customer support replies to a P1 ticket on the Premium plan within 30 minutes [1].",
+      "sources": [
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.2374425388906859,
+          "vectorRank": 1,
+          "keywordRank": 1,
+          "rerankScore": 3
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 4924,
+      "citations": [
+        1
+      ],
+      "latencyMs": 17708,
+      "inputTokens": 731,
+      "outputTokens": 20
+    },
+    {
+      "id": "work-from-home",
+      "type": "not-found",
+      "saidNotFound": true,
+      "topDistance": 0.4130108110302193,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": true,
+      "question": "How many days a week can I work from home?",
+      "answer": "I couldn't find this in your documents. The provided text mentions that employees approved for \"hybrid work\" by their manager receive a monthly allowance for home internet, but it does not specify the number of days per week allowed for working from home [1].",
+      "sources": [
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.4130108110302193,
+          "vectorRank": 6,
+          "keywordRank": 1,
+          "rerankScore": 2
+        }
+      ],
+      "reranked": true,
+      "rerankInputTokens": 5181,
+      "citations": [
+        1
+      ],
+      "latencyMs": 10122,
+      "inputTokens": 641,
+      "outputTokens": 52
+    },
+    {
+      "id": "yearly-bonus",
+      "type": "not-found",
+      "saidNotFound": true,
+      "topDistance": 0.35725762589321286,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": true,
+      "question": "How is the yearly bonus calculated?",
+      "answer": "I couldn't find information about a \"yearly bonus\" in the provided documents. \n\nThe documents do contain information regarding an \"employee referral bonus,\" which is Rs. 30,000 for a successful referral or Rs. 50,000 for manager roles and above [2].",
+      "sources": [
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 2,
+          "pageEnd": 3,
+          "distance": 0.35725762589321286,
+          "vectorRank": 1,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 2,
+          "distance": 0.3735935501335126,
+          "vectorRank": 2,
+          "keywordRank": 1
+        },
+        {
+          "fileName": "employee-benefits-guide.pdf",
+          "pageStart": 1,
+          "pageEnd": 1,
+          "distance": 0.3817845214476896,
+          "vectorRank": 3,
+          "keywordRank": null
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.39507760420210103,
+          "vectorRank": 4,
+          "keywordRank": null
+        },
+        {
+          "fileName": "customer-refund-handbook.docx",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4168298915174504,
+          "vectorRank": 5,
+          "keywordRank": null
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.4188160819873672,
+          "vectorRank": 6,
+          "keywordRank": null
+        },
+        {
+          "fileName": "customer-support-sla.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42086510124400534,
+          "vectorRank": 7,
+          "keywordRank": null
+        },
+        {
+          "fileName": "leave-policy.md",
+          "pageStart": null,
+          "pageEnd": null,
+          "distance": 0.42502181828281993,
+          "vectorRank": 8,
+          "keywordRank": null
+        }
+      ],
+      "reranked": false,
+      "citations": [
+        2
+      ],
+      "latencyMs": 14404,
+      "inputTokens": 3246,
+      "outputTokens": 64
+    },
+    {
+      "id": "dress-code",
+      "type": "not-found",
+      "saidNotFound": true,
+      "topDistance": null,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": true,
+      "question": "What is the dress code for the office?",
+      "answer": "I couldn't find anything about this in your documents. Try different words, or check that the right documents are uploaded and ready.",
+      "sources": [],
+      "reranked": true,
+      "rerankInputTokens": 5020,
+      "citations": [],
+      "latencyMs": 5035,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "joining-bonus",
+      "type": "not-found",
+      "saidNotFound": true,
+      "topDistance": null,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": true,
+      "question": "Do new employees get a joining bonus?",
+      "answer": "I couldn't find anything about this in your documents. Try different words, or check that the right documents are uploaded and ready.",
+      "sources": [],
+      "reranked": true,
+      "rerankInputTokens": 4910,
+      "citations": [],
+      "latencyMs": 2438,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "dental-cover",
+      "type": "not-found",
+      "saidNotFound": true,
+      "topDistance": null,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": true,
+      "question": "Does the health insurance cover dental treatment?",
+      "answer": "I couldn't find anything about this in your documents. Try different words, or check that the right documents are uploaded and ready.",
+      "sources": [],
+      "reranked": true,
+      "rerankInputTokens": 4770,
+      "citations": [],
+      "latencyMs": 4064,
+      "inputTokens": 0,
+      "outputTokens": 0
+    },
+    {
+      "id": "pune-gym",
+      "type": "not-found",
+      "saidNotFound": true,
+      "topDistance": null,
+      "rank": null,
+      "factsFound": 0,
+      "factsTotal": 0,
+      "citedRight": false,
+      "correct": true,
+      "question": "Is there a gym in the Pune office?",
+      "answer": "I couldn't find anything about this in your documents. Try different words, or check that the right documents are uploaded and ready.",
+      "sources": [],
+      "reranked": true,
+      "rerankInputTokens": 5267,
+      "citations": [],
+      "latencyMs": 8769,
+      "inputTokens": 0,
+      "outputTokens": 0
+    }
+  ]
+}

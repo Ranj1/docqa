@@ -11,7 +11,7 @@
 ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-queue-FF6600?logo=rabbitmq&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-rate_limits-DC382D?logo=redis&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-embeddings_%26_answers-8E75B2?logo=googlegemini&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-179_passing-2EA44F)
+![Tests](https://img.shields.io/badge/tests-192_passing-2EA44F)
 
 <img src="docs/images/login-demo.webp" alt="DocQA login page: a live demo answers 'What is the hotel limit per night in Pune?' and shows the cited passage from page 2 of a PDF" width="820">
 
@@ -189,6 +189,7 @@ Also in the database: `refresh_tokens` (sign-in sessions), `outbox` (jobs waitin
 | One team must never see another's data | A role check on every route (non-members get 404), plus **Postgres Row-Level Security** as a safety net under every query |
 | Many teams share one vector index | **pgvector HNSW with iterative scan**, so a small workspace still gets its 8 results when the index is full of other teams' chunks |
 | Vector search can't tell "extension 4460" from "extension 4480" | **Hybrid search**: Postgres full-text (keyword) search runs next to vector search, and the two lists are merged with **reciprocal rank fusion**. Rare words weigh more (**IDF**, as in BM25), and weak keyword matches are dropped, so a common word can't outvote an exact match |
+| Search compares quickly, but doesn't read | Optional **reranking**: the chat model reads search's top 12 chunks with the question, scores each 0 to 3, and only the best go to the answer model. No chunk good enough means "not found" without an answer call. Off by default: measured, it didn't improve the answers here and used 54% more tokens |
 | "And for P2?" means nothing to a search engine | **Follow-up rewriting**: one short model call turns it into a full question for search. If the call fails or is slow, search uses the question as typed |
 | "Better answers" can't be a feeling | An **evaluation set** of 47 questions with known answers, scored on every change to search or prompts |
 | Users need to trust the answer | Sources are numbered in the prompt; the answer's **citations** open the exact passage and page |
@@ -241,13 +242,25 @@ More: [all settings and commands](docs/configuration.md) · [if something goes w
 ## Testing
 
 ```bash
-cd api && npm test          # 139 tests
+cd api && npm test          # 152 tests
 cd worker && uv run pytest  # 40 tests
 ```
 
 The tests run against real Postgres, RabbitMQ, Redis and S3, with fake AI models, so they need no key and no network. They cover sign-in and token reuse, roles, uploads, the outbox with RabbitMQ stopped, the retry and dead-letter path, search with a crowded vector index, streaming and citations, rate limits, cleanup jobs and Row-Level Security.
 
-Answer quality is measured separately, with a fixed set of 47 questions about the sample documents: `npm run eval` in `api/`. See [Evaluation](docs/evaluation.md).
+Answer quality is measured separately, with a fixed set of 47 questions about the sample documents: `npm run eval` in `api/`. See [Evaluation](docs/evaluation.md). Each step of Phase 5 was kept only if the numbers said so:
+
+| Step | Right chunk first | Right chunk in top 3 | Answers correct |
+| --- | --- | --- | --- |
+| Vector search only | 72% | 85% | 43 of 45 |
+| + keyword search (hybrid) | 79% | 92% | 43 of 45 |
+| + follow-ups rewritten | 90% | 95% | 43 of 45 |
+| + rare words weigh more | 93% | 100% | 46 of 47 |
+| + reranking (optional, off by default) | 95% | 100% | 46 of 47 |
+
+Measured with `gemini-embedding-001` and `gemini-3.1-flash-lite` on 14 made-up documents (33 chunks).
+
+Reranking was measured too, and stays **off by default**: the answers didn't improve, but the run used 54% more input tokens and each question took 2.8 s longer. See [what reranking showed](docs/evaluation.md#what-reranking-showed).
 
 ## Project structure
 
@@ -320,9 +333,9 @@ web/src/
 
 - ✅ An **evaluation set**: questions with known answers, scored on every change, so "better" is a number, not a feeling
 - ✅ **Hybrid search**: keyword search (Postgres full text) together with vector search, merged with reciprocal rank fusion
-- **Reranking** the top results before they go to the model
+- ✅ **Reranking** (optional, `RERANK=model`): the chat model scores search's top chunks, and only the best go to the answer model. Measured and left off by default: same answers, 54% more tokens
 - ✅ **Follow-up questions** rewritten into full questions before searching ("and for Pune?")
-- A **distance threshold**, so weak matches aren't sent to the model
+- ✅ **A relevance cutoff**, so weak matches aren't sent to the model. A raw vector-distance cutoff was tested first and rejected: in the eval, unanswerable questions had distances as good as answerable ones. The cutoff uses the reranker's score instead
 - More file types and **OCR** for scanned PDFs
 
 **Phase 6: production**

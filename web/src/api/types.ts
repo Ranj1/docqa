@@ -55,6 +55,8 @@ export interface Source {
   /** Where vector search and keyword search placed this chunk (1 = best); missing if that search didn't find it. */
   vectorRank?: number;
   keywordRank?: number;
+  /** The reranker's score: 3 = answers the question, 2 = partly, 1 = same topic only, 0 = unrelated. */
+  rerankScore?: number;
 }
 
 export interface Message {

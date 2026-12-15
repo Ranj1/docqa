@@ -84,6 +84,16 @@ const envSchema = z.object({
   FOLLOWUP_REWRITE: z.enum(['model', 'join', 'off']).default('model'),
   // If the rewrite takes longer than this, search for the question as typed.
   REWRITE_TIMEOUT_MS: z.coerce.number().int().min(500).max(30_000).default(8000),
+  // Reranking: the chat model reads search's top RERANK_CANDIDATES chunks and
+  // scores each 0-3 for how well it answers the question. Chunks scoring under
+  // RERANK_MIN_SCORE are dropped (none left = "not found", with no answer call),
+  // and at most RERANK_TOP_K go to the answer model. "off" sends search's top
+  // RETRIEVAL_TOP_K as before. Costs one more model call per question.
+  RERANK: z.enum(['model', 'off']).default('off'),
+  RERANK_CANDIDATES: z.coerce.number().int().min(1).max(30).default(12),
+  RERANK_TOP_K: z.coerce.number().int().min(1).max(30).default(4),
+  RERANK_MIN_SCORE: z.coerce.number().int().min(0).max(3).default(2),
+  RERANK_TIMEOUT_MS: z.coerce.number().int().min(500).max(60_000).default(10_000),
 }).refine(
   (env) => (env.EMBEDDING_PROVIDER !== 'gemini' && env.CHAT_PROVIDER !== 'gemini') || Boolean(env.GEMINI_API_KEY),
   { path: ['GEMINI_API_KEY'], message: 'is empty. Add it to .env, or set EMBEDDING_PROVIDER=fake and CHAT_PROVIDER=fake' },
@@ -178,6 +188,11 @@ export const config = {
     keywordMinShare: env.KEYWORD_MIN_SHARE,
     followupRewrite: env.FOLLOWUP_REWRITE,
     rewriteTimeoutMs: env.REWRITE_TIMEOUT_MS,
+    rerank: env.RERANK,
+    rerankCandidates: env.RERANK_CANDIDATES,
+    rerankTopK: env.RERANK_TOP_K,
+    rerankMinScore: env.RERANK_MIN_SCORE,
+    rerankTimeoutMs: env.RERANK_TIMEOUT_MS,
   },
 } as const;
 

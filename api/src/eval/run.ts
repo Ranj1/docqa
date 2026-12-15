@@ -46,10 +46,14 @@ const say = (text: string) => process.stdout.write(`${text}\n`);
 
 /**
  * Gemini's free tier allows a limited number of calls per minute, so wait
- * after each question: longer when it also asks the chat model.
+ * after each question: 4 s for each chat model call it makes (the answer,
+ * and the reranking when it's on), or 1 s when it only embeds.
  */
 function defaultDelayMs(answers: boolean): number {
-  if (answers && config.ai.chatProvider === 'gemini') return 4000;
+  if (config.ai.chatProvider === 'gemini') {
+    const chatCalls = (answers ? 1 : 0) + (providers.reranker ? 1 : 0);
+    if (chatCalls > 0) return 4000 * chatCalls;
+  }
   if (config.ai.embeddingProvider === 'gemini') return 1000;
   return 0;
 }
@@ -133,6 +137,8 @@ async function ask(workspaceId: string, userId: string, conversationId: string, 
     return {
       searchQuestion: prepared.searchQuestion,
       sources: prepared.sources,
+      reranked: prepared.reranked,
+      rerankInputTokens: prepared.rerankUsage?.inputTokens ?? 0,
       answer: '',
       citations: [],
       latencyMs: Date.now() - started,
@@ -158,6 +164,8 @@ async function ask(workspaceId: string, userId: string, conversationId: string, 
   return {
     searchQuestion: prepared.searchQuestion,
     sources: prepared.sources,
+    reranked: prepared.reranked,
+    rerankInputTokens: prepared.rerankUsage?.inputTokens ?? 0,
     answer: message.content,
     citations: message.citations,
     latencyMs: Date.now() - started,
@@ -211,7 +219,10 @@ function toResult(q: EvalQuestion, a: EvalAnswer): QuestionResult {
       distance: s.distance,
       vectorRank: s.vectorRank ?? null,
       keywordRank: s.keywordRank ?? null,
+      ...(s.rerankScore !== undefined && { rerankScore: s.rerankScore }),
     })),
+    ...(a.reranked !== undefined && { reranked: a.reranked }),
+    ...(a.rerankInputTokens && { rerankInputTokens: a.rerankInputTokens }),
     citations: a.citations,
     latencyMs: a.latencyMs,
     inputTokens: a.inputTokens,
@@ -230,6 +241,12 @@ function currentSettings(answers: boolean): RunSettings {
     searchCandidates: config.ai.searchCandidates,
     keywordMinShare: config.ai.keywordMinShare,
     followupRewrite: providers.rewriter.name,
+    rerank: providers.reranker?.name ?? 'off',
+    ...(providers.reranker && {
+      rerankCandidates: config.ai.rerankCandidates,
+      rerankTopK: config.ai.rerankTopK,
+      rerankMinScore: config.ai.rerankMinScore,
+    }),
   };
 }
 

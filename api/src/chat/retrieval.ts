@@ -20,6 +20,8 @@ export interface Source {
    */
   vectorRank?: number;
   keywordRank?: number;
+  /** The reranker's score (3 = answers the question ... 0 = unrelated), when reranking is on. */
+  rerankScore?: number;
 }
 
 /**

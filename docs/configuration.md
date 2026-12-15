@@ -53,6 +53,11 @@ All settings live in `.env` at the project root. Copy `.env.example` to start; i
 | `KEYWORD_MIN_SHARE` | `0.5` | Keyword matches that score less than this share of the best match are dropped before merging, so chunks that only share a common word ("extension") can't outvote the exact match. `0` keeps every match |
 | `FOLLOWUP_REWRITE` | `model` | How a follow-up ("And for P2?") becomes a search question. `model` = one short call to the chat model, `join` = add the previous question (no AI call), `off` = search as typed. With `CHAT_PROVIDER=fake`, `model` works like `join` |
 | `REWRITE_TIMEOUT_MS` | `8000` | If the rewrite takes longer, search for the question as typed |
+| `RERANK` | `off` | `model` = the chat model scores search's top chunks for how well they answer the question, and only the best go to the answer model. Costs one more model call per question. With `CHAT_PROVIDER=fake`, a simple word-overlap score is used instead. Off is the better default here: see [what reranking showed](evaluation.md#what-reranking-showed) |
+| `RERANK_CANDIDATES` | `12` | How many of search's chunks the reranker reads |
+| `RERANK_TOP_K` | `4` | The most chunks sent to the answer model after reranking |
+| `RERANK_MIN_SCORE` | `2` | Chunks scoring lower are dropped: 3 = answers it, 2 = partly, 1 = same topic only, 0 = unrelated. If none is left, the answer is "not found" without calling the answer model |
+| `RERANK_TIMEOUT_MS` | `10000` | If reranking takes longer, search's own order is used |
 
 </details>
 
@@ -98,7 +103,7 @@ All settings live in `.env` at the project root. Copy `.env.example` to start; i
 | `npm run typecheck` | Check TypeScript types without building |
 | `npm run migrate` / `npm run migrate:test` | Apply new migrations to the dev / test database |
 | `npm run jobs -- --once` | Run the cleanup jobs once now and print what they did |
-| `npm run eval -- --label <name>` | Score answer quality on the 28 test questions ([Evaluation](evaluation.md)) |
+| `npm run eval -- --label <name>` | Score answer quality on the 47 test questions ([Evaluation](evaluation.md)) |
 | `npm run build` then `npm start` | Build and run the production version |
 
 **Worker** (in `worker/`)

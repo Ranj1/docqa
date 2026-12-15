@@ -5,6 +5,7 @@ import { logger } from '../lib/logger.js';
 import type { ChatTurn, Usage } from '../ai/chat.js';
 import { providers } from '../ai/providers.js';
 import { buildQuestionTurn, NOT_FOUND_ANSWER, parseCitations, SYSTEM_PROMPT } from './prompt.js';
+import { rerankSources } from './rerank.js';
 import { searchChunks, type Source } from './retrieval.js';
 import { searchQuestionFor } from './rewrite.js';
 
@@ -117,6 +118,10 @@ export interface PreparedQuestion {
   searchQuestion: string;
   history: ChatTurn[];
   sources: Source[];
+  /** true when the reranker chose the sources; false when it is off or failed (search's order). */
+  reranked: boolean;
+  /** Tokens the reranking call used. */
+  rerankUsage?: Usage;
 }
 
 /**
@@ -169,12 +174,20 @@ export async function prepareQuestion(
     throw new AppError(503, 'AI_UNAVAILABLE', 'The search service is not available right now. Please try again.');
   }
 
-  const sources = await searchChunks(
+  // With reranking on, search brings more candidates and the reranker keeps the best few.
+  const reranking = providers.reranker !== null;
+  const candidates = await searchChunks(
     workspaceId,
     { text: searchQuestion, embedding, embeddingModel: providers.embedder.modelName },
-    config.ai.topK,
+    reranking ? config.ai.rerankCandidates : config.ai.topK,
   );
-  return { workspaceId, conversationId, question, searchQuestion, history, sources };
+  const { sources, reranked, usage } = await rerankSources(providers.reranker, searchQuestion, candidates, {
+    keep: config.ai.rerankTopK,
+    minScore: config.ai.rerankMinScore,
+    fallbackCount: config.ai.topK,
+    timeoutMs: config.ai.rerankTimeoutMs,
+  });
+  return { workspaceId, conversationId, question, searchQuestion, history, sources, reranked, ...(usage && { rerankUsage: usage }) };
 }
 
 type Emit = (event: 'token' | 'done' | 'error', data: unknown) => void;

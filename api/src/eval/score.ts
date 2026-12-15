@@ -40,6 +40,10 @@ export interface EvalAnswer {
   /** What search looked for (differs from the question for a rewritten follow-up). */
   searchQuestion?: string;
   sources: Source[];
+  /** true when the reranker chose the sources; false when it failed and search's order was used. */
+  reranked?: boolean;
+  /** Input tokens of the reranking call (its output is a few short scores). */
+  rerankInputTokens?: number;
   answer: string;
   citations: number[];
   latencyMs: number;

@@ -11,6 +11,7 @@
  */
 import type { ChatModel, ChatTurn } from '../ai/chat.js';
 import { config } from '../config/env.js';
+import { describeError } from '../lib/errors.js';
 import { logger } from '../lib/logger.js';
 
 export interface QuestionRewriter {
@@ -116,10 +117,14 @@ export async function searchQuestionFor(
   timeoutMs: number = config.ai.rewriteTimeoutMs,
 ): Promise<string> {
   if (history.length === 0) return question;
+  const signal = AbortSignal.timeout(timeoutMs);
   try {
-    return await rewriter.rewrite(history, question, AbortSignal.timeout(timeoutMs));
+    return await rewriter.rewrite(history, question, signal);
   } catch (err) {
-    logger.warn({ err, rewriter: rewriter.name }, 'Rewriting the follow-up question failed; searching for it as typed');
+    // One readable line. Logging the whole error of an aborted call printed
+    // a browser-style DOMException with 25 lines of constants.
+    const reason = signal.aborted ? `took longer than ${timeoutMs} ms` : describeError(err);
+    logger.warn({ rewriter: rewriter.name, reason }, 'Rewriting the follow-up question failed; searching for it as typed');
     return question;
   }
 }

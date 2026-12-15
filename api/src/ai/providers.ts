@@ -1,3 +1,4 @@
+import { buildReranker, type Reranker } from '../chat/rerank.js';
 import { buildRewriter, type QuestionRewriter } from '../chat/rewrite.js';
 import { buildChatModel, type ChatModel } from './chat.js';
 import { buildQueryEmbedder, type QueryEmbedder } from './embeddings.js';
@@ -8,8 +9,15 @@ import { buildQueryEmbedder, type QueryEmbedder } from './embeddings.js';
  */
 const chat = buildChatModel();
 
-export const providers: { embedder: QueryEmbedder; chat: ChatModel; rewriter: QuestionRewriter } = {
+export const providers: {
+  embedder: QueryEmbedder;
+  chat: ChatModel;
+  rewriter: QuestionRewriter;
+  /** null = reranking is off. */
+  reranker: Reranker | null;
+} = {
   embedder: buildQueryEmbedder(),
   chat,
   rewriter: buildRewriter(chat),
+  reranker: buildReranker(chat),
 };

@@ -14,6 +14,10 @@ export interface ChatRequest {
   system: string;
   turns: ChatTurn[]; // oldest first; the last one is the new question
   signal?: AbortSignal; // stops generation when the user leaves
+  /** 0 = always the same reply for the same input (for judging). Default 0.2. */
+  temperature?: number;
+  /** Ask for JSON only (Gemini's "JSON mode"), for replies that code reads. */
+  json?: boolean;
 }
 
 export interface Usage {
@@ -46,8 +50,9 @@ export class GeminiChatModel implements ChatModel {
       config: {
         systemInstruction: request.system,
         // Low temperature: stick closely to the sources instead of being creative.
-        temperature: 0.2,
+        temperature: request.temperature ?? 0.2,
         maxOutputTokens: this.maxOutputTokens,
+        ...(request.json && { responseMimeType: 'application/json' }),
         ...(request.signal && { abortSignal: request.signal }),
       },
     });
