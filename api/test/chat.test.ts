@@ -240,6 +240,41 @@ describe('asking a question', () => {
     expect(turns[2]!.text).toContain('Question: And refunds for cards?');
   });
 
+  it('searches for a rewritten follow-up, but answers and saves the question as the user typed it', async () => {
+    const owner = await createUser('Owner');
+    const wid = await workspaceWith(owner);
+    await insertDocument(wid, owner, 'refunds.txt', [{ text: 'Refunds take 5 to 7 working days.' }]);
+    const spy = new SpyChatModel();
+    providers.chat = spy;
+    const rewrites: string[] = [];
+    providers.rewriter = {
+      name: 'test',
+      rewrite: async (_history, question) => {
+        rewrites.push(question);
+        return 'How long do card refunds take?';
+      },
+    };
+    const embedded: string[] = [];
+    const embedder = original.embedder;
+    providers.embedder = {
+      modelName: embedder.modelName,
+      embedQuery: (text: string) => {
+        embedded.push(text);
+        return embedder.embedQuery(text);
+      },
+    };
+    const cid = await startConversation(owner, wid);
+
+    await ask(owner, wid, cid, 'How long do refunds take?');
+    await ask(owner, wid, cid, 'And for cards?');
+
+    expect(rewrites).toEqual(['And for cards?']); // the first question has no history, so no rewrite
+    expect(embedded).toEqual(['How long do refunds take?', 'How long do card refunds take?']);
+    expect(spy.requests[1]!.turns.at(-1)!.text).toContain('Question: And for cards?');
+    const saved = await api().get(`/api/v1/workspaces/${wid}/conversations/${cid}/messages`).set(bearer(owner.token)).expect(200);
+    expect(saved.body.messages[2]).toMatchObject({ role: 'user', content: 'And for cards?' });
+  });
+
   it('reports a model failure as an error event and leaves it out of later history', async () => {
     const owner = await createUser('Owner');
     const wid = await workspaceWith(owner);

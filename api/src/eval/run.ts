@@ -130,7 +130,15 @@ async function ask(workspaceId: string, userId: string, conversationId: string, 
   const started = Date.now();
   const prepared = await prepareQuestion(workspaceId, userId, conversationId, text);
   if (!answers) {
-    return { sources: prepared.sources, answer: '', citations: [], latencyMs: Date.now() - started, inputTokens: 0, outputTokens: 0 };
+    return {
+      searchQuestion: prepared.searchQuestion,
+      sources: prepared.sources,
+      answer: '',
+      citations: [],
+      latencyMs: Date.now() - started,
+      inputTokens: 0,
+      outputTokens: 0,
+    };
   }
   let message: Message | undefined;
   let failure = 'no answer';
@@ -148,6 +156,7 @@ async function ask(workspaceId: string, userId: string, conversationId: string, 
     [message.id],
   );
   return {
+    searchQuestion: prepared.searchQuestion,
     sources: prepared.sources,
     answer: message.content,
     citations: message.citations,
@@ -193,6 +202,7 @@ function toResult(q: EvalQuestion, a: EvalAnswer): QuestionResult {
   return {
     ...scoreQuestion(q, a),
     question: q.question,
+    ...(a.searchQuestion && a.searchQuestion !== q.question && { searchQuestion: a.searchQuestion }),
     answer: a.answer,
     sources: a.sources.map((s) => ({
       fileName: s.fileName,
@@ -218,6 +228,7 @@ function currentSettings(answers: boolean): RunSettings {
     answers,
     searchMode: config.ai.searchMode,
     searchCandidates: config.ai.searchCandidates,
+    followupRewrite: providers.rewriter.name,
   };
 }
 

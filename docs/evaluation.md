@@ -18,12 +18,12 @@ npm run eval -- --only hotel-pune,grn  # just these questions
 | Option | What it does |
 | --- | --- |
 | `--label <name>` | A name for this run, used in the saved file name |
-| `--search-only` | Skip the answers; only check whether search finds the right source |
+| `--search-only` | Skip the answers; only check whether search finds the right source. Follow-ups still make one short rewrite call when `FOLLOWUP_REWRITE=model` |
 | `--only <ids>` | Run only these question ids (comma-separated) |
 | `--compare <file>` | Compare with this result file (default: the latest run of the same kind) |
 | `--delay <ms>` | Wait between questions. Default with Gemini: 4 s (1 s for search only), to stay inside the free tier's per-minute limit |
 
-A full run with Gemini takes about 6 minutes. It asks 52 questions (45, plus 7 that come first in follow-up conversations), so it makes about 52 chat calls and 52 embedding calls. The first run also embeds the 33 chunks of the sample documents.
+A full run with Gemini takes about 6 minutes. It asks 52 questions (45, plus 7 that come first in follow-up conversations), so it makes about 52 embedding calls and 59 chat calls: one per answer, plus one to rewrite each follow-up. The first run also embeds the 33 chunks of the sample documents.
 
 ### Comparing search modes
 
@@ -35,7 +35,13 @@ SEARCH_MODE=keyword npm run eval -- --search-only --label keyword
 npm run eval -- --search-only --label hybrid
 ```
 
-The settings are saved with each run and shown in the report's second line, so a result file always says how it was made.
+The same works for the follow-up rewrite (`FOLLOWUP_REWRITE=off`, `join` or `model`):
+
+```bash
+FOLLOWUP_REWRITE=off npm run eval -- --search-only --only followup-jaipur,followup-it-p2 --label no-rewrite
+```
+
+The settings are saved with each run and shown in the report's second line, so a result file always says how it was made. When a follow-up was rewritten, the result file has a `searchQuestion`, and the FAILED list shows it as "searched for: ...". A bad rewrite is easy to spot there.
 
 ## How it works
 

@@ -77,6 +77,11 @@ const envSchema = z.object({
   SEARCH_MODE: z.enum(['hybrid', 'vector', 'keyword']).default('hybrid'),
   // How many chunks each search brings before the two lists are merged.
   SEARCH_CANDIDATES: z.coerce.number().int().min(1).max(100).default(20),
+  // How a follow-up ("And for P2?") becomes a search question: "model" asks the
+  // chat model to rewrite it, "join" adds the previous question, "off" searches as typed.
+  FOLLOWUP_REWRITE: z.enum(['model', 'join', 'off']).default('model'),
+  // If the rewrite takes longer than this, search for the question as typed.
+  REWRITE_TIMEOUT_MS: z.coerce.number().int().min(500).max(30_000).default(8000),
 }).refine(
   (env) => (env.EMBEDDING_PROVIDER !== 'gemini' && env.CHAT_PROVIDER !== 'gemini') || Boolean(env.GEMINI_API_KEY),
   { path: ['GEMINI_API_KEY'], message: 'is empty. Add it to .env, or set EMBEDDING_PROVIDER=fake and CHAT_PROVIDER=fake' },
@@ -168,6 +173,8 @@ export const config = {
     historyMessages: env.CHAT_HISTORY_MESSAGES,
     searchMode: env.SEARCH_MODE,
     searchCandidates: env.SEARCH_CANDIDATES,
+    followupRewrite: env.FOLLOWUP_REWRITE,
+    rewriteTimeoutMs: env.REWRITE_TIMEOUT_MS,
   },
 } as const;
 

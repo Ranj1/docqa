@@ -1,3 +1,4 @@
+import { buildRewriter, type QuestionRewriter } from '../chat/rewrite.js';
 import { buildChatModel, type ChatModel } from './chat.js';
 import { buildQueryEmbedder, type QueryEmbedder } from './embeddings.js';
 
@@ -5,7 +6,10 @@ import { buildQueryEmbedder, type QueryEmbedder } from './embeddings.js';
  * The AI providers the app uses, chosen from settings at startup.
  * Tests can swap one out (for example, a chat model that fails on purpose).
  */
-export const providers: { embedder: QueryEmbedder; chat: ChatModel } = {
+const chat = buildChatModel();
+
+export const providers: { embedder: QueryEmbedder; chat: ChatModel; rewriter: QuestionRewriter } = {
   embedder: buildQueryEmbedder(),
-  chat: buildChatModel(),
+  chat,
+  rewriter: buildRewriter(chat),
 };

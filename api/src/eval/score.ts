@@ -37,6 +37,8 @@ export interface EvalQuestion {
 }
 
 export interface EvalAnswer {
+  /** What search looked for (differs from the question for a rewritten follow-up). */
+  searchQuestion?: string;
   sources: Source[];
   answer: string;
   citations: number[];

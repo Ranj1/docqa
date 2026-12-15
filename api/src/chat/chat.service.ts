@@ -6,6 +6,7 @@ import type { ChatTurn, Usage } from '../ai/chat.js';
 import { providers } from '../ai/providers.js';
 import { buildQuestionTurn, NOT_FOUND_ANSWER, parseCitations, SYSTEM_PROMPT } from './prompt.js';
 import { searchChunks, type Source } from './retrieval.js';
+import { searchQuestionFor } from './rewrite.js';
 
 export interface Conversation {
   id: string;
@@ -112,6 +113,8 @@ export interface PreparedQuestion {
   workspaceId: string;
   conversationId: string;
   question: string;
+  /** What search looked for: the question itself, or a follow-up rewritten to stand on its own. */
+  searchQuestion: string;
   history: ChatTurn[];
   sources: Source[];
 }
@@ -154,9 +157,13 @@ export async function prepareQuestion(
     return rows.reverse().map((row) => ({ role: row.role, text: row.content }));
   });
 
+  // "And for P2?" -> "How quickly does the IT service desk respond to a P2 ticket?"
+  const searchQuestion = await searchQuestionFor(providers.rewriter, history, question);
+  if (searchQuestion !== question) logger.debug({ question, searchQuestion }, 'Follow-up rewritten for search');
+
   let embedding: number[];
   try {
-    embedding = await providers.embedder.embedQuery(question);
+    embedding = await providers.embedder.embedQuery(searchQuestion);
   } catch (err) {
     logger.error({ err }, 'Embedding the question failed');
     throw new AppError(503, 'AI_UNAVAILABLE', 'The search service is not available right now. Please try again.');
@@ -164,10 +171,10 @@ export async function prepareQuestion(
 
   const sources = await searchChunks(
     workspaceId,
-    { text: question, embedding, embeddingModel: providers.embedder.modelName },
+    { text: searchQuestion, embedding, embeddingModel: providers.embedder.modelName },
     config.ai.topK,
   );
-  return { workspaceId, conversationId, question, history, sources };
+  return { workspaceId, conversationId, question, searchQuestion, history, sources };
 }
 
 type Emit = (event: 'token' | 'done' | 'error', data: unknown) => void;

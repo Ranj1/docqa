@@ -17,6 +17,8 @@ export interface RunSettings {
 
 export interface QuestionResult extends QuestionScore {
   question: string;
+  /** Only when search looked for something else: a follow-up rewritten to stand on its own. */
+  searchQuestion?: string;
   answer: string;
   sources: {
     fileName: string;
@@ -150,6 +152,7 @@ export function formatReport(run: RunResult, previous?: { run: RunResult; name: 
   lines.push('', `${s.answers ? 'FAILED' : 'RIGHT SOURCE NOT FIRST'} (${failed.length})`);
   for (const q of failed) {
     lines.push(`  ${q.id.padEnd(26)}${whyFailed(q, s.answers)}`);
+    if (q.searchQuestion) lines.push(`      searched for: "${firstLine(q.searchQuestion)}"`);
     if (s.answers && q.answer) lines.push(`      "${firstLine(q.answer)}"`);
   }
   if (previous) lines.push('', ...comparison(run, previous.run, previous.name));
