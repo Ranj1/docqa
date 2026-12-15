@@ -326,7 +326,7 @@ web/src/
 | 2. Upload pipeline | Storage, queue, Python worker, parsing, chunking, embeddings | ✅ Done |
 | 3. Ask | Search, prompt, streaming answers, citations, React app | ✅ Done |
 | 4. Teams and safety | Rate limits, cleanup jobs, transactional outbox, Row-Level Security | ✅ Done |
-| 5. Answer quality | Measure first, then improve (see below) | In progress |
+| 5. Answer quality | Measure first, then improve (see below) | ✅ Done |
 | 6. Production | Run the whole app in Docker and deploy it (see below) | Planned |
 
 **Phase 5: answer quality**
@@ -335,8 +335,7 @@ web/src/
 - ✅ **Hybrid search**: keyword search (Postgres full text) together with vector search, merged with reciprocal rank fusion
 - ✅ **Reranking** (optional, `RERANK=model`): the chat model scores search's top chunks, and only the best go to the answer model. Measured and left off by default: same answers, 54% more tokens
 - ✅ **Follow-up questions** rewritten into full questions before searching ("and for Pune?")
-- ✅ **A relevance cutoff**, so weak matches aren't sent to the model. A raw vector-distance cutoff was tested first and rejected: in the eval, unanswerable questions had distances as good as answerable ones. The cutoff uses the reranker's score instead
-- More file types and **OCR** for scanned PDFs
+- ✅ **A relevance cutoff**, so weak matches aren't sent to the model. A raw vector-distance cutoff was tested first and rejected: in the eval, unanswerable questions had distances as good as answerable ones. The cutoff uses the reranker's score instead (when reranking is on)
 
 **Phase 6: production**
 
@@ -345,6 +344,13 @@ web/src/
 - **Monitoring**: structured logs, metrics and tracing across the API, queue and worker
 - **Load tests** to find the limits, and **caching** where it pays off
 - **Deploy to AWS**: managed Postgres, S3, a managed queue and containers
+
+**Later ideas**
+
+- More file types, and **OCR** for scanned PDFs
+- **Chunk size tuning**, measured with the evaluation set
+- **Harder eval questions**: at 46 of 47 the set is close to full marks, so it can't show the next gain
+- Show in the web app whether each source was found **by keyword or by meaning** (both ranks are already saved)
 
 ## Documentation
 
