@@ -1,0 +1,10 @@
+# Send Docker only what the image needs (no node_modules or dist from your laptop).
+*
+!package.json
+!package-lock.json
+!index.html
+!tsconfig.json
+!tsconfig.node.json
+!vite.config.ts
+!src
+!nginx.conf

@@ -36,22 +36,23 @@ describe('browser uploads (CORS)', () => {
   // app. Before the PUT it sends a "preflight" OPTIONS request; if the bucket
   // says no, the browser blocks the upload and the document stays "uploading".
   it('lets the web app send files straight to the bucket', async () => {
+    const webOrigin = config.storage.webOrigins[0]!;
     const res = await fetch(`${config.storage.endpoint}/${config.storage.bucket}/any-key`, {
       method: 'OPTIONS',
       headers: {
-        Origin: config.storage.webOrigin,
+        Origin: webOrigin,
         'Access-Control-Request-Method': 'PUT',
         'Access-Control-Request-Headers': 'content-type',
       },
     });
     expect(res.status).toBe(200);
-    expect(res.headers.get('access-control-allow-origin')).toBe(config.storage.webOrigin);
+    expect(res.headers.get('access-control-allow-origin')).toBe(webOrigin);
   });
 
   it('allows only the web app, and only PUT', async () => {
     const { CORSRules } = await s3.send(new GetBucketCorsCommand({ Bucket: config.storage.bucket }));
     expect(CORSRules).toEqual([
-      expect.objectContaining({ AllowedOrigins: [config.storage.webOrigin], AllowedMethods: ['PUT'] }),
+      expect.objectContaining({ AllowedOrigins: config.storage.webOrigins, AllowedMethods: ['PUT'] }),
     ]);
   });
 });

@@ -1,10 +1,30 @@
-# Local infrastructure for DocQA.
-# Phase 2 needs:     docker compose up -d postgres rabbitmq seaweedfs
-# Start everything:  docker compose up -d
+# DocQA in Docker.
+#
+# Development: start the infrastructure, then run the API, worker and web
+# app yourself (npm run dev, uv run docqa-worker):
+#   docker compose up -d
+#
+# The whole app in containers, as it would run on a server:
+#   docker compose --profile app up -d --build
+#   then open http://localhost:8080
 #
 # Values come from the .env file next to this one (copy .env.example to .env).
 
 name: docqa
+
+# Inside Docker, containers find each other by service name (postgres,
+# rabbitmq ...), not "localhost". The app services use these addresses
+# instead of the localhost ones in .env.
+x-container-addresses: &container-addresses
+  DATABASE_URL: postgres://${POSTGRES_USER:-docqa}:${POSTGRES_PASSWORD:-docqa}@postgres:5432/${POSTGRES_DB:-docqa}
+  RABBITMQ_URL: amqp://${RABBITMQ_USER:-docqa}:${RABBITMQ_PASSWORD:-docqa}@rabbitmq:5672
+  REDIS_URL: redis://redis:6379
+  S3_ENDPOINT: http://seaweedfs:8333
+
+# The API image is used twice: once to run migrations, once to serve.
+x-api-image: &api-image
+  build: ./api
+  image: docqa-api:local
 
 services:
   postgres:
@@ -79,6 +99,90 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
+
+  # ---- The app: only with --profile app ----
+
+  migrate:
+    # Applies new database migrations, then exits. The API and the worker
+    # start only after it succeeds, so new code never runs on an old schema.
+    <<: *api-image
+    profiles: [app]
+    command: ["node", "dist/db/migrate.js"]
+    environment:
+      <<: *container-addresses
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    <<: *api-image
+    profiles: [app]
+    env_file: .env
+    environment:
+      <<: *container-addresses
+      NODE_ENV: production
+      PORT: "4000"
+      # Upload links are used by the browser, which reaches the file store here.
+      S3_PUBLIC_ENDPOINT: http://localhost:8333
+      # Create the bucket at startup (on AWS, Terraform will create it instead).
+      S3_CREATE_BUCKET: "true"
+      # Sites allowed to upload to the bucket: this stack, and development.
+      WEB_ORIGIN: http://localhost:${WEB_PORT:-8080},http://localhost:5173
+      # nginx (the web service) is one proxy in front of the API.
+      TRUST_PROXY_HOPS: "1"
+      # Plain http on localhost. On a real server behind HTTPS, leave it out (true).
+      COOKIE_SECURE: "false"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_started
+    healthcheck:
+      # Ready = running and able to reach the database.
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000/health/ready').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    # server.ts gives running requests up to 10 s to finish.
+    stop_grace_period: 15s
+    restart: unless-stopped
+
+  worker:
+    build: ./worker
+    image: docqa-worker:local
+    profiles: [app]
+    env_file: .env
+    environment:
+      <<: *container-addresses
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      rabbitmq:
+        condition: service_healthy
+      seaweedfs:
+        condition: service_started
+    # Time to finish the document it's working on before it stops.
+    stop_grace_period: 60s
+    restart: unless-stopped
+
+  web:
+    build: ./web
+    image: docqa-web:local
+    profiles: [app]
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
     restart: unless-stopped
 
 volumes:

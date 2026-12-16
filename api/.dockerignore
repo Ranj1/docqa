@@ -1,0 +1,9 @@
+# Send Docker only what the image needs: smaller and faster builds, and no
+# .env, test data or node_modules from your laptop by accident.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.build.json
+!src
+!migrations

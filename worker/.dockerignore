@@ -1,0 +1,6 @@
+# Send Docker only what the image needs (no .venv, tests or caches from your laptop).
+*
+!pyproject.toml
+!uv.lock
+!src
+**/__pycache__

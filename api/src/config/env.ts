@@ -6,6 +6,9 @@ import { z } from 'zod';
 // Values already set in the real environment win over the file.
 loadDotenv({ path: fileURLToPath(new URL('../../../.env', import.meta.url)), quiet: true });
 
+// "SETTING=" with nothing after it means "not set", so the default applies.
+const blankIsUnset = (value: unknown) => (value === '' ? undefined : value);
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
@@ -17,19 +20,35 @@ const envSchema = z.object({
   JWT_ACCESS_SECRET: z.string().min(32, 'must be at least 32 characters'),
   ACCESS_TOKEN_TTL_SECONDS: z.coerce.number().int().positive().default(900),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(30),
+  // Send the refresh-token cookie over HTTPS only. Default: yes in production.
+  // The local Docker stack is production code on plain http://localhost, so it sets false.
+  COOKIE_SECURE: z.preprocess(blankIsUnset, z.stringbool().optional()),
 
   // Defaults match docker-compose.yml, so local development works without setting these.
   RABBITMQ_URL: z.string().startsWith('amqp', 'must be an amqp:// URL').default('amqp://docqa:docqa@localhost:5672'),
   INGEST_QUEUE: z.string().min(1).default('ingest.jobs'),
 
   S3_ENDPOINT: z.url().default('http://localhost:8333'),
+  // The address the BROWSER uses for the file store, when it differs from
+  // S3_ENDPOINT. In Docker the API reaches it by service name
+  // (http://seaweedfs:8333), which the browser can't, so upload links are
+  // signed for this address instead. Leave it out when both are the same.
+  S3_PUBLIC_ENDPOINT: z.preprocess(blankIsUnset, z.url().optional()),
+  // Create the bucket and its upload rule at startup. Default: yes outside
+  // production. In production the bucket is made once by infrastructure tools.
+  S3_CREATE_BUCKET: z.preprocess(blankIsUnset, z.stringbool().optional()),
   S3_REGION: z.string().min(1).default('us-east-1'),
   S3_BUCKET: z.string().min(3).default('docqa-documents'),
   S3_ACCESS_KEY: z.string().min(1).default('docqa-local-key'),
   S3_SECRET_KEY: z.string().min(1).default('docqa-local-secret'),
   MAX_UPLOAD_MB: z.coerce.number().int().positive().max(500).default(50),
-  // The web app's address. Locally the API lets this site upload straight to the bucket (CORS).
-  WEB_ORIGIN: z.url().default('http://localhost:5173'),
+  // The web app's address, or several separated by commas. The API lets these
+  // sites upload straight to the bucket (CORS).
+  WEB_ORIGIN: z
+    .string()
+    .default('http://localhost:5173')
+    .transform((value) => value.split(',').map((origin) => origin.trim().replace(/\/$/, '')).filter(Boolean))
+    .pipe(z.array(z.url()).min(1, 'needs at least one address')),
 
   // Redis: rate limits (Phase 4). Keys start with the prefix, so tests and
   // other apps sharing the same Redis never touch our keys.
@@ -126,6 +145,7 @@ export const config = {
     accessSecret: env.JWT_ACCESS_SECRET,
     accessTtlSeconds: env.ACCESS_TOKEN_TTL_SECONDS,
     refreshTtlDays: env.REFRESH_TOKEN_TTL_DAYS,
+    cookieSecure: env.COOKIE_SECURE ?? env.NODE_ENV === 'production',
   },
   queue: {
     url: env.RABBITMQ_URL,
@@ -133,13 +153,15 @@ export const config = {
   },
   storage: {
     endpoint: env.S3_ENDPOINT,
+    publicEndpoint: env.S3_PUBLIC_ENDPOINT,
+    createBucket: env.S3_CREATE_BUCKET ?? env.NODE_ENV !== 'production',
     region: env.S3_REGION,
     bucket: env.S3_BUCKET,
     accessKeyId: env.S3_ACCESS_KEY,
     secretAccessKey: env.S3_SECRET_KEY,
     maxUploadBytes: env.MAX_UPLOAD_MB * 1024 * 1024,
     uploadUrlTtlSeconds: 15 * 60,
-    webOrigin: env.WEB_ORIGIN.replace(/\/$/, ''),
+    webOrigins: env.WEB_ORIGIN,
   },
   trustProxyHops: env.TRUST_PROXY_HOPS,
   redis: {

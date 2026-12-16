@@ -19,7 +19,7 @@ export const REFRESH_COOKIE = 'refresh_token';
 
 const refreshCookieOptions: CookieOptions = {
   httpOnly: true, // page JavaScript can't read it, so an XSS bug can't steal it
-  secure: config.isProduction, // HTTPS only in production
+  secure: config.auth.cookieSecure, // HTTPS only (COOKIE_SECURE, default: in production)
   sameSite: 'strict', // not sent on requests started by other sites (blocks CSRF)
   path: '/api/v1/auth', // only sent to auth routes, not to every API call
 };

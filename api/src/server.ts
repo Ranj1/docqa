@@ -8,13 +8,26 @@ import { closeQueue } from './queue/ingestQueue.js';
 import { startOutboxRelay } from './queue/outbox.js';
 import { ensureBucket } from './storage/s3.js';
 
-// Locally, create the S3 bucket if it's missing. In production, the bucket
-// is created once by infrastructure tools, not by the app.
-if (!config.isProduction) {
-  try {
-    await ensureBucket();
-  } catch (err) {
-    logger.warn({ err }, `Could not reach S3 at ${config.storage.endpoint}. Is SeaweedFS running? Uploads will fail.`);
+// Locally (and in the local Docker stack), create the S3 bucket if it's
+// missing. In production the bucket is created once by infrastructure tools.
+// It runs in the background with a few tries, because in Docker the API can
+// start a few seconds before the file store is ready.
+if (config.storage.createBucket) {
+  void prepareBucket();
+}
+
+async function prepareBucket(tries = 10, waitMs = 3_000) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await ensureBucket();
+      return;
+    } catch (err) {
+      if (attempt >= tries) {
+        logger.warn({ err }, `Could not reach S3 at ${config.storage.endpoint}. Is SeaweedFS running? Uploads will fail.`);
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+    }
   }
 }
 

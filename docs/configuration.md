@@ -28,10 +28,13 @@ All settings live in `.env` at the project root. Copy `.env.example` to start; i
 | `RABBITMQ_URL` | `amqp://docqa:docqa@localhost:5672` | |
 | `INGEST_QUEUE` | `ingest.jobs` | Retry queues and `ingest.jobs.dead` are named after it |
 | `S3_ENDPOINT` | `http://localhost:8333` | SeaweedFS locally |
+| `S3_PUBLIC_ENDPOINT` | same as `S3_ENDPOINT` | The address the **browser** uses for uploads, when it differs. In Docker the API reaches the store as `seaweedfs:8333`, the browser as `localhost:8333` |
 | `S3_BUCKET` | `docqa-documents` | Created by the API at start, with a CORS rule for `WEB_ORIGIN` |
+| `S3_CREATE_BUCKET` | `true`, or `false` in production | Create the bucket at startup. In production it's made once by infrastructure tools |
 | `S3_ACCESS_KEY`, `S3_SECRET_KEY` | local keys | Must match `infra/seaweedfs/s3.json` |
 | `REDIS_URL` | `redis://localhost:6379` | |
-| `WEB_ORIGIN` | `http://localhost:5173` | The web app's address |
+| `WEB_ORIGIN` | `http://localhost:5173` | The web app's address, or several separated by commas. These sites may upload to the bucket |
+| `WEB_PORT` | `8080` | Docker only: where the web app is served with `--profile app` |
 
 </details>
 
@@ -69,6 +72,7 @@ All settings live in `.env` at the project root. Copy `.env.example` to start; i
 | `MAX_UPLOAD_MB` | `50` | |
 | `ACCESS_TOKEN_TTL_SECONDS` | `900` | 15 minutes |
 | `REFRESH_TOKEN_TTL_DAYS` | `30` | |
+| `COOKIE_SECURE` | `false`, or `true` in production | Send the refresh-token cookie over HTTPS only. The Docker stack sets `false` because it runs on plain http://localhost |
 | `RATE_LIMIT_ASK_PER_MINUTE` | `10` | Per person |
 | `RATE_LIMIT_UPLOADS_PER_HOUR` | `30` | Per person |
 | `RATE_LIMIT_LOGINS_PER_15_MIN` | `10` | Per email; per IP address it's 5 times this |
@@ -127,9 +131,10 @@ All settings live in `.env` at the project root. Copy `.env.example` to start; i
 
 | Command | What it does |
 | --- | --- |
-| `docker compose up -d postgres rabbitmq seaweedfs redis` | Start the services |
+| `docker compose up -d` | Start the services (Postgres, RabbitMQ, SeaweedFS, Redis) |
+| `docker compose --profile app up -d --build` | Start the whole app in containers: http://localhost:8080 ([Running in Docker](docker.md)) |
 | `docker compose ps` | See what is running |
-| `docker compose down` | Stop everything (data is kept) |
+| `docker compose down` | Stop the services (data is kept). Add `--profile app` to stop the app too |
 | `docker compose down -v` | Stop everything and **delete all data** |
 
 ## Running without Gemini
@@ -145,6 +150,7 @@ Chunks made with one provider can't be found with the other. After switching, de
 | RabbitMQ (queues, waiting jobs, dead-letter queue) | http://localhost:15672 | `docqa` / `docqa` |
 | SeaweedFS file browser (under `buckets/docqa-documents`) | http://localhost:8888 | none |
 | API health | http://localhost:4000/health/ready | none |
+| The app in Docker | http://localhost:8080 | your DocQA account |
 
 ## Sample documents
 

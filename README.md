@@ -11,7 +11,7 @@
 ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-queue-FF6600?logo=rabbitmq&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-rate_limits-DC382D?logo=redis&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-embeddings_%26_answers-8E75B2?logo=googlegemini&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-192_passing-2EA44F)
+![Tests](https://img.shields.io/badge/tests-195_passing-2EA44F)
 
 <img src="docs/images/login-demo.webp" alt="DocQA login page: a live demo answers 'What is the hotel limit per night in Pune?' and shows the cited passage from page 2 of a PDF" width="820">
 
@@ -207,11 +207,26 @@ Also in the database: `refresh_tokens` (sign-in sessions), `outbox` (jobs waitin
 | Data | PostgreSQL 17 + pgvector, Redis 7, S3 (SeaweedFS locally) |
 | Queue | RabbitMQ 4 (publisher confirms, retry queues, dead-letter queue) |
 | AI | Gemini: `gemini-embedding-001` (768 dimensions) and `gemini-3.1-flash-lite` |
+| Containers | Docker multi-stage images (non-root), Docker Compose, nginx in front of the API |
 | Tests | Vitest + Supertest (API), pytest (worker), all against real services |
 
 ## Quick start
 
-You need **Docker Desktop**, **Node.js 22+**, **[uv](https://docs.astral.sh/uv/)** and a free **[Gemini API key](https://aistudio.google.com/apikey)**.
+You need **Docker Desktop** and a free **[Gemini API key](https://aistudio.google.com/apikey)**.
+
+**The whole app in Docker** (the quickest way to try it):
+
+```bash
+# Settings: copy the example, then add JWT_ACCESS_SECRET and GEMINI_API_KEY to .env
+cp .env.example .env
+openssl rand -base64 48   # makes a secret for JWT_ACCESS_SECRET
+
+docker compose --profile app up -d --build   # the first build takes a few minutes
+```
+
+Open http://localhost:8080. See [Running in Docker](docs/docker.md) for what runs where and the everyday commands.
+
+**For development** (you also need **Node.js 22+** and **[uv](https://docs.astral.sh/uv/)**): the services run in Docker, and you run the API, worker and web app yourself, with live reload.
 
 ```bash
 # 1. Settings: copy the example, then add JWT_ACCESS_SECRET and GEMINI_API_KEY to .env
@@ -219,7 +234,7 @@ cp .env.example .env
 node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"   # makes a secret
 
 # 2. Services: Postgres, RabbitMQ, SeaweedFS, Redis
-docker compose up -d postgres rabbitmq seaweedfs redis
+docker compose up -d
 
 # 3. Install and set up the databases
 (cd api && npm install && npm run migrate && npm run migrate:test)
@@ -242,7 +257,7 @@ More: [all settings and commands](docs/configuration.md) · [if something goes w
 ## Testing
 
 ```bash
-cd api && npm test          # 152 tests
+cd api && npm test          # 155 tests
 cd worker && uv run pytest  # 40 tests
 ```
 
@@ -270,12 +285,13 @@ docqa/
 │   ├── migrations/   Plain SQL, applied in order
 │   ├── samples/      Made-up documents to try
 │   ├── src/
-│   └── test/
-├── worker/       Python worker: file → text → chunks → vectors
-├── web/          React app
+│   ├── test/
+│   └── Dockerfile    Compiled JS + production packages only
+├── worker/       Python worker: file → text → chunks → vectors (+ Dockerfile)
+├── web/          React app (+ Dockerfile, and nginx.conf for serving it)
 ├── infra/        Local service settings (Postgres init, SeaweedFS keys)
-├── docs/         API, settings, operations, troubleshooting
-└── docker-compose.yml
+├── docs/         API, settings, Docker, operations, troubleshooting
+└── docker-compose.yml   The services, and the whole app with --profile app
 ```
 
 <details>
@@ -327,7 +343,7 @@ web/src/
 | 3. Ask | Search, prompt, streaming answers, citations, React app | ✅ Done |
 | 4. Teams and safety | Rate limits, cleanup jobs, transactional outbox, Row-Level Security | ✅ Done |
 | 5. Answer quality | Measure first, then improve (see below) | ✅ Done |
-| 6. Production | Run the whole app in Docker and deploy it (see below) | Planned |
+| 6. Production | Run the whole app in Docker and deploy it (see below) | In progress |
 
 **Phase 5: answer quality**
 
@@ -339,7 +355,7 @@ web/src/
 
 **Phase 6: production**
 
-- **Docker images** for the API, worker and web app, and one `docker compose up` for everything
+- ✅ **Docker images** for the API, worker and web app, and one command for everything: `docker compose --profile app up -d --build`
 - **CI/CD** with GitHub Actions: tests on every push, then build and deploy
 - **Monitoring**: structured logs, metrics and tracing across the API, queue and worker
 - **Load tests** to find the limits, and **caching** where it pays off
@@ -358,6 +374,7 @@ web/src/
 | --- | --- |
 | [API reference](docs/api.md) | Every route, who can call it, the streaming events, errors and rate limits |
 | [Configuration](docs/configuration.md) | Every setting in `.env`, everyday commands, local dashboards |
+| [Running in Docker](docs/docker.md) | The whole app in containers: what runs where, the images, everyday commands |
 | [Operations](docs/operations.md) | Cleanup jobs, the outbox, Row-Level Security, and how to check each one |
 | [Evaluation](docs/evaluation.md) | The question set that measures answer quality, and how to run it |
 | [Troubleshooting](docs/troubleshooting.md) | Common problems and their fixes |

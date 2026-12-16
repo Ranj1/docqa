@@ -13,26 +13,38 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { config } from '../config/env.js';
 
 /**
- * One S3 client for the app. Locally it talks to SeaweedFS; in production,
- * to AWS S3. Only the endpoint and keys change, not the code.
+ * The S3 client. Locally it talks to SeaweedFS; in production, to AWS S3.
+ * Only the endpoint and keys change, not the code.
  */
-export const s3 = new S3Client({
-  endpoint: config.storage.endpoint,
-  region: config.storage.region,
-  credentials: {
-    accessKeyId: config.storage.accessKeyId,
-    secretAccessKey: config.storage.secretAccessKey,
-  },
-  // "http://host/bucket/key" instead of "http://bucket.host/key".
-  // Local S3 servers need this, because "bucket.localhost" doesn't resolve.
-  forcePathStyle: true,
-  // Since early 2025 the SDK adds a CRC32 checksum to every request by default.
-  // For a pre-signed upload URL that checksum is calculated on an EMPTY body
-  // (the SDK never sees the file), so S3 rejects the real upload as corrupt.
-  // Only add checksums where the S3 API requires them.
-  requestChecksumCalculation: 'WHEN_REQUIRED',
-  responseChecksumValidation: 'WHEN_REQUIRED',
-});
+const makeClient = (endpoint: string) =>
+  new S3Client({
+    endpoint,
+    region: config.storage.region,
+    credentials: {
+      accessKeyId: config.storage.accessKeyId,
+      secretAccessKey: config.storage.secretAccessKey,
+    },
+    // "http://host/bucket/key" instead of "http://bucket.host/key".
+    // Local S3 servers need this, because "bucket.localhost" doesn't resolve.
+    forcePathStyle: true,
+    // Since early 2025 the SDK adds a CRC32 checksum to every request by default.
+    // For a pre-signed upload URL that checksum is calculated on an EMPTY body
+    // (the SDK never sees the file), so S3 rejects the real upload as corrupt.
+    // Only add checksums where the S3 API requires them.
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
+  });
+
+/** For the API's own calls: check a file, delete it, list them. */
+export const s3 = makeClient(config.storage.endpoint);
+
+/**
+ * For upload links. The signature covers the address, so a link must be
+ * signed for the address the BROWSER will use. In Docker the API calls the
+ * store "seaweedfs:8333", a name only other containers know, while the
+ * browser reaches it as "localhost:8333".
+ */
+const linkSigner = config.storage.publicEndpoint ? makeClient(config.storage.publicEndpoint) : s3;
 
 const bucket = config.storage.bucket;
 
@@ -43,7 +55,7 @@ const bucket = config.storage.bucket;
  */
 export async function createUploadUrl(key: string, contentType: string): Promise<string> {
   const command = new PutObjectCommand({ Bucket: bucket, Key: key, ContentType: contentType });
-  return getSignedUrl(s3, command, { expiresIn: config.storage.uploadUrlTtlSeconds });
+  return getSignedUrl(linkSigner, command, { expiresIn: config.storage.uploadUrlTtlSeconds });
 }
 
 /** Size of a stored object, or null if it doesn't exist. */
@@ -88,8 +100,9 @@ export async function listObjects(
 
 /**
  * Creates the bucket if it doesn't exist, and lets the web app upload to it.
- * Used in development and tests only; in production the bucket and its CORS
- * rule are created once with infrastructure tools.
+ * Used in development, tests and the local Docker stack (S3_CREATE_BUCKET);
+ * in production the bucket and its CORS rule are created once with
+ * infrastructure tools.
  */
 export async function ensureBucket(): Promise<void> {
   try {
@@ -103,7 +116,8 @@ export async function ensureBucket(): Promise<void> {
 
 /**
  * The browser sends the file straight to the bucket, which is a different
- * site (localhost:8333) from the web app (localhost:5173). Before the PUT,
+ * site (localhost:8333) from the web app (localhost:5173, or localhost:8080
+ * in the Docker stack: WEB_ORIGIN can list several). Before the PUT,
  * the browser asks the bucket "may this site upload here?" (a CORS preflight).
  * Without this rule the answer is no, the browser blocks the upload, and the
  * document stays "uploading". Real S3 needs the same rule.
@@ -115,7 +129,7 @@ async function allowBrowserUploads(): Promise<void> {
       CORSConfiguration: {
         CORSRules: [
           {
-            AllowedOrigins: [config.storage.webOrigin],
+            AllowedOrigins: [...config.storage.webOrigins],
             AllowedMethods: ['PUT'],
             AllowedHeaders: ['*'],
             ExposeHeaders: ['ETag'],
