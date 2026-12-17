@@ -46,7 +46,7 @@ RabbitMQ  :15692/metrics ─┘     reads every 15 s,      the dashboard
 | API | Requests and response time per route, errors by status code, requests refused by rate limits |
 | Questions and AI | How questions ended, how long users wait, where the time goes (search or which AI call), tokens per minute, AI calls that failed or timed out |
 | Documents | Jobs by outcome, processing time per document and per step, the queue, the outbox |
-| Processes | Memory and CPU of each API and worker container, and the API's event loop delay |
+| Processes | Memory and CPU of each API and worker container, the API's event loop delay, and its database connections |
 
 **p95** means "95% were faster than this". An average hides the slow requests; the p95 shows what the unlucky 1 in 20 users see. p50 is the middle: half were faster.
 
@@ -70,6 +70,8 @@ Every name starts with `docqa_`, so ours are easy to tell apart from the standar
 | `docqa_rate_limit_skipped_total` | counter | – | Requests let through unchecked because Redis was down |
 | `docqa_outbox_pending_jobs` | gauge | – | Jobs not yet sent to RabbitMQ (read from Postgres at each visit) |
 | `docqa_outbox_oldest_pending_seconds` | gauge | – | How long the oldest of them has waited |
+| `docqa_db_pool_connections` | gauge | state | The API's Postgres connections: `in_use`, `idle`, and `waiting` (requests waiting for a free one) |
+| `docqa_db_pool_max_connections` | gauge | – | The pool's size (`DB_POOL_MAX`) |
 
 `purpose` is what an AI call was for: `question` (embedding the question), `rewrite` (a follow-up made into a full question), `rerank`, or `answer`.
 
@@ -173,4 +175,4 @@ With `npm run dev` and `uv run docqa-worker`, the pages are at http://localhost:
 
 ## Next
 
-The load test (Part 4) uses this dashboard to find where the app slows down first.
+The [load test](load-testing.md) uses this dashboard to find where the app slows down first.

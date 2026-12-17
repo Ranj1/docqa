@@ -218,8 +218,8 @@ Also in the database: `refresh_tokens` (sign-in sessions), `outbox` (jobs waitin
 | AI | Gemini: `gemini-embedding-001` (768 dimensions) and `gemini-3.1-flash-lite` |
 | Containers | Docker multi-stage images (non-root), Docker Compose, nginx in front of the API |
 | Monitoring | Prometheus 3, Grafana 13, `@prometheus-io/client` (API), `prometheus-client` (worker) |
-| Tests | Vitest + Supertest (API), pytest (worker), all against real services |
-| CI | GitHub Actions: type-checks, 207 tests, image builds, an end-to-end smoke test and a monitoring check on every push |
+| Tests | Vitest + Supertest (API), pytest (worker), all against real services; k6 load tests |
+| CI | GitHub Actions: type-checks, 213 tests, image builds, an end-to-end smoke test, a monitoring check and a short load test on every push |
 
 ## Quick start
 
@@ -268,11 +268,13 @@ More: [all settings and commands](docs/configuration.md) · [if something goes w
 ## Testing
 
 ```bash
-cd api && npm test          # 162 tests
-cd worker && uv run pytest  # 45 tests
+cd api && npm test          # 167 tests
+cd worker && uv run pytest  # 46 tests
 ```
 
 The tests run against real Postgres, RabbitMQ, Redis and S3, with fake AI models, so they need no key and no network. GitHub Actions runs them on every push, together with a smoke test of the whole app in Docker (see [CI](docs/ci.md)). They cover sign-in and token reuse, roles, uploads, the outbox with RabbitMQ stopped, the retry and dead-letter path, search with a crowded vector index, streaming and citations, rate limits, cleanup jobs, Row-Level Security, and the metrics and request IDs.
+
+How many people can use it at once is measured with a [load test](docs/load-testing.md): `bash loadtest/run.sh` runs pretend users who browse, ask and upload at the same time, with fake AI that takes as long as a real model.
 
 Answer quality is measured separately, with a fixed set of 47 questions about the sample documents: `npm run eval` in `api/`. See [Evaluation](docs/evaluation.md). Each step of Phase 5 was kept only if the numbers said so:
 
@@ -302,9 +304,10 @@ docqa/
 ├── web/          React app (+ Dockerfile, and nginx.conf for serving it)
 ├── infra/        Local service settings (Postgres init, SeaweedFS keys)
 ├── monitoring/   Prometheus settings and alert rules; Grafana data source and dashboard
+├── loadtest/     k6 load test, its load test mode (compose.yml) and run.sh
 ├── scripts/      smoke-test.mjs and check-monitoring.mjs: check the running app end to end
 ├── .github/      CI workflow (GitHub Actions) and its helper scripts
-├── docs/         API, settings, Docker, CI, monitoring, operations, troubleshooting
+├── docs/         API, settings, Docker, CI, monitoring, load testing, operations, troubleshooting
 └── docker-compose.yml   The services; the whole app with --profile app; monitoring with --profile monitoring
 ```
 
@@ -374,7 +377,8 @@ web/src/
 - ✅ **Docker images** for the API, worker and web app, and one command for everything: `docker compose --profile app up -d --build`
 - ✅ **CI** with GitHub Actions: on every push, type-checks, all tests, the three images, and a smoke test of the whole app (deploying comes with the AWS step)
 - ✅ **Monitoring**: Prometheus and a Grafana dashboard for the API, worker and queue, nine alert rules, and one request ID across the logs of nginx, the API and the worker
-- **Load tests** to find the limits, and **caching** where it pays off
+- ✅ **Load tests** with k6: pretend users browse, ask and upload at the same time, with fake AI as slow as a real model
+- **Caching** where the load test shows it pays off
 - **Deploy to AWS**: managed Postgres, S3, a managed queue and containers
 
 **Later ideas**
@@ -394,6 +398,7 @@ web/src/
 | [Running in Docker](docs/docker.md) | The whole app in containers: what runs where, the images, everyday commands |
 | [CI](docs/ci.md) | What GitHub Actions checks on every push, the smoke test, and how to read a failure |
 | [Monitoring](docs/monitoring.md) | Prometheus, Grafana, the numbers and alerts, and following one request through the logs |
+| [Load testing](docs/load-testing.md) | How many people can use DocQA at once: the k6 test, load test mode, and how to find the limit |
 | [Operations](docs/operations.md) | Cleanup jobs, the outbox, Row-Level Security, and how to check each one |
 | [Evaluation](docs/evaluation.md) | The question set that measures answer quality, and how to run it |
 | [Troubleshooting](docs/troubleshooting.md) | Common problems and their fixes |

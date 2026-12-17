@@ -87,6 +87,7 @@ The choices behind them:
 | `docker compose --profile app logs -f api worker` | Follow the logs (the API's are JSON lines, ready for log tools) |
 | `docker compose --profile app logs web api worker \| grep <request ID>` | Every log line of one request, from nginx to the worker (see [Monitoring](monitoring.md#follow-one-request)) |
 | `node scripts/check-monitoring.mjs` | With `--profile monitoring`: check that Prometheus reads everything and Grafana shows the dashboard |
+| `bash loadtest/run.sh` | Load test: pretend users browse, ask and upload at once, then the app goes back to normal (see [Load testing](load-testing.md)) |
 | `docker compose --profile app up -d --build api` | Rebuild and restart only the API |
 | `docker compose --profile app exec api node dist/jobs/cli.js --once` | Run the cleanup jobs once now |
 | `docker compose --profile app stop api worker web` | Stop the app, keep the services running for development |

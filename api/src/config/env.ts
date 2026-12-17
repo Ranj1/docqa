@@ -90,6 +90,10 @@ const envSchema = z.object({
   CHAT_MODEL: z.string().min(1).default('gemini-3.1-flash-lite'),
   CHAT_MAX_OUTPUT_TOKENS: z.coerce.number().int().positive().default(1024),
   GEMINI_API_KEY: z.string().optional(),
+  // Load tests only: make the fake models take about as long as real ones,
+  // so the app holds connections open the way it would in real use. 0 = instant.
+  FAKE_CHAT_DELAY_MS: z.coerce.number().int().min(0).max(60_000).default(0),
+  FAKE_EMBEDDING_DELAY_MS: z.coerce.number().int().min(0).max(60_000).default(0),
 
   // How many chunks to send with each question, and how many earlier messages.
   RETRIEVAL_TOP_K: z.coerce.number().int().min(1).max(30).default(8),
@@ -207,6 +211,8 @@ export const config = {
     chatProvider: env.CHAT_PROVIDER,
     chatModel: env.CHAT_MODEL,
     chatMaxOutputTokens: env.CHAT_MAX_OUTPUT_TOKENS,
+    fakeChatDelayMs: env.FAKE_CHAT_DELAY_MS,
+    fakeEmbeddingDelayMs: env.FAKE_EMBEDDING_DELAY_MS,
     topK: env.RETRIEVAL_TOP_K,
     historyMessages: env.CHAT_HISTORY_MESSAGES,
     searchMode: env.SEARCH_MODE,

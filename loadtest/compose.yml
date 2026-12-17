@@ -1,0 +1,51 @@
+# Load test mode: the normal stack (docker-compose.yml) with the changes
+# below, plus k6. loadtest/run.sh starts this mode, runs the test, and then
+# puts the app back to normal. See docs/load-testing.md.
+#
+# By hand:
+#   docker compose -f docker-compose.yml -f loadtest/compose.yml --profile app --profile monitoring up -d
+#   docker compose -f docker-compose.yml -f loadtest/compose.yml --profile loadtest run --rm k6
+#   docker compose --profile app --profile monitoring up -d     # back to normal
+#
+# Paths in this file are relative to the project folder (the folder of the
+# first -f file), not to loadtest/.
+
+x-load-test-ai: &load-test-ai
+  # Fake AI, never Gemini: a load test would use up the free tier in a minute.
+  EMBEDDING_PROVIDER: fake
+  CHAT_PROVIDER: fake
+  # ...but about as slow as a real model, so each question holds a
+  # connection open for as long as it would in real use.
+  FAKE_EMBEDDING_DELAY_MS: "150"
+  FAKE_CHAT_DELAY_MS: "800"
+
+services:
+  api:
+    environment:
+      <<: *load-test-ai
+      # All the pretend users come from one address (k6), so the normal
+      # limits would stop the test within seconds. Never this high on a real server.
+      RATE_LIMIT_ASK_PER_MINUTE: "100000"
+      RATE_LIMIT_UPLOADS_PER_HOUR: "100000"
+      RATE_LIMIT_LOGINS_PER_15_MIN: "100000"
+      # k6 runs inside Docker, where the file store is called "seaweedfs",
+      # not "localhost". (So uploads from the browser don't work in this mode.)
+      S3_PUBLIC_ENDPOINT: http://seaweedfs:8333
+
+  worker:
+    environment:
+      <<: *load-test-ai
+
+  # The pretend users. Only runs when asked: --profile loadtest run --rm k6
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: [loadtest]
+    command: run /loadtest/docqa.js
+    environment:
+      BASE_URL: http://web:8080 # through nginx, like real users
+      LOAD: ${LOAD:-10}
+      HOLD: ${HOLD:-2m}
+      SCENARIOS: ${SCENARIOS:-browse,ask,upload}
+    volumes:
+      - ./loadtest:/loadtest:ro
+      - ./api/samples:/samples:ro

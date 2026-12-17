@@ -108,11 +108,15 @@ class HashingEmbedder:
     The API uses exactly the same algorithm for questions, so the two agree.
     """
 
-    def __init__(self, dimensions: int = 768) -> None:
+    def __init__(self, dimensions: int = 768, delay_ms: int = 0) -> None:
         self.model_name = "fake-hashing-v1"
         self.dimensions = dimensions
+        # FAKE_EMBEDDING_DELAY_MS, for load tests: wait like a real API call.
+        self.delay_ms = delay_ms
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        if self.delay_ms:
+            time.sleep(self.delay_ms / 1000)
         return [self.embed(text) for text in texts]
 
     def embed(self, text: str) -> list[float]:
@@ -127,7 +131,7 @@ class HashingEmbedder:
 
 def build_embedder(settings: Settings) -> EmbeddingProvider:
     if settings.embedding_provider == "fake":
-        return HashingEmbedder(settings.embedding_dimensions)
+        return HashingEmbedder(settings.embedding_dimensions, settings.fake_embedding_delay_ms)
     assert settings.gemini_api_key is not None  # checked in Settings
     return GeminiEmbedder(
         api_key=settings.gemini_api_key.get_secret_value(),

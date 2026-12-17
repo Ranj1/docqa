@@ -3,6 +3,7 @@
  * so moving from Gemini to Claude or another provider means one new class here.
  */
 import { config } from '../config/env.js';
+import { sleep } from '../lib/sleep.js';
 import { gemini } from './gemini.js';
 
 export interface ChatTurn {
@@ -75,9 +76,14 @@ export class GeminiChatModel implements ChatModel {
 /**
  * A fake model for tests and offline work. It "answers" with the start of
  * the first source and cites it, streamed word by word like a real model.
+ *
+ * delayMs (FAKE_CHAT_DELAY_MS, for load tests): wait this long before the
+ * first word, then send the words 20 ms apart, as a real model takes time.
  */
 export class FakeChatModel implements ChatModel {
   readonly modelName = 'fake-chat';
+
+  constructor(private readonly delayMs = 0) {}
 
   async *stream(request: ChatRequest): AsyncIterable<ChatChunk> {
     const question = request.turns.at(-1)?.text ?? '';
@@ -86,9 +92,11 @@ export class FakeChatModel implements ChatModel {
       ? `According to your documents: ${firstSource.split(/(?<=[.!?])\s/)[0]?.trim()} [1]`
       : "I couldn't find this in your documents.";
 
+    await sleep(this.delayMs, request.signal);
     for (const word of answer.split(/(?<= )/)) {
       if (request.signal?.aborted) return;
       yield { type: 'text', text: word };
+      if (this.delayMs) await sleep(20, request.signal);
     }
     yield { type: 'usage', usage: { inputTokens: Math.ceil(question.length / 4), outputTokens: Math.ceil(answer.length / 4) } };
   }
@@ -96,6 +104,6 @@ export class FakeChatModel implements ChatModel {
 
 export function buildChatModel(): ChatModel {
   return config.ai.chatProvider === 'fake'
-    ? new FakeChatModel()
+    ? new FakeChatModel(config.ai.fakeChatDelayMs)
     : new GeminiChatModel(config.ai.chatModel, config.ai.chatMaxOutputTokens);
 }

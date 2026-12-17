@@ -7,6 +7,7 @@
  * that answers it.
  */
 import { config } from '../config/env.js';
+import { sleep } from '../lib/sleep.js';
 import { gemini } from './gemini.js';
 
 export interface QueryEmbedder {
@@ -62,9 +63,14 @@ const STOPWORDS = new Set(
 export class HashingEmbedder implements QueryEmbedder {
   readonly modelName = 'fake-hashing-v1';
 
-  constructor(private readonly dimensions = 768) {}
+  /** delayMs (FAKE_EMBEDDING_DELAY_MS, for load tests): wait like a real API call. */
+  constructor(
+    private readonly dimensions = 768,
+    private readonly delayMs = 0,
+  ) {}
 
-  async embedQuery(text: string): Promise<number[]> {
+  async embedQuery(text: string, signal?: AbortSignal): Promise<number[]> {
+    await sleep(this.delayMs, signal);
     return this.embed(text);
   }
 
@@ -95,6 +101,6 @@ export function fnv1a(word: string): number {
 
 export function buildQueryEmbedder(): QueryEmbedder {
   return config.ai.embeddingProvider === 'fake'
-    ? new HashingEmbedder(config.ai.embeddingDimensions)
+    ? new HashingEmbedder(config.ai.embeddingDimensions, config.ai.fakeEmbeddingDelayMs)
     : new GeminiQueryEmbedder(config.ai.embeddingModel, config.ai.embeddingDimensions);
 }

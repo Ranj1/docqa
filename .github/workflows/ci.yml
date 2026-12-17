@@ -7,8 +7,9 @@
 #   web     type-check and build the web app
 #   docker  build the three images, start the whole app as in production
 #           with Prometheus and Grafana, run the smoke test through nginx
-#           (scripts/smoke-test.mjs), then check the monitoring sees it
-#           (scripts/check-monitoring.mjs)
+#           (scripts/smoke-test.mjs), check the monitoring sees it
+#           (scripts/check-monitoring.mjs), then a short load test with k6
+#           (loadtest/), so the load test keeps working as the app changes
 #
 # CI needs no secrets: answers and embeddings use the fake providers, and the
 # login secret is new for every run (.github/scripts/make-ci-env.sh).
@@ -156,7 +157,7 @@ jobs:
   docker:
     name: Docker images, smoke test and monitoring
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
 
@@ -184,6 +185,14 @@ jobs:
 
       - name: Check monitoring
         run: node scripts/check-monitoring.mjs
+
+      # Not to measure (a CI machine is shared and its numbers vary): only
+      # to prove the load test still runs and its thresholds pass at low load.
+      - name: Short load test (2 question users for 20 seconds)
+        run: bash loadtest/run.sh
+        env:
+          LOAD: "2"
+          HOLD: 20s
 
       - name: Show the app's logs
         if: failure()

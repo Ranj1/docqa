@@ -41,6 +41,9 @@ class Settings(BaseSettings):
     embedding_provider: Literal["gemini", "fake"] = "gemini"
     embedding_model: str = "gemini-embedding-001"
     embedding_dimensions: int = DB_VECTOR_DIMENSIONS
+    # Load tests only: make the fake embedder take about as long as a real
+    # API call, once per document. 0 = instant. The API reads the same setting.
+    fake_embedding_delay_ms: int = Field(default=0, ge=0, le=60_000)
     gemini_api_key: SecretStr | None = None
 
     # About 4 characters per token in English, so 2000 characters is about

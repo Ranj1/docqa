@@ -23,6 +23,7 @@ import {
   collectDefaultMetrics,
 } from '@prometheus-io/client';
 import express, { type Request, type RequestHandler } from 'express';
+import { config } from '../config/env.js';
 import { pool } from '../db/pool.js';
 import { logger } from './logger.js';
 
@@ -150,6 +151,33 @@ export const rateLimitSkippedTotal = new Counter({
   name: 'docqa_rate_limit_skipped_total',
   help: 'Requests let through without a rate-limit check because Redis was down.',
   registers: [registry],
+});
+
+// ---- Postgres connections (read from the pool at each scrape) ----
+// Registered before the outbox numbers on purpose: Prometheus' visit reads
+// these first, so the outbox query below isn't counted as "waiting".
+
+new Gauge({
+  name: 'docqa_db_pool_connections',
+  help:
+    "Connections in the API's Postgres pool: in_use, idle, and waiting (requests waiting for a free connection). " +
+    'Waiting above 0 for a while means DB_POOL_MAX is too small for the load.',
+  labelNames: ['state'] as const,
+  registers: [registry],
+  collect() {
+    this.set({ state: 'in_use' }, pool.totalCount - pool.idleCount);
+    this.set({ state: 'idle' }, pool.idleCount);
+    this.set({ state: 'waiting' }, pool.waitingCount);
+  },
+});
+
+new Gauge({
+  name: 'docqa_db_pool_max_connections',
+  help: 'The most connections the pool may open (DB_POOL_MAX).',
+  registers: [registry],
+  collect() {
+    this.set(config.db.poolMax);
+  },
 });
 
 // ---- The outbox (read from Postgres at each scrape) ----

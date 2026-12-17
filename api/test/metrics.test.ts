@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import request from 'supertest';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { HashingEmbedder } from '../src/ai/embeddings.js';
+import { config } from '../src/config/env.js';
 import { pool } from '../src/db/pool.js';
 import {
   aiRequests,
@@ -111,6 +112,16 @@ describe('question numbers', () => {
     expect(await metricValue(aiTokens, { purpose: 'answer', direction: 'output' })).toBeGreaterThan(before.outputTokens);
     expect(await metricValue(answerFirstTokenSeconds)).toBe(before.firstTokens + 1);
     expect(await metricValue(searchSeconds)).toBe(before.searches + 1);
+  });
+});
+
+describe('database pool numbers', () => {
+  it('reports connections in use, idle and waiting, and the pool size', async () => {
+    const text = await scrape();
+    for (const state of ['in_use', 'idle', 'waiting']) {
+      expect(linesOf(text, 'docqa_db_pool_connections').some((l) => l.includes(`state="${state}"`))).toBe(true);
+    }
+    expect(linesOf(text, 'docqa_db_pool_max_connections')).toEqual([`docqa_db_pool_max_connections ${config.db.poolMax}`]);
   });
 });
 

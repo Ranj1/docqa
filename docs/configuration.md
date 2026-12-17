@@ -47,6 +47,7 @@ All settings live in `.env` at the project root. Copy `.env.example` to start; i
 | `EMBEDDING_MODEL` | `gemini-embedding-001` | |
 | `EMBEDDING_DIMENSIONS` | `768` | Must match the `vector(768)` column |
 | `CHAT_PROVIDER` | `gemini` | `fake` repeats the first sentence of the best source |
+| `FAKE_CHAT_DELAY_MS`, `FAKE_EMBEDDING_DELAY_MS` | `0` | Load tests only: make the fake models take about as long as real ones (see [Load testing](load-testing.md)). The worker reads `FAKE_EMBEDDING_DELAY_MS` too |
 | `CHAT_MODEL` | `gemini-3.1-flash-lite` | |
 | `CHAT_MAX_OUTPUT_TOKENS` | `1024` | |
 | `RETRIEVAL_TOP_K` | `8` | Chunks sent with each question |

@@ -3,6 +3,7 @@ or offline search breaks. These numbers are also pinned in the API's tests
 (api/test/chat.test.ts): if one side changes, both tests fail."""
 
 import math
+import time
 
 from docqa_worker.embeddings import HashingEmbedder, fnv1a, words_of
 
@@ -34,3 +35,10 @@ def test_vectors_have_length_one_and_shared_words_mean_closer_vectors():
 def test_text_without_words_still_gets_a_valid_vector():
     vector = HashingEmbedder().embed("?!")
     assert vector[0] == 1.0 and math.isclose(sum(x * x for x in vector), 1.0)
+
+
+def test_the_fake_embedder_can_wait_like_a_real_api_call():
+    started = time.monotonic()
+    slow = HashingEmbedder(768, delay_ms=200).embed_documents(["hotel limit in Pune"])
+    assert time.monotonic() - started >= 0.19
+    assert slow == HashingEmbedder().embed_documents(["hotel limit in Pune"])  # same vectors, only slower

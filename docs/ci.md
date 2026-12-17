@@ -13,7 +13,7 @@ Four jobs run side by side, each on a fresh Linux machine:
 | **API tests** | Type-check, then the 162 API tests against real Postgres, RabbitMQ, Redis and SeaweedFS |
 | **Worker tests** | The 45 worker tests, against the same services |
 | **Web app build** | Type-check and build the React app |
-| **Docker images, smoke test and monitoring** | Build the three images, start the whole app with Prometheus and Grafana the way `docker compose --profile app --profile monitoring up -d` does on a laptop, run the smoke test through nginx, then check that the monitoring sees it all |
+| **Docker images, smoke test and monitoring** | Build the three images, start the whole app with Prometheus and Grafana the way `docker compose --profile app --profile monitoring up -d` does on a laptop, run the smoke test through nginx, check that the monitoring sees it all, then run a short load test |
 
 A green tick on a commit means all four passed. If any job fails, the run is red, and GitHub emails you (that's the default setting).
 
@@ -85,6 +85,7 @@ Open the **Actions** tab, click the red run, then the red job. The failed step i
 | **Build the images** | Run `docker compose --profile app build` on your laptop |
 | **Smoke test** | The output names the step that failed. "Show the app's logs" shows the API's and the worker's side |
 | **Check monitoring** | The output says which part failed: a target that is down (with Prometheus' own error), an alert rule or dashboard query with an error, or Grafana. "Show the app's logs" includes Prometheus and Grafana |
+| **Short load test** | k6's summary shows which check or threshold failed. It runs only 2 question users for 20 seconds, to prove the [load test](load-testing.md) still works, not to measure speed |
 
 ## Run the same checks on your laptop
 
