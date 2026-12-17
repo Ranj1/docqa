@@ -2,6 +2,7 @@ import type { Request, RequestHandler } from 'express';
 import { config } from '../config/env.js';
 import { AppError, describeError } from '../lib/errors.js';
 import { logger } from '../lib/logger.js';
+import { rateLimitedTotal, rateLimitSkippedTotal } from '../lib/metrics.js';
 import { readyRedis } from '../lib/redis.js';
 import { takeToken, type BucketResult } from './tokenBucket.js';
 
@@ -37,6 +38,7 @@ export function rateLimit(checks: (req: Request) => LimitCheck[], message: (wait
       );
     } catch (err) {
       logger.warn({ err: describeError(err) }, 'Rate limit skipped: Redis unavailable');
+      rateLimitSkippedTotal.inc();
       next();
       return;
     }
@@ -55,6 +57,7 @@ export function rateLimit(checks: (req: Request) => LimitCheck[], message: (wait
     const waitSeconds = Math.max(1, Math.ceil(waitMs / 1000));
     res.setHeader('Retry-After', waitSeconds);
     logger.info({ rules: blocked.map((r) => r.rule) }, 'Rate limited');
+    for (const r of blocked) rateLimitedTotal.inc({ rule: r.rule });
     throw new AppError(429, 'RATE_LIMITED', message(describeWait(waitSeconds)));
   };
 }

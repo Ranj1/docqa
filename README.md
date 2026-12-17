@@ -47,6 +47,13 @@ flowchart LR
   worker -- embeddings --> gemini
   worker -- reads file --> s3
   browser -- uploads the file --> s3
+
+  prom[(Prometheus)]
+  grafana([Grafana])
+  prom -. reads /metrics .-> api
+  prom -.-> worker
+  prom -.-> mq
+  grafana --> prom
 ```
 
 | Part | What it does |
@@ -58,6 +65,7 @@ flowchart LR
 | **RabbitMQ** | Carries "process this document" jobs from the API to the worker, with retries |
 | **Redis** | Counters for rate limits |
 | **S3** | The original files (SeaweedFS locally, AWS S3 in production) |
+| **Prometheus + Grafana** | Read the `/metrics` pages of the API, worker and RabbitMQ; a dashboard and alert rules (optional: `--profile monitoring`) |
 
 ## How it works
 
@@ -196,6 +204,7 @@ Also in the database: `refresh_tokens` (sign-in sessions), `outbox` (jobs waitin
 | Cost and abuse | **Token-bucket rate limits** in Redis (one atomic Lua script per check) |
 | Deleted data must really go | **Soft delete**, then background **cleanup jobs**; a Postgres advisory lock makes sure only one server runs them |
 | Sessions | A 15-minute access token kept in memory, and a **rotating refresh token** in an httpOnly cookie with reuse detection |
+| You can't fix what you can't see | **Metrics** on a private port, read by **Prometheus**: a **Grafana** dashboard and alert rules. One **request ID** follows an upload from nginx through the API to the worker's log lines |
 
 ## Tech stack
 
@@ -208,8 +217,9 @@ Also in the database: `refresh_tokens` (sign-in sessions), `outbox` (jobs waitin
 | Queue | RabbitMQ 4 (publisher confirms, retry queues, dead-letter queue) |
 | AI | Gemini: `gemini-embedding-001` (768 dimensions) and `gemini-3.1-flash-lite` |
 | Containers | Docker multi-stage images (non-root), Docker Compose, nginx in front of the API |
+| Monitoring | Prometheus 3, Grafana 13, `@prometheus-io/client` (API), `prometheus-client` (worker) |
 | Tests | Vitest + Supertest (API), pytest (worker), all against real services |
-| CI | GitHub Actions: type-checks, 195 tests, image builds and an end-to-end smoke test on every push |
+| CI | GitHub Actions: type-checks, 207 tests, image builds, an end-to-end smoke test and a monitoring check on every push |
 
 ## Quick start
 
@@ -225,7 +235,7 @@ openssl rand -base64 48   # makes a secret for JWT_ACCESS_SECRET
 docker compose --profile app up -d --build   # the first build takes a few minutes
 ```
 
-Open http://localhost:8080. To check that everything works end to end, run `node scripts/smoke-test.mjs`. See [Running in Docker](docs/docker.md) for what runs where and the everyday commands.
+Open http://localhost:8080. To check that everything works end to end, run `node scripts/smoke-test.mjs`. See [Running in Docker](docs/docker.md) for what runs where and the everyday commands. Add `--profile monitoring` for a Grafana dashboard at http://localhost:3000 (see [Monitoring](docs/monitoring.md)).
 
 **For development** (you also need **Node.js 22+** and **[uv](https://docs.astral.sh/uv/)**): the services run in Docker, and you run the API, worker and web app yourself, with live reload.
 
@@ -258,11 +268,11 @@ More: [all settings and commands](docs/configuration.md) · [if something goes w
 ## Testing
 
 ```bash
-cd api && npm test          # 155 tests
-cd worker && uv run pytest  # 40 tests
+cd api && npm test          # 162 tests
+cd worker && uv run pytest  # 45 tests
 ```
 
-The tests run against real Postgres, RabbitMQ, Redis and S3, with fake AI models, so they need no key and no network. GitHub Actions runs them on every push, together with a smoke test of the whole app in Docker (see [CI](docs/ci.md)). They cover sign-in and token reuse, roles, uploads, the outbox with RabbitMQ stopped, the retry and dead-letter path, search with a crowded vector index, streaming and citations, rate limits, cleanup jobs and Row-Level Security.
+The tests run against real Postgres, RabbitMQ, Redis and S3, with fake AI models, so they need no key and no network. GitHub Actions runs them on every push, together with a smoke test of the whole app in Docker (see [CI](docs/ci.md)). They cover sign-in and token reuse, roles, uploads, the outbox with RabbitMQ stopped, the retry and dead-letter path, search with a crowded vector index, streaming and citations, rate limits, cleanup jobs, Row-Level Security, and the metrics and request IDs.
 
 Answer quality is measured separately, with a fixed set of 47 questions about the sample documents: `npm run eval` in `api/`. See [Evaluation](docs/evaluation.md). Each step of Phase 5 was kept only if the numbers said so:
 
@@ -291,10 +301,11 @@ docqa/
 ├── worker/       Python worker: file → text → chunks → vectors (+ Dockerfile)
 ├── web/          React app (+ Dockerfile, and nginx.conf for serving it)
 ├── infra/        Local service settings (Postgres init, SeaweedFS keys)
-├── scripts/      smoke-test.mjs: checks the running app end to end
+├── monitoring/   Prometheus settings and alert rules; Grafana data source and dashboard
+├── scripts/      smoke-test.mjs and check-monitoring.mjs: check the running app end to end
 ├── .github/      CI workflow (GitHub Actions) and its helper scripts
-├── docs/         API, settings, Docker, CI, operations, troubleshooting
-└── docker-compose.yml   The services, and the whole app with --profile app
+├── docs/         API, settings, Docker, CI, monitoring, operations, troubleshooting
+└── docker-compose.yml   The services; the whole app with --profile app; monitoring with --profile monitoring
 ```
 
 <details>
@@ -311,12 +322,12 @@ api/src/
 ├── documents/        Upload, complete, list, delete
 ├── storage/s3.ts     Pre-signed URLs, file checks, bucket CORS
 ├── queue/            Outbox and relay, RabbitMQ with publisher confirms
-├── ai/               Gemini embeddings and chat (and fakes for tests)
+├── ai/               Gemini embeddings and chat (and fakes for tests); every call timed for /metrics
 ├── chat/             Search, prompt, streaming, conversations
 ├── rateLimit/        Token bucket (Lua script in Redis)
 ├── jobs/             Cleanup jobs and their runner
 ├── middleware/       requireAuth, requireWorkspaceRole, error handler
-└── lib/              Errors, roles, logger
+└── lib/              Errors, roles, logger, metrics (/metrics for Prometheus)
 
 worker/src/docqa_worker/
 ├── consumer.py       RabbitMQ: jobs, retries, dead-letter queue
@@ -325,6 +336,8 @@ worker/src/docqa_worker/
 ├── parsers.py        PDF, DOCX and text → text with page numbers
 ├── chunker.py        Overlapping chunks (2,000 characters, 200 overlap)
 ├── embeddings.py     Gemini (and a fake for tests)
+├── metrics.py        Numbers for Prometheus (/metrics on its own port)
+├── request_id.py     The API request's ID on every log line of a job
 └── db.py             All the worker's SQL
 
 web/src/
@@ -360,7 +373,7 @@ web/src/
 
 - ✅ **Docker images** for the API, worker and web app, and one command for everything: `docker compose --profile app up -d --build`
 - ✅ **CI** with GitHub Actions: on every push, type-checks, all tests, the three images, and a smoke test of the whole app (deploying comes with the AWS step)
-- **Monitoring**: structured logs, metrics and tracing across the API, queue and worker
+- ✅ **Monitoring**: Prometheus and a Grafana dashboard for the API, worker and queue, nine alert rules, and one request ID across the logs of nginx, the API and the worker
 - **Load tests** to find the limits, and **caching** where it pays off
 - **Deploy to AWS**: managed Postgres, S3, a managed queue and containers
 
@@ -370,6 +383,7 @@ web/src/
 - **Chunk size tuning**, measured with the evaluation set
 - **Harder eval questions**: at 46 of 47 the set is close to full marks, so it can't show the next gain
 - Show in the web app whether each source was found **by keyword or by meaning** (both ranks are already saved)
+- **Tracing** with OpenTelemetry: the timing of every step of one request, across the API and the worker
 
 ## Documentation
 
@@ -379,6 +393,7 @@ web/src/
 | [Configuration](docs/configuration.md) | Every setting in `.env`, everyday commands, local dashboards |
 | [Running in Docker](docs/docker.md) | The whole app in containers: what runs where, the images, everyday commands |
 | [CI](docs/ci.md) | What GitHub Actions checks on every push, the smoke test, and how to read a failure |
+| [Monitoring](docs/monitoring.md) | Prometheus, Grafana, the numbers and alerts, and following one request through the logs |
 | [Operations](docs/operations.md) | Cleanup jobs, the outbox, Row-Level Security, and how to check each one |
 | [Evaluation](docs/evaluation.md) | The question set that measures answer quality, and how to run it |
 | [Troubleshooting](docs/troubleshooting.md) | Common problems and their fixes |

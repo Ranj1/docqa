@@ -2,10 +2,11 @@ import { Redis } from 'ioredis';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { config } from '../src/config/env.js';
 import { pool } from '../src/db/pool.js';
+import { rateLimitedTotal, rateLimitSkippedTotal } from '../src/lib/metrics.js';
 import { closeRedis, readyRedis } from '../src/lib/redis.js';
 import { describeWait, rateLimitDeps, type RuleName } from '../src/rateLimit/rateLimit.js';
 import { takeToken, type BucketRule } from '../src/rateLimit/tokenBucket.js';
-import { api, bearer, createUser, resetDatabase } from './helpers.js';
+import { api, bearer, createUser, metricValue, resetDatabase } from './helpers.js';
 
 type User = Awaited<ReturnType<typeof createUser>>;
 
@@ -133,8 +134,11 @@ describe('limits on the routes', () => {
     const body = { fileName: 'policy.txt', sizeBytes: 100 };
 
     await api().post(path).set(bearer(ranj.token)).send(body).expect(201);
+    const before = await metricValue(rateLimitedTotal, { rule: 'upload' });
     const blocked = await api().post(path).set(bearer(ranj.token)).send(body).expect(429);
     expect(blocked.body.error.message).toMatch(/^Too many uploads in the last hour\. Try again in \d+ minutes?\.$/);
+    // ...and /metrics counts it, so a wave of refusals shows on the dashboard.
+    expect(await metricValue(rateLimitedTotal, { rule: 'upload' })).toBe(before + 1);
   });
 
   it('limits login attempts per email, even when the password is right', async () => {
@@ -169,9 +173,11 @@ describe('limits on the routes', () => {
     const ranj = await createUser('Ranj');
     const { wid, cid } = await workspaceWithConversation(ranj);
 
+    const before = await metricValue(rateLimitSkippedTotal);
     await ask(ranj, wid, cid).expect(200);
     const second = await ask(ranj, wid, cid).expect(200);
     expect(second.headers['ratelimit-limit']).toBeUndefined();
+    expect(await metricValue(rateLimitSkippedTotal)).toBe(before + 2);
   });
 
   it('reports Redis in the readiness check', async () => {

@@ -8,6 +8,10 @@
 #   docker compose --profile app up -d --build
 #   then open http://localhost:8080
 #
+# Add Prometheus and Grafana to watch it (docs/monitoring.md):
+#   docker compose --profile app --profile monitoring up -d --build
+#   then open http://localhost:3000
+#
 # Values come from the .env file next to this one (copy .env.example to .env).
 
 name: docqa
@@ -50,6 +54,7 @@ services:
   rabbitmq:
     # Job queue for document processing (used from Phase 2).
     # Management UI: http://localhost:15672
+    # Its /metrics (port 15692) is read by Prometheus inside Docker only.
     image: rabbitmq:4-management
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-docqa}
@@ -185,8 +190,56 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # ---- Monitoring: only with --profile monitoring ----
+  # Both listen on 127.0.0.1 only: reachable from this computer, not the network.
+
+  prometheus:
+    # Reads /metrics from the API, the worker and RabbitMQ every 15 seconds,
+    # keeps 7 days of numbers and checks the alert rules.
+    # http://localhost:9090 (Status > Targets: is everything being read?)
+    image: prom/prometheus:v3.13.7
+    profiles: [monitoring]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    ports:
+      - "127.0.0.1:${PROMETHEUS_PORT:-9090}:9090"
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+      - prometheusdata:/prometheus
+    restart: unless-stopped
+
+  grafana:
+    # Dashboards on top of Prometheus: http://localhost:3000
+    image: grafana/grafana:13.3.2
+    profiles: [monitoring]
+    environment:
+      # Anyone who opens the page can look without logging in; changing
+      # dashboards needs the admin login.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      # Open the DocQA dashboard straight away.
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/grafana/dashboards/docqa-overview.json
+    ports:
+      - "127.0.0.1:${GRAFANA_PORT:-3000}:3000"
+    volumes:
+      # The data source and dashboard come from files in Git ("provisioning").
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+      - grafanadata:/var/lib/grafana
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
 volumes:
   pgdata:
   rabbitmqdata:
   seaweedfsdata:
   redisdata:
+  prometheusdata:
+  grafanadata:

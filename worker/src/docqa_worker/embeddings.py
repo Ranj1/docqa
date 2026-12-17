@@ -17,6 +17,7 @@ from google.genai import errors as genai_errors
 from google.genai import types as genai_types
 
 from .config import Settings
+from .metrics import EMBEDDING_RETRIES
 
 log = logging.getLogger(__name__)
 
@@ -72,6 +73,7 @@ class GeminiEmbedder:
                     raise
                 wait = 2**attempt  # 2, 4, 8 seconds
                 log.warning("Gemini returned %s, retrying in %ss", err.code, wait)
+                EMBEDDING_RETRIES.labels(str(err.code)).inc()
                 time.sleep(wait)
         raise AssertionError("unreachable")
 

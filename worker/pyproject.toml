@@ -8,6 +8,7 @@ dependencies = [
     "boto3>=1.35",
     "google-genai>=1.0",
     "pgvector>=0.3",
+    "prometheus-client>=0.26",
     "psycopg[binary]>=3.2",
     "pydantic-settings>=2.6",
     "pypdf[crypto]>=5.0",

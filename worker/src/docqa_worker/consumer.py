@@ -19,13 +19,16 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import time
 
 import aio_pika
 from aio_pika.abc import AbstractChannel, AbstractIncomingMessage
 
 from .config import Settings
 from .errors import PermanentError
+from .metrics import JOB_SECONDS, JOBS, JOBS_IN_PROGRESS
 from .pipeline import Pipeline, TemporaryFailure, parse_job
+from .request_id import current_request_id
 
 log = logging.getLogger(__name__)
 
@@ -123,25 +126,43 @@ class Worker:
             log.error("Unreadable job sent to the dead-letter queue: %s", err)
             await self._publish(message.body, dead_queue_name(self.settings.ingest_queue), {"error": str(err)})
             await message.ack()
+            JOBS.labels("unreadable").inc()
             return
 
-        attempt = attempt_of(message)
-        log.info("document=%s attempt %s of %s", job.document_id, attempt, self.settings.max_attempts)
-
+        # Every log line from here on, in this task and the processing thread, shows the request ID.
+        request_id_token = current_request_id.set(job.request_id or "-")
+        started = time.monotonic()
+        outcome: str | None = None  # set once the result is recorded
+        JOBS_IN_PROGRESS.inc()
         try:
-            await asyncio.to_thread(self.pipeline.process, job, attempt)
-        except PermanentError:
-            pass  # already marked failed with a clear message; retrying can't help
-        except TemporaryFailure as failure:
-            await self._retry_or_give_up(message, attempt, failure)
-        except Exception as err:  # e.g. the database was down before the job even started
-            await self._retry_or_give_up(message, attempt, TemporaryFailure(job.document_id, None, err))
+            attempt = attempt_of(message)
+            log.info("document=%s attempt %s of %s", job.document_id, attempt, self.settings.max_attempts)
 
-        # Ack only now, after the outcome is recorded. If the worker crashes
-        # before this line, RabbitMQ gives the job to another worker.
-        await message.ack()
+            try:
+                result = (await asyncio.to_thread(self.pipeline.process, job, attempt)).value  # "ready" or "skipped"
+            except PermanentError:
+                result = "failed"  # already marked failed with a clear message; retrying can't help
+            except TemporaryFailure as failure:
+                result = await self._retry_or_give_up(message, attempt, failure)
+            except Exception as err:  # e.g. the database was down before the job even started
+                result = await self._retry_or_give_up(message, attempt, TemporaryFailure(job.document_id, None, err))
 
-    async def _retry_or_give_up(self, message: AbstractIncomingMessage, attempt: int, failure: TemporaryFailure) -> None:
+            # Ack only now, after the outcome is recorded. If the worker crashes
+            # before this line, RabbitMQ gives the job to another worker.
+            await message.ack()
+            outcome = result
+        finally:
+            JOBS_IN_PROGRESS.dec()
+            # None: recording the result failed and _on_message puts the job
+            # back in the queue, so it is counted when it runs again.
+            if outcome:
+                JOBS.labels(outcome).inc()
+                JOB_SECONDS.labels(outcome).observe(time.monotonic() - started)
+            current_request_id.reset(request_id_token)
+
+    async def _retry_or_give_up(self, message: AbstractIncomingMessage, attempt: int, failure: TemporaryFailure) -> str:
+        """Sends the job to a retry queue, or to the dead-letter queue after the last attempt.
+        Returns "retried" or "gave_up" (for /metrics)."""
         delays = self.settings.ingest_retry_delays
         base = self.settings.ingest_queue
         repo = self.pipeline.repo
@@ -157,6 +178,7 @@ class Worker:
                 failure.job_id,
                 f"Attempt {attempt} failed. Retrying in {human_delay(delay)}.",
             )
+            return "retried"
         else:
             log.error("document=%s failed all %s attempts; sent to the dead-letter queue (%s)", failure.document_id, attempt, error)
             await self._publish(message.body, dead_queue_name(base), {"attempt": attempt, "last_error": error})
@@ -166,6 +188,7 @@ class Worker:
                 failure.job_id,
                 f"Processing failed after {attempt} attempts because of a temporary problem. Please try again later.",
             )
+            return "gave_up"
 
     async def _publish(self, body: bytes, queue: str, headers: dict[str, object]) -> None:
         assert self._channel is not None

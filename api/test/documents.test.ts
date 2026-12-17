@@ -172,8 +172,26 @@ describe('completing an upload', () => {
       documentId: doc.id,
       workspaceId: wid,
       storageKey: `workspaces/${wid}/documents/${doc.id}/original`,
+      requestId: expect.any(String),
     });
     expect(jobs[0]!.headers).toMatchObject({ attempt: 1 });
+  });
+
+  it("sends the request's ID with the job, so the worker's log lines can be matched to it", async () => {
+    const owner = await createUser('Owner');
+    const wid = await workspaceWith(owner);
+    const created = await startUpload(wid, owner, 'notes.txt', 5).expect(201);
+    await putFile(created.body.upload, 'hello');
+
+    const res = await api()
+      .post(`${docsPath(wid)}/${created.body.document.id}/complete`)
+      .set(bearer(owner.token))
+      .set('X-Request-Id', 'f3a9c1d2e4b5a6978877665544332211') // as nginx would send it
+      .expect(202);
+
+    expect(res.headers['x-request-id']).toBe('f3a9c1d2e4b5a6978877665544332211');
+    const jobs = await takeJobs();
+    expect(jobs[0]!.body.requestId).toBe('f3a9c1d2e4b5a6978877665544332211');
   });
 
   it('stores the real size from S3, not the size the client claimed', async () => {

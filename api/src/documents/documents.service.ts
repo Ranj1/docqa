@@ -109,7 +109,12 @@ export async function createDocument(
  * - queued        -> nothing to do: its job is already safely in the outbox
  * - later states  -> nothing to do, returns the document as it is
  */
-export async function completeUpload(workspaceId: string, actor: Actor, documentId: string): Promise<Document> {
+export async function completeUpload(
+  workspaceId: string,
+  actor: Actor,
+  documentId: string,
+  requestId?: string,
+): Promise<Document> {
   const doc = await withWorkspace(workspaceId, (client) => findDocumentRow(client, workspaceId, documentId));
   requireCanModify(actor, doc);
 
@@ -119,7 +124,7 @@ export async function completeUpload(workspaceId: string, actor: Actor, document
   if (doc.status !== 'uploading') {
     return toDocument(doc);
   }
-  return toDocument(await queueForProcessing(doc));
+  return toDocument(await queueForProcessing(doc, requestId));
 }
 
 /**
@@ -130,7 +135,7 @@ export async function completeUpload(workspaceId: string, actor: Actor, document
  * RabbitMQ being down no longer fails the request: the job waits safely in
  * the outbox, and the relay sends it when RabbitMQ is back.
  */
-export async function queueForProcessing(doc: DocumentRow): Promise<DocumentRow> {
+export async function queueForProcessing(doc: DocumentRow, requestId?: string): Promise<DocumentRow> {
   if (doc.status !== 'uploading') return doc;
 
   // Trust S3, not the client: check the file exists and how big it really is.
@@ -166,6 +171,7 @@ export async function queueForProcessing(doc: DocumentRow): Promise<DocumentRow>
       documentId: row.id,
       workspaceId: row.workspace_id,
       storageKey: row.storage_key,
+      ...(requestId && { requestId }),
     });
     return { row, outboxId };
   });

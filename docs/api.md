@@ -104,4 +104,6 @@ Every error has the same shape:
 | 429 | `RATE_LIMITED` |
 | 503 | `AI_UNAVAILABLE` (Gemini didn't answer) |
 
+Every response, error or not, has an `X-Request-Id` header. The same ID is on the request's log lines (nginx, API and worker), so it is the thing to quote when reporting a problem. See [Follow one request](monitoring.md#follow-one-request).
+
 To try the API by hand, open `api/requests.http` in VS Code with the REST Client extension.

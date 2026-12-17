@@ -1,0 +1,16 @@
+# Loads every dashboard file in /etc/grafana/dashboards when Grafana starts,
+# and checks the folder for changes every 30 seconds. The files in Git are
+# the source of truth: changes made in the browser can't be saved over them.
+# To change a dashboard, edit it in the browser, use "Export > Export as
+# JSON", and save the JSON over the file in monitoring/grafana/dashboards.
+apiVersion: 1
+
+providers:
+  - name: docqa
+    folder: DocQA
+    type: file
+    disableDeletion: true
+    allowUiUpdates: false
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/dashboards

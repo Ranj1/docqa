@@ -46,3 +46,19 @@ export async function createUser(name = 'User') {
 }
 
 export const bearer = (token: string) => ({ Authorization: `Bearer ${token}` });
+
+type ReadableMetric = {
+  get(): Promise<{ values: Array<{ value: number; labels: Partial<Record<string, string | number>>; metricName?: string }> }>;
+};
+
+/**
+ * A number from /metrics: a counter's value, or how many values a histogram
+ * has seen (its _count), added up over the series that have these labels.
+ */
+export async function metricValue(metric: ReadableMetric, labels: Record<string, string> = {}): Promise<number> {
+  const { values } = await metric.get();
+  return values
+    .filter((v) => !v.metricName || v.metricName.endsWith('_count'))
+    .filter((v) => Object.entries(labels).every(([key, value]) => v.labels[key] === value))
+    .reduce((sum, v) => sum + v.value, 0);
+}

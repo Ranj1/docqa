@@ -7,9 +7,13 @@ import { authRouter } from './auth/auth.routes.js';
 import { config } from './config/env.js';
 import { pool } from './db/pool.js';
 import { logger } from './lib/logger.js';
+import { httpMetrics } from './lib/metrics.js';
 import { readyRedis } from './lib/redis.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { workspacesRouter } from './workspaces/workspaces.routes.js';
+
+/** Accepted request IDs: letters, digits, "-", "_" and ".", up to 100. Anything else could fake log lines. */
+const REQUEST_ID = /^[\w.-]{1,100}$/;
 
 /**
  * Builds the Express app without starting a server.
@@ -21,14 +25,19 @@ export function createApp() {
   // Security headers (and hides "X-Powered-By: Express").
   app.use(helmet());
 
-  // One log line per request, tagged with a request ID. The ID is sent back
-  // in the X-Request-Id header, so a user's error report can be matched to the logs.
+  // Times every request for /metrics (by route and status code).
+  app.use(httpMetrics);
+
+  // One log line per request, tagged with a request ID. nginx makes the ID
+  // and logs it too; without nginx (development) the API makes one. It is
+  // sent back in the X-Request-Id header, so a user's error report can be
+  // matched to the logs, and it travels with the document's job to the worker.
   app.use(
     pinoHttp({
       logger,
       genReqId: (req, res) => {
         const incoming = req.headers['x-request-id'];
-        const id = typeof incoming === 'string' && incoming.length <= 100 ? incoming : randomUUID();
+        const id = typeof incoming === 'string' && REQUEST_ID.test(incoming) ? incoming : randomUUID();
         res.setHeader('X-Request-Id', id);
         return id;
       },

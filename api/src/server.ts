@@ -3,6 +3,7 @@ import { config } from './config/env.js';
 import { pool } from './db/pool.js';
 import { startCleanupLoop } from './jobs/runner.js';
 import { logger } from './lib/logger.js';
+import { createMetricsApp } from './lib/metrics.js';
 import { closeRedis, readyRedis } from './lib/redis.js';
 import { closeQueue } from './queue/ingestQueue.js';
 import { startOutboxRelay } from './queue/outbox.js';
@@ -39,9 +40,24 @@ readyRedis(2_000).catch(() =>
 
 const app = createApp();
 
-const server = app.listen(config.port, () => {
+// Express 5 calls this with an error if the port can't be used (for
+// example, another copy of the API already runs on it).
+const server = app.listen(config.port, (err?: Error) => {
+  if (err) {
+    logger.fatal({ err }, `Could not start the API on port ${config.port}`);
+    process.exit(1);
+  }
   logger.info(`API listening on http://localhost:${config.port}`);
 });
+
+// /metrics for Prometheus, on its own port. If that port is taken, the API
+// still runs: the numbers are useful, but not worth refusing requests over.
+const metricsServer = config.metricsPort
+  ? createMetricsApp().listen(config.metricsPort, (err?: Error) => {
+      if (err) logger.error({ err }, `Metrics are off: could not use port ${config.metricsPort}`);
+      else logger.info(`Metrics on http://localhost:${config.metricsPort}/metrics`);
+    })
+  : undefined;
 
 // Cleanup jobs (stuck uploads, deleted documents and workspaces, orphan
 // files). Safe with many API servers: a Postgres lock lets one run at a time.
@@ -71,6 +87,7 @@ function shutdown(signal: string) {
   }, 10_000);
   forceExit.unref();
 
+  metricsServer?.close();
   server.close(async (err) => {
     if (err) logger.error({ err }, 'Error while closing the HTTP server');
     await Promise.all([stopJobs(), stopRelay()]); // let running rounds finish first

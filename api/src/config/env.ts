@@ -13,6 +13,9 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(4000),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  // Prometheus reads the API's numbers from /metrics on this separate port.
+  // nginx never passes it on, so users can't see it. 0 = off.
+  API_METRICS_PORT: z.coerce.number().int().min(0).max(65535).default(9464),
 
   DATABASE_URL: z.string().startsWith('postgres', 'must be a postgres:// connection string'),
   DB_POOL_MAX: z.coerce.number().int().positive().default(10),
@@ -136,6 +139,7 @@ export const config = {
   env: env.NODE_ENV,
   isProduction: env.NODE_ENV === 'production',
   port: env.PORT,
+  metricsPort: env.API_METRICS_PORT,
   logLevel: env.LOG_LEVEL,
   db: {
     url: env.DATABASE_URL,

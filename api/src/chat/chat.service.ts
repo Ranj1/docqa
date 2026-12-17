@@ -2,6 +2,7 @@ import { config } from '../config/env.js';
 import { withWorkspace, type Queryable } from '../db/pool.js';
 import { AppError, notFound } from '../lib/errors.js';
 import { logger } from '../lib/logger.js';
+import { answerFirstTokenSeconds, questionsTotal, searchSeconds, secondsSince, type QuestionOutcome } from '../lib/metrics.js';
 import type { ChatTurn, Usage } from '../ai/chat.js';
 import { providers } from '../ai/providers.js';
 import { buildQuestionTurn, NOT_FOUND_ANSWER, parseCitations, SYSTEM_PROMPT } from './prompt.js';
@@ -122,6 +123,8 @@ export interface PreparedQuestion {
   reranked: boolean;
   /** Tokens the reranking call used. */
   rerankUsage?: Usage;
+  /** performance.now() when the question arrived, to time the wait for the first words. */
+  receivedAt: number;
 }
 
 /**
@@ -135,6 +138,7 @@ export async function prepareQuestion(
   conversationId: string,
   question: string,
 ): Promise<PreparedQuestion> {
+  const receivedAt = performance.now();
   // Check access, read the history and save the question in one transaction.
   // The AI calls below stay outside it, so no transaction waits on the network.
   const history = await withWorkspace(workspaceId, async (client) => {
@@ -171,23 +175,36 @@ export async function prepareQuestion(
     embedding = await providers.embedder.embedQuery(searchQuestion);
   } catch (err) {
     logger.error({ err }, 'Embedding the question failed');
+    questionsTotal.inc({ outcome: 'error' });
     throw new AppError(503, 'AI_UNAVAILABLE', 'The search service is not available right now. Please try again.');
   }
 
   // With reranking on, search brings more candidates and the reranker keeps the best few.
   const reranking = providers.reranker !== null;
+  const stopSearchTimer = searchSeconds.startTimer();
   const candidates = await searchChunks(
     workspaceId,
     { text: searchQuestion, embedding, embeddingModel: providers.embedder.modelName },
     reranking ? config.ai.rerankCandidates : config.ai.topK,
   );
+  stopSearchTimer();
   const { sources, reranked, usage } = await rerankSources(providers.reranker, searchQuestion, candidates, {
     keep: config.ai.rerankTopK,
     minScore: config.ai.rerankMinScore,
     fallbackCount: config.ai.topK,
     timeoutMs: config.ai.rerankTimeoutMs,
   });
-  return { workspaceId, conversationId, question, searchQuestion, history, sources, reranked, ...(usage && { rerankUsage: usage }) };
+  return {
+    workspaceId,
+    conversationId,
+    question,
+    searchQuestion,
+    history,
+    sources,
+    reranked,
+    ...(usage && { rerankUsage: usage }),
+    receivedAt,
+  };
 }
 
 type Emit = (event: 'token' | 'done' | 'error', data: unknown) => void;
@@ -198,6 +215,15 @@ type Emit = (event: 'token' | 'done' | 'error', data: unknown) => void;
  */
 export async function streamAnswer(prepared: PreparedQuestion, emit: Emit, signal: AbortSignal): Promise<void> {
   const started = Date.now();
+  // The first words the user sees: how long did they wait for them?
+  let firstToken = true;
+  const emitToken = (text: string) => {
+    if (firstToken) {
+      firstToken = false;
+      answerFirstTokenSeconds.observe(secondsSince(prepared.receivedAt));
+    }
+    emit('token', { text });
+  };
   let answer = '';
   let usage: Usage | undefined;
   let status: Message['status'] = 'complete';
@@ -205,7 +231,7 @@ export async function streamAnswer(prepared: PreparedQuestion, emit: Emit, signa
 
   if (!prepared.sources.length) {
     answer = NOT_FOUND_ANSWER;
-    emit('token', { text: answer });
+    emitToken(answer);
   } else {
     try {
       const turns: ChatTurn[] = [
@@ -215,7 +241,7 @@ export async function streamAnswer(prepared: PreparedQuestion, emit: Emit, signa
       for await (const chunk of providers.chat.stream({ system: SYSTEM_PROMPT, turns, signal })) {
         if (chunk.type === 'text') {
           answer += chunk.text;
-          emit('token', { text: chunk.text });
+          emitToken(chunk.text);
         } else {
           usage = chunk.usage;
         }
@@ -230,6 +256,9 @@ export async function streamAnswer(prepared: PreparedQuestion, emit: Emit, signa
   }
 
   const citations = parseCitations(answer, prepared.sources.length);
+  let outcome: QuestionOutcome = status === 'complete' ? 'answered' : status;
+  if (status === 'complete' && !prepared.sources.length) outcome = 'no_sources';
+  else if (status === 'complete' && !citations.length) outcome = 'uncited';
   try {
     const { rows } = await withWorkspace(prepared.workspaceId, (client) =>
       client.query<MessageRow>(
@@ -259,5 +288,7 @@ export async function streamAnswer(prepared: PreparedQuestion, emit: Emit, signa
   } catch (err) {
     logger.error({ err, conversationId: prepared.conversationId }, 'Saving the answer failed');
     emit('error', { code: 'INTERNAL_ERROR', message: 'The answer could not be saved.' });
+    outcome = 'error';
   }
+  questionsTotal.inc({ outcome });
 }

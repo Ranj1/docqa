@@ -54,6 +54,10 @@ class Settings(BaseSettings):
 
     log_level: str = "INFO"
 
+    # Prometheus reads the worker's numbers from /metrics on this port. Its
+    # own name (not PORT): the API and the worker share one .env file. 0 = off.
+    worker_metrics_port: int = Field(default=9465, ge=0, le=65535)
+
     @field_validator("ingest_retry_delays", mode="before")
     @classmethod
     def _split_delays(cls, value: object) -> object:

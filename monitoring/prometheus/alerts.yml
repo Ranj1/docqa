@@ -1,0 +1,99 @@
+# Alert rules: questions Prometheus asks every 15 seconds. When the answer
+# stays "yes" for the "for:" time, the alert fires. "for:" stops one slow
+# moment from waking anyone up.
+#
+# See them at http://localhost:9090/alerts. To send them by email or Slack,
+# add Alertmanager (not set up here: on a laptop, the page is enough).
+
+groups:
+  - name: docqa
+    rules:
+      - alert: TargetDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "{{ $labels.job }} ({{ $labels.instance }}) has not answered /metrics for 1 minute."
+          what_to_do: "Check that the container runs: docker compose ps, then docker compose logs {{ $labels.job }}."
+
+      # Prometheus finds the API and worker containers by DNS. A stopped
+      # container disappears from DNS instead of showing as "down", so
+      # TargetDown can't see it. These rules check that at least one is up.
+      - alert: NoApiRunning
+        expr: absent(up{job="api"} == 1)
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No API container is running or answering, so the app is down."
+          what_to_do: "docker compose --profile app ps, then docker compose --profile app logs api."
+
+      - alert: NoWorkerRunning
+        expr: absent(up{job="worker"} == 1)
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "No worker is running, so uploaded documents wait and are never processed."
+          what_to_do: "docker compose --profile app ps, then docker compose --profile app logs worker."
+
+      - alert: ApiErrors
+        # Share of requests that failed on the server side (5xx).
+        expr: |
+          sum(rate(docqa_http_request_duration_seconds_count{status=~"5.."}[5m]))
+            / sum(rate(docqa_http_request_duration_seconds_count[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "More than 5% of API requests fail with a server error."
+          what_to_do: "Find the failing route on the DocQA dashboard, then search the API logs for its errors."
+
+      - alert: SlowAnswers
+        # 95% of users see the first words within this many seconds.
+        expr: histogram_quantile(0.95, sum by (le) (rate(docqa_answer_first_token_seconds_bucket[10m]))) > 8
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Users wait more than 8 seconds for the first words of an answer (95th percentile)."
+          what_to_do: "Compare search time and AI time on the dashboard to see which part is slow."
+
+      - alert: AiCallsFailing
+        expr: |
+          sum by (purpose) (rate(docqa_ai_requests_total{outcome=~"error|timeout"}[5m]))
+            / sum by (purpose) (rate(docqa_ai_requests_total[5m])) > 0.2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 20% of AI calls for {{ $labels.purpose }} fail or time out."
+          what_to_do: "Check the provider's status page and the API logs. A 429 means the free-tier limit was reached."
+
+      - alert: DocumentsWaiting
+        expr: sum(rabbitmq_detailed_queue_messages_ready{queue="ingest.jobs"}) > 20
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "More than 20 documents have been waiting for a worker for 10 minutes."
+          what_to_do: "Check the worker is running, or start more: docker compose up -d --scale worker=3."
+
+      - alert: JobsInDeadLetterQueue
+        expr: sum(rabbitmq_detailed_queue_messages{queue="ingest.jobs.dead"}) > 0
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "{{ $value }} job(s) failed every attempt and wait in ingest.jobs.dead for a person to look at."
+          what_to_do: "Read the last_error header of the messages in the RabbitMQ UI (http://localhost:15672)."
+
+      - alert: OutboxStuck
+        expr: max(docqa_outbox_oldest_pending_seconds) > 300
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "A job has waited more than 5 minutes in the outbox to reach RabbitMQ."
+          what_to_do: "RabbitMQ is probably down or refusing connections. Check docker compose ps and the API logs."

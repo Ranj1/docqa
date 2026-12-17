@@ -96,6 +96,19 @@ All settings live in `.env` at the project root. Copy `.env.example` to start; i
 
 </details>
 
+<details>
+<summary><b>Monitoring</b> (see <a href="monitoring.md">Monitoring</a>)</summary>
+
+| Setting | Default | Notes |
+| --- | --- | --- |
+| `API_METRICS_PORT` | `9464` | The API's `/metrics` page for Prometheus, on its own port. nginx never passes it on. `0` = off |
+| `WORKER_METRICS_PORT` | `9465` | The worker's `/metrics` page. Its own name because the API and the worker share one `.env`. `0` = off |
+| `GRAFANA_PORT` | `3000` | Docker only, with `--profile monitoring` |
+| `PROMETHEUS_PORT` | `9090` | Docker only, with `--profile monitoring` |
+| `GRAFANA_ADMIN_PASSWORD` | `admin` | Needed only to change dashboards; looking needs no login. Read on Grafana's first start only (it is then saved in Grafana's volume). Grafana listens on this computer only |
+
+</details>
+
 ## Commands
 
 **API** (in `api/`)
@@ -150,7 +163,10 @@ Chunks made with one provider can't be found with the other. After switching, de
 | RabbitMQ (queues, waiting jobs, dead-letter queue) | http://localhost:15672 | `docqa` / `docqa` |
 | SeaweedFS file browser (under `buckets/docqa-documents`) | http://localhost:8888 | none |
 | API health | http://localhost:4000/health/ready | none |
+| API and worker numbers, raw (development) | http://localhost:9464/metrics and http://localhost:9465/metrics | none |
 | The app in Docker | http://localhost:8080 | your DocQA account |
+| Grafana dashboard (Docker, `--profile monitoring`) | http://localhost:3000 | none to look; `admin` / `admin` to change |
+| Prometheus: targets, alerts, queries (Docker, `--profile monitoring`) | http://localhost:9090 | none |
 
 ## Sample documents
 

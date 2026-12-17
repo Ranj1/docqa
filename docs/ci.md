@@ -10,10 +10,10 @@ Four jobs run side by side, each on a fresh Linux machine:
 
 | Job | What it checks |
 | --- | --- |
-| **API tests** | Type-check, then the 155 API tests against real Postgres, RabbitMQ, Redis and SeaweedFS |
-| **Worker tests** | The 40 worker tests, against the same services |
+| **API tests** | Type-check, then the 162 API tests against real Postgres, RabbitMQ, Redis and SeaweedFS |
+| **Worker tests** | The 45 worker tests, against the same services |
 | **Web app build** | Type-check and build the React app |
-| **Docker images and smoke test** | Build the three images, start the whole app the way `docker compose --profile app up -d` does on a laptop, and run the smoke test through nginx |
+| **Docker images, smoke test and monitoring** | Build the three images, start the whole app with Prometheus and Grafana the way `docker compose --profile app --profile monitoring up -d` does on a laptop, run the smoke test through nginx, then check that the monitoring sees it all |
 
 A green tick on a commit means all four passed. If any job fails, the run is red, and GitHub emails you (that's the default setting).
 
@@ -32,7 +32,7 @@ Because CI starts from `.env.example`, it also checks that file: a setting the a
 
 [`scripts/smoke-test.mjs`](../scripts/smoke-test.mjs) uses the running app the way a person does, through the web address only:
 
-1. The web page loads, and nginx passes `/api` to the API
+1. The web page loads, nginx passes `/api` to the API with a request ID, and `/metrics` is not public
 2. Sign up as a new person and make a workspace
 3. Upload `api/samples/expense-policy-sample.pdf` straight to the file store with a signed link
 4. Wait until the worker has processed it
@@ -48,6 +48,18 @@ node scripts/smoke-test.mjs
 ```
 
 It needs Node 22 or newer and no packages. With the Gemini providers in your `.env`, it makes a few real Gemini calls; the sample file is made up, so that's fine on the free tier.
+
+## The monitoring check
+
+After the smoke test, [`scripts/check-monitoring.mjs`](../scripts/check-monitoring.mjs) checks that the monitoring saw it:
+
+1. Prometheus reads the API, the worker, RabbitMQ and itself, and every target is "up"
+2. The alert rules load and run without errors
+3. The API's, worker's and RabbitMQ's own numbers are in Prometheus
+4. Every query on the Grafana dashboard runs in Prometheus, so no panel shows an error
+5. Grafana is up, shows the DocQA dashboard without a login, and gets data from Prometheus
+
+See [Monitoring](monitoring.md) for what the numbers and alerts mean.
 
 ## Choices behind it
 
@@ -72,6 +84,7 @@ Open the **Actions** tab, click the red run, then the red job. The failed step i
 | **Type-check** or **Run the tests** | Run the same command on your laptop: `npm run typecheck`, `npm test` or `uv run pytest` |
 | **Build the images** | Run `docker compose --profile app build` on your laptop |
 | **Smoke test** | The output names the step that failed. "Show the app's logs" shows the API's and the worker's side |
+| **Check monitoring** | The output says which part failed: a target that is down (with Prometheus' own error), an alert rule or dashboard query with an error, or Grafana. "Show the app's logs" includes Prometheus and Grafana |
 
 ## Run the same checks on your laptop
 
@@ -79,7 +92,8 @@ Open the **Actions** tab, click the red run, then the red job. The failed step i
 cd api && npm run typecheck && npm test && cd ..
 cd worker && uv run pytest && cd ..
 cd web && npm run build && cd ..
-docker compose --profile app up -d --build && node scripts/smoke-test.mjs
+docker compose --profile app --profile monitoring up -d --build
+node scripts/smoke-test.mjs && node scripts/check-monitoring.mjs
 ```
 
 ## Next

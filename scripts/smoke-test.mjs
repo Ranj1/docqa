@@ -85,10 +85,22 @@ async function run() {
   );
   step(`The web app loads at ${BASE_URL}`);
 
-  // 2. nginx passes /api to the API. Without a login, /auth/me must say 401.
+  // 2. nginx passes /api to the API, with its request ID. Without a login,
+  //    /auth/me must say 401.
   const me = await fetch(`${API}/auth/me`, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
   if (me.status !== 401) throw new Error(`Expected HTTP 401 from /auth/me without a login, got ${me.status}`);
-  step('nginx passes /api to the API');
+  if (!/^[0-9a-f]{32}$/.test(me.headers.get('x-request-id') ?? '')) {
+    throw new Error(`Expected nginx's request ID in the X-Request-Id header, got "${me.headers.get('x-request-id')}"`);
+  }
+  step('nginx passes /api to the API, with a request ID');
+
+  // The numbers for Prometheus must stay private. nginx passes on only /api,
+  // so here /metrics must be just the web app's page, not the numbers.
+  const metrics = await fetch(`${BASE_URL}/metrics`, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+  if ((await metrics.text()).includes('# TYPE')) {
+    throw new Error('/metrics is public through nginx. It must be reachable only inside Docker.');
+  }
+  step('/metrics is not public');
 
   // 3. Sign up as a new person, so the test never depends on old data.
   const email = `smoke-${Date.now()}@example.com`;

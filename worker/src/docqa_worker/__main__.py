@@ -13,7 +13,9 @@ from .config import Settings
 from .consumer import Worker
 from .db import Repository
 from .embeddings import build_embedder
+from .metrics import start_metrics_server
 from .pipeline import Pipeline
+from .request_id import RequestIdFilter
 from .storage import FileStorage
 
 
@@ -27,7 +29,14 @@ def load_settings() -> Settings:
 
 
 def setup_logging(level: str) -> None:
-    logging.basicConfig(level=level.upper(), format="%(asctime)s %(levelname)-7s %(name)s: %(message)s", datefmt="%H:%M:%S")
+    # [request_id]: the ID of the API request behind the current job, "-" outside a job.
+    logging.basicConfig(
+        level=level.upper(),
+        format="%(asctime)s %(levelname)-7s [%(request_id)s] %(name)s: %(message)s",
+        datefmt="%H:%M:%S",
+    )
+    for handler in logging.getLogger().handlers:
+        handler.addFilter(RequestIdFilter())
     for noisy in ("aiormq", "aio_pika", "botocore", "boto3", "urllib3", "httpx", "google_genai"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
@@ -52,6 +61,7 @@ async def run(settings: Settings) -> None:
 def main() -> None:
     settings = load_settings()
     setup_logging(settings.log_level)
+    start_metrics_server(settings.worker_metrics_port)
     asyncio.run(run(settings))
 
 

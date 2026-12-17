@@ -5,8 +5,10 @@
 #           Redis and SeaweedFS (started with this repo's docker-compose.yml)
 #   worker  the worker tests, against the same services
 #   web     type-check and build the web app
-#   docker  build the three images, start the whole app as in production,
-#           and run the smoke test (scripts/smoke-test.mjs) through nginx
+#   docker  build the three images, start the whole app as in production
+#           with Prometheus and Grafana, run the smoke test through nginx
+#           (scripts/smoke-test.mjs), then check the monitoring sees it
+#           (scripts/check-monitoring.mjs)
 #
 # CI needs no secrets: answers and embeddings use the fake providers, and the
 # login secret is new for every run (.github/scripts/make-ci-env.sh).
@@ -152,7 +154,7 @@ jobs:
         run: npm run build
 
   docker:
-    name: Docker images and smoke test
+    name: Docker images, smoke test and monitoring
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -168,9 +170,10 @@ jobs:
         run: docker image ls --filter "reference=docqa-*"
 
       # Same order as on a laptop: services, then migrate, then the API
-      # (when healthy), then the worker and nginx.
-      - name: Start the whole app
-        run: docker compose --profile app up -d
+      # (when healthy), then the worker and nginx. Prometheus and Grafana
+      # start too, so the monitoring is checked with real traffic.
+      - name: Start the whole app, with monitoring
+        run: docker compose --profile app --profile monitoring up -d
 
       - uses: actions/setup-node@v7
         with:
@@ -179,6 +182,9 @@ jobs:
       - name: Smoke test
         run: node scripts/smoke-test.mjs
 
+      - name: Check monitoring
+        run: node scripts/check-monitoring.mjs
+
       - name: Show the app's logs
         if: failure()
-        run: docker compose --profile app logs --tail=200
+        run: docker compose --profile app --profile monitoring logs --tail=200

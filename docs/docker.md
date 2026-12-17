@@ -24,6 +24,12 @@ It signs up, uploads a sample file, waits for the worker, asks a question and ch
 
 The first build downloads the base images and every package, so it takes a few minutes. After that, Docker reuses what hasn't changed: a code change rebuilds in seconds.
 
+To watch the app with Prometheus and Grafana, add `--profile monitoring` and open http://localhost:3000 (see [Monitoring](monitoring.md)):
+
+```bash
+docker compose --profile app --profile monitoring up -d --build
+```
+
 Without `--profile app`, `docker compose up -d` starts only the services, for [development](../README.md#quick-start).
 
 ## What runs where
@@ -35,6 +41,8 @@ Without `--profile app`, `docker compose up -d` starts only the services, for [d
 | `migrate` | the API image | Applies new database migrations, then exits | – |
 | `worker` | `worker/Dockerfile` | Turns uploaded files into chunks and vectors | – |
 | `postgres`, `rabbitmq`, `seaweedfs`, `redis` | public images | The same services as in development | The same localhost ports |
+| `prometheus` (`--profile monitoring`) | public image | Reads `/metrics` from the API, the worker and RabbitMQ every 15 s, and checks the alert rules | http://localhost:9090 |
+| `grafana` (`--profile monitoring`) | public image | The DocQA dashboard | http://localhost:3000 |
 
 They start in this order, each waiting for the step before it:
 
@@ -77,6 +85,8 @@ The choices behind them:
 | `docker compose --profile app ps` | What is running, and whether it's healthy |
 | `node scripts/smoke-test.mjs` | Check the running app end to end (upload, processing, an answer with a source) |
 | `docker compose --profile app logs -f api worker` | Follow the logs (the API's are JSON lines, ready for log tools) |
+| `docker compose --profile app logs web api worker \| grep <request ID>` | Every log line of one request, from nginx to the worker (see [Monitoring](monitoring.md#follow-one-request)) |
+| `node scripts/check-monitoring.mjs` | With `--profile monitoring`: check that Prometheus reads everything and Grafana shows the dashboard |
 | `docker compose --profile app up -d --build api` | Rebuild and restart only the API |
 | `docker compose --profile app exec api node dist/jobs/cli.js --once` | Run the cleanup jobs once now |
 | `docker compose --profile app stop api worker web` | Stop the app, keep the services running for development |

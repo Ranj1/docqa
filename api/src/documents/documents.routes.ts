@@ -26,7 +26,12 @@ documentsRouter.post('/', requireWorkspaceRole('member'), uploadLimit, async (re
 });
 
 documentsRouter.post('/:did/complete', requireWorkspaceRole('member'), async (req, res) => {
-  const document = await completeUpload(currentMembership(req).workspaceId, actorFrom(req), documentId(req));
+  const document = await completeUpload(
+    currentMembership(req).workspaceId,
+    actorFrom(req),
+    documentId(req),
+    String(req.id), // pino-http's request ID: the worker logs it too
+  );
   // 202 Accepted: the work has started but isn't finished.
   res.status(202).json({ document });
 });

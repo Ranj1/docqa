@@ -11,6 +11,8 @@ export interface IngestJob {
   documentId: string;
   workspaceId: string;
   storageKey: string;
+  /** The ID of the request that queued the job, so the worker's log lines can be matched to the API's. */
+  requestId?: string;
 }
 
 let connection: ChannelModel | undefined;

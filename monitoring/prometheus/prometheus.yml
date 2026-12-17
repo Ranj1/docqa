@@ -1,0 +1,49 @@
+# Prometheus: what to read, and how often.
+#
+# Every 15 seconds it visits each "target" below, reads its /metrics page and
+# stores the numbers with the time. Grafana and the alert rules then ask
+# Prometheus questions in PromQL, for example "requests per second over the
+# last 5 minutes".
+#
+# Status > Targets (http://localhost:9090/targets) shows whether each target
+# answers ("up") and the last error if not.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s # how often the alert rules are checked
+
+rule_files:
+  - alerts.yml
+
+scrape_configs:
+  # The API's numbers are on their own port (API_METRICS_PORT), which nginx
+  # never passes on, so users can't read them.
+  # DNS lookup, not one fixed address: "api" finds every API container, so
+  # with "docker compose up --scale api=3" all three are read.
+  - job_name: api
+    dns_sd_configs:
+      - names: [api]
+        type: A
+        port: 9464
+
+  # The worker (WORKER_METRICS_PORT). Same idea: every worker container.
+  - job_name: worker
+    dns_sd_configs:
+      - names: [worker]
+        type: A
+        port: 9465
+
+  # RabbitMQ has its own /metrics (the rabbitmq_prometheus plugin, on in the
+  # official image). The "detailed" page with these two families gives one
+  # number per queue: jobs waiting, jobs being worked on, and consumers.
+  - job_name: rabbitmq
+    metrics_path: /metrics/detailed
+    params:
+      family: [queue_coarse_metrics, queue_consumer_count]
+    static_configs:
+      - targets: ["rabbitmq:15692"]
+
+  # Prometheus itself (how much it stores, how long reading takes).
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]

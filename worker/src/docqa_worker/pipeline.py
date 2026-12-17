@@ -21,7 +21,9 @@ from .db import Repository
 from .embeddings import EmbeddingProvider
 from .errors import PermanentError
 from .filetypes import check_file
+from .metrics import CHUNKS, STAGE_SECONDS
 from .parsers import parse
+from .request_id import VALID_REQUEST_ID
 from .storage import FileStorage
 
 log = logging.getLogger(__name__)
@@ -32,6 +34,8 @@ class IngestJob:
     document_id: str
     workspace_id: str
     storage_key: str
+    # The ID of the API request that queued it, for the log lines (None if it had none).
+    request_id: str | None = None
 
 
 def parse_job(body: bytes) -> IngestJob:
@@ -44,7 +48,11 @@ def parse_job(body: bytes) -> IngestJob:
     storage_key = data["storageKey"]
     if not isinstance(storage_key, str) or not storage_key:
         raise ValueError("storageKey must be a non-empty string")
-    return IngestJob(document_id, workspace_id, storage_key)
+    # Optional, and only used in log lines: an odd value is dropped, not an error.
+    request_id = data.get("requestId")
+    if not isinstance(request_id, str) or not VALID_REQUEST_ID.fullmatch(request_id):
+        request_id = None
+    return IngestJob(document_id, workspace_id, storage_key, request_id)
 
 
 class Outcome(str, Enum):
@@ -81,25 +89,30 @@ class Pipeline:
 
         started = time.monotonic()
         try:
-            data = self.storage.download(document.storage_key)
-            kind = check_file(data, document.mime_type)
-            pages = parse(kind, data)
-            chunks = chunk_pages(pages, self.settings.chunk_size_chars, self.settings.chunk_overlap_chars)
+            # Each step is timed for /metrics, so a slow step shows up on the dashboard.
+            with STAGE_SECONDS.labels("download").time():
+                data = self.storage.download(document.storage_key)
+            with STAGE_SECONDS.labels("parse").time():
+                kind = check_file(data, document.mime_type)
+                pages = parse(kind, data)
+                chunks = chunk_pages(pages, self.settings.chunk_size_chars, self.settings.chunk_overlap_chars)
             if not chunks:
                 raise PermanentError("No text was found in this file.")
 
-            vectors = self.embedder.embed_documents([chunk.text for chunk in chunks])
+            with STAGE_SECONDS.labels("embed").time():
+                vectors = self.embedder.embed_documents([chunk.text for chunk in chunks])
 
             page_count = len(pages) if pages and pages[0].page_number is not None else None
-            saved = self.repo.save_chunks(
-                document,
-                job_id or "",
-                chunks,
-                vectors,
-                self.embedder.model_name,
-                hashlib.sha256(data).hexdigest(),
-                page_count,
-            )
+            with STAGE_SECONDS.labels("save").time():
+                saved = self.repo.save_chunks(
+                    document,
+                    job_id or "",
+                    chunks,
+                    vectors,
+                    self.embedder.model_name,
+                    hashlib.sha256(data).hexdigest(),
+                    page_count,
+                )
         except PermanentError as err:
             log.info("document=%s failed permanently: %s", document.id, err)
             self.repo.mark_failed(document.id, job_id, str(err))
@@ -111,6 +124,7 @@ class Pipeline:
             log.info("document=%s was deleted while processing; results dropped", document.id)
             return Outcome.SKIPPED
 
+        CHUNKS.inc(len(chunks))
         log.info(
             "document=%s ready: %s chunks, %s pages, %.1fs",
             document.id,
