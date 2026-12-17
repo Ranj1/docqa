@@ -188,6 +188,9 @@ services:
     depends_on:
       api:
         condition: service_healthy
+        # nginx looks up the API's address once, when it starts. A new API
+        # container can get a new address, so restart nginx with it.
+        restart: true
     restart: unless-stopped
 
   # ---- Monitoring: only with --profile monitoring ----

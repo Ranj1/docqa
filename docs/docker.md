@@ -6,10 +6,17 @@ One command runs the whole app in containers, the way it would run on a server: 
 
 ## Run it
 
+Copy the example settings, then add `JWT_ACCESS_SECRET` and `GEMINI_API_KEY` to `.env`:
+
 ```bash
-cp .env.example .env    # then add JWT_ACCESS_SECRET and GEMINI_API_KEY
+cp .env.example .env
+```
+
+Start everything, then check the containers. Wait until `api` shows "healthy":
+
+```bash
 docker compose --profile app up -d --build
-docker compose --profile app ps    # wait until api shows "healthy"
+docker compose --profile app ps
 ```
 
 Open http://localhost:8080, create an account and upload a file from `api/samples/`.
@@ -57,6 +64,7 @@ They start in this order, each waiting for the step before it:
 - **Upload links.** The browser uploads files straight to the file store, so the link must use an address the browser can reach: `localhost:8333`, not `seaweedfs:8333`. The link's signature covers the address, so the API signs it for `S3_PUBLIC_ENDPOINT`.
 - **The login cookie.** `NODE_ENV=production` makes the refresh-token cookie HTTPS-only. This stack runs on plain http://localhost, so it sets `COOKIE_SECURE=false`. On a real server behind HTTPS, leave that setting out.
 - **One site.** nginx serves the React files and passes `/api` to the API, as Vite's proxy does in development. So there's no CORS setup, the cookie works, and streamed answers pass straight through.
+- **nginx reuses its connections to the API** (`keepalive`). Opening a new one for every request ran out of local ports at about 470 requests a second (found by the [load test](load-testing.md#results)). nginx also restarts when the API container is replaced, because it looks up the API's address only when it starts.
 - **The same data as development.** The app uses the same Postgres, SeaweedFS and Redis containers and data. The bucket allows uploads from both web addresses (`WEB_ORIGIN`), so you can switch between the two.
 
 ## How the images are built

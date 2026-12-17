@@ -10,10 +10,12 @@ Logs tell you what happened to one request. Metrics tell you how the whole app i
 
 ## Start it
 
+Start the app with monitoring, make some traffic to look at with the smoke test, then check every part of the monitoring:
+
 ```bash
 docker compose --profile app --profile monitoring up -d --build
-node scripts/smoke-test.mjs          # some traffic to look at
-node scripts/check-monitoring.mjs    # checks every part of the monitoring
+node scripts/smoke-test.mjs
+node scripts/check-monitoring.mjs
 ```
 
 | Page | Address | What you see |

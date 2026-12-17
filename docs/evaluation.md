@@ -8,12 +8,13 @@ How good are DocQA's answers? This page explains the evaluation set: the fixed q
 
 You need Postgres, RabbitMQ and SeaweedFS running, and the worker (it processes the sample documents the first time). The API server is not needed.
 
-```bash
-cd api
-npm run eval -- --label baseline       # full run: search + answers
-npm run eval -- --search-only          # search only: cheaper, no chat model calls
-npm run eval -- --only hotel-pune,grn  # just these questions
-```
+From the `api` folder:
+
+| Command | What it runs |
+| --- | --- |
+| `npm run eval -- --label baseline` | Full run: search and answers |
+| `npm run eval -- --search-only` | Search only: cheaper, no chat model calls |
+| `npm run eval -- --only hotel-pune,grn` | Just these questions |
 
 | Option | What it does |
 | --- | --- |

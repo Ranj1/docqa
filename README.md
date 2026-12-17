@@ -227,36 +227,57 @@ You need **Docker Desktop** and a free **[Gemini API key](https://aistudio.googl
 
 **The whole app in Docker** (the quickest way to try it):
 
-```bash
-# Settings: copy the example, then add JWT_ACCESS_SECRET and GEMINI_API_KEY to .env
-cp .env.example .env
-openssl rand -base64 48   # makes a secret for JWT_ACCESS_SECRET
+1. Copy the example settings. The second command makes a secret: put it in `.env` as `JWT_ACCESS_SECRET`, and add your `GEMINI_API_KEY` too.
 
-docker compose --profile app up -d --build   # the first build takes a few minutes
-```
+   ```bash
+   cp .env.example .env
+   openssl rand -base64 48
+   ```
+
+2. Start everything. The first build takes a few minutes.
+
+   ```bash
+   docker compose --profile app up -d --build
+   ```
 
 Open http://localhost:8080. To check that everything works end to end, run `node scripts/smoke-test.mjs`. See [Running in Docker](docs/docker.md) for what runs where and the everyday commands. Add `--profile monitoring` for a Grafana dashboard at http://localhost:3000 (see [Monitoring](docs/monitoring.md)).
 
 **For development** (you also need **Node.js 22+** and **[uv](https://docs.astral.sh/uv/)**): the services run in Docker, and you run the API, worker and web app yourself, with live reload.
 
-```bash
-# 1. Settings: copy the example, then add JWT_ACCESS_SECRET and GEMINI_API_KEY to .env
-cp .env.example .env
-node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"   # makes a secret
+1. Copy the example settings. The second command makes a secret: put it in `.env` as `JWT_ACCESS_SECRET`, and add your `GEMINI_API_KEY` too.
 
-# 2. Services: Postgres, RabbitMQ, SeaweedFS, Redis
-docker compose up -d
+   ```bash
+   cp .env.example .env
+   node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+   ```
 
-# 3. Install and set up the databases
-(cd api && npm install && npm run migrate && npm run migrate:test)
-(cd worker && uv sync)
-(cd web && npm install)
+2. Start the services: Postgres, RabbitMQ, SeaweedFS and Redis.
 
-# 4. Run each in its own terminal
-cd api && npm run dev              # API on http://localhost:4000
-cd worker && uv run docqa-worker   # worker
-cd web && npm run dev              # open http://localhost:5173
-```
+   ```bash
+   docker compose up -d
+   ```
+
+3. Install the packages and set up the databases.
+
+   ```bash
+   (cd api && npm install && npm run migrate && npm run migrate:test)
+   (cd worker && uv sync)
+   (cd web && npm install)
+   ```
+
+4. Run the API, the worker and the web app, each in its own terminal. The API listens on http://localhost:4000; open the app at http://localhost:5173.
+
+   ```bash
+   cd api && npm run dev
+   ```
+
+   ```bash
+   cd worker && uv run docqa-worker
+   ```
+
+   ```bash
+   cd web && npm run dev
+   ```
 
 Create an account, create a workspace, add a file from `api/samples/` and ask *"What is the hotel limit per night in Pune?"*
 
@@ -267,9 +288,14 @@ More: [all settings and commands](docs/configuration.md) · [if something goes w
 
 ## Testing
 
+The API has 167 tests and the worker 46:
+
 ```bash
-cd api && npm test          # 167 tests
-cd worker && uv run pytest  # 46 tests
+cd api && npm test
+```
+
+```bash
+cd worker && uv run pytest
 ```
 
 The tests run against real Postgres, RabbitMQ, Redis and S3, with fake AI models, so they need no key and no network. GitHub Actions runs them on every push, together with a smoke test of the whole app in Docker (see [CI](docs/ci.md)). They cover sign-in and token reuse, roles, uploads, the outbox with RabbitMQ stopped, the retry and dead-letter path, search with a crowded vector index, streaming and citations, rate limits, cleanup jobs, Row-Level Security, and the metrics and request IDs.

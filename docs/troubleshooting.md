@@ -27,6 +27,7 @@
 ## Running
 
 - **You need to know what happened to one request:** copy its `X-Request-Id` (browser DevTools > Network > the request > Response headers), then search the logs for it. nginx, the API and the worker all write it (see [Follow one request](monitoring.md#follow-one-request)).
+- **Every API call through http://localhost:8080 gets 502, and nginx's log (`docker compose --profile app logs web`) says `connect() ... failed`:** nginx may still have the old address of an API container that was replaced. `docker compose --profile app restart web` fixes it. Compose normally does this by itself (`restart: true` on the web service).
 - **The web page says "Can't reach the server":** the API isn't running on port 4000. Start it (`cd api && npm run dev`), or run the web app with `API_URL` set to the right address.
 - **The API log says "Rate limit skipped: Redis unavailable":** Redis isn't running, so no limits apply. Start it with `docker compose up -d redis`. `curl localhost:4000/health/ready` shows `"redis":"ok"` when it's back.
 - **"permission denied for table ..." in the API log:** a request touched a table that the `docqa_app` role has no grant for. A new table used during requests needs a `GRANT` in a migration (see [Row-Level Security](operations.md#row-level-security)).

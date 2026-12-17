@@ -6,8 +6,15 @@ A load test answers two questions: how many people can use DocQA at the same tim
 
 ## Run it
 
+If the app isn't running yet, start it with monitoring:
+
 ```bash
-docker compose --profile app --profile monitoring up -d --build   # if the app isn't running yet
+docker compose --profile app --profile monitoring up -d --build
+```
+
+Then run the test:
+
+```bash
 bash loadtest/run.sh
 ```
 
@@ -58,12 +65,14 @@ k6 checks these "thresholds" at the end. If one is broken, it says so and the ru
 
 ## Settings
 
-```bash
-LOAD=30 bash loadtest/run.sh             # 30 question users, 60 browsing, 6 uploading
-HOLD=5m bash loadtest/run.sh             # stay at the peak for 5 minutes
-SCENARIOS=ask bash loadtest/run.sh       # only question users (also: browse, upload)
-WORKERS=3 bash loadtest/run.sh           # 3 workers instead of 1
-```
+Put a setting in front of the command. You can use more than one, for example `LOAD=100 WORKERS=3 bash loadtest/run.sh`.
+
+| Command | What it changes |
+| --- | --- |
+| `LOAD=30 bash loadtest/run.sh` | 30 question users, 60 browsing, 6 uploading |
+| `HOLD=5m bash loadtest/run.sh` | Stay at the peak for 5 minutes |
+| `SCENARIOS=ask bash loadtest/run.sh` | Only question users (also: `browse`, `upload`) |
+| `WORKERS=3 bash loadtest/run.sh` | 3 workers instead of 1 |
 
 Keep a run under 15 minutes: the pretend users share one login, and its access token expires after 15 minutes.
 
@@ -102,4 +111,44 @@ The first thing to go wrong is the bottleneck: fix that one, then measure again.
 
 ## Results
 
-The first measurements come next, and they decide which caching is worth adding.
+Measured on a MacBook Air (Apple silicon) with Docker Desktop, 1 worker, `HOLD=2m`.
+
+### The first runs
+
+| `LOAD` (all pretend users) | Requests/s | Whole answer p95 | Page load p95 | Upload to ready p95 | Failed requests |
+| --- | --- | --- | --- | --- | --- |
+| 10 (32) | 48 | 1.49 s | 4.6 ms | 1.0 s | 0% |
+| 30 (96) | 145 | 1.48 s | 3.1 ms | 1.0 s | 0% |
+| 60 (192) | 287 | 1.47 s | 3.0 ms | 1.0 s | 0% |
+| 100 (320) | 478 | 1.47 s | 3.7 ms | 4.0 s | **21%** |
+
+Nothing got slower as the load grew: an answer took 1.2 s on average at every level, and about 1 s of that is the pretend model. DocQA's own work per request is a few milliseconds. Then, at 100, one request in five failed.
+
+### What broke, and why
+
+All 18,052 failures were `502 Bad Gateway` from nginx, with one message in nginx's log: `connect() to 172.20.0.6:4000 failed (99: Address not available)`. The API never saw these requests. It had no errors at all, its event loop delay stayed under 23 ms, and no request waited for a database connection.
+
+nginx opened a **new connection to the API for every request**, and closed it after the answer. A closed connection keeps its local port busy for 60 seconds (TCP's TIME_WAIT state, which stops a late packet from the old connection being mixed into a new one). Linux has about 28,000 such ports (32768 to 60999), so nginx could open at most about 28,000 ÷ 60 ≈ **470 new connections a second**. The test sent 478 requests a second. Requests that found no free port got a 502 straight away, which is why the failures were instant.
+
+### The fix
+
+nginx now **keeps its connections to the API open and reuses them** (`keepalive` in [web/nginx.conf](../web/nginx.conf)). It closes an idle one after 4 seconds, just before Node.js would (5 seconds), so nginx never sends a request on a connection that the API is closing.
+
+Checked locally with 50 users sending requests as fast as they could for 10 seconds: before the change, 13,314 ports were left in TIME_WAIT; after it, 50 were, with 14 connections reused for everything. nginx also handled twice as many requests a second.
+
+While looking into it, a second problem turned up: nginx looks up the API's address only when it starts, and a replaced API container can get a new address. Compose now restarts nginx whenever the API container is replaced (`restart: true`).
+
+### After the fix
+
+| `LOAD` (all pretend users) | Workers | Requests/s | Whole answer p95 | Page load p95 | Upload to ready p95 | Failed requests |
+| --- | --- | --- | --- | --- | --- | --- |
+| 100 (320) | 1 | 478 | 1.47 s | 3.3 ms | 1.0 s | 0% of 84,179 |
+| 150 (480) | 3 | 719 | 1.47 s | 5.1 ms | 1.0 s | 0% of 126,293 |
+
+The same load that failed one request in five now has no failures at all, and 50% more load still has none. The slower uploads of the first run at 100 (4.0 s) went away too, with the same single worker. The run at 150 used 3 workers, so it doesn't show whether one worker would have kept up there.
+
+What this shows:
+
+- **DocQA's own work is not the limit at this size.** At 720 requests a second, page loads still take about 5 ms, and a whole answer takes the same 1.47 s as at 10 users. That time is almost all the pretend model.
+- **The limit was in the setup, not the code.** The only failure came from how nginx connected to the API. Without a load test, it would have shown up first in production, as random 502s on a busy day.
+- **These numbers come from one laptop**, where k6, the app and all the services share the same CPU. A small cloud server, like the free one used for the AWS deploy, has much less CPU and memory than this laptop, so its numbers would be lower. And with the real Gemini model, the limit would be Gemini's own rate limits long before DocQA's.
