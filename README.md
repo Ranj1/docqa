@@ -11,7 +11,7 @@
 ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-queue-FF6600?logo=rabbitmq&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-rate_limits-DC382D?logo=redis&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-embeddings_%26_answers-8E75B2?logo=googlegemini&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-195_passing-2EA44F)
+[![CI](https://github.com/Ranj1/docqa/actions/workflows/ci.yml/badge.svg)](https://github.com/Ranj1/docqa/actions/workflows/ci.yml)
 
 <img src="docs/images/login-demo.webp" alt="DocQA login page: a live demo answers 'What is the hotel limit per night in Pune?' and shows the cited passage from page 2 of a PDF" width="820">
 
@@ -209,6 +209,7 @@ Also in the database: `refresh_tokens` (sign-in sessions), `outbox` (jobs waitin
 | AI | Gemini: `gemini-embedding-001` (768 dimensions) and `gemini-3.1-flash-lite` |
 | Containers | Docker multi-stage images (non-root), Docker Compose, nginx in front of the API |
 | Tests | Vitest + Supertest (API), pytest (worker), all against real services |
+| CI | GitHub Actions: type-checks, 195 tests, image builds and an end-to-end smoke test on every push |
 
 ## Quick start
 
@@ -224,7 +225,7 @@ openssl rand -base64 48   # makes a secret for JWT_ACCESS_SECRET
 docker compose --profile app up -d --build   # the first build takes a few minutes
 ```
 
-Open http://localhost:8080. See [Running in Docker](docs/docker.md) for what runs where and the everyday commands.
+Open http://localhost:8080. To check that everything works end to end, run `node scripts/smoke-test.mjs`. See [Running in Docker](docs/docker.md) for what runs where and the everyday commands.
 
 **For development** (you also need **Node.js 22+** and **[uv](https://docs.astral.sh/uv/)**): the services run in Docker, and you run the API, worker and web app yourself, with live reload.
 
@@ -261,7 +262,7 @@ cd api && npm test          # 155 tests
 cd worker && uv run pytest  # 40 tests
 ```
 
-The tests run against real Postgres, RabbitMQ, Redis and S3, with fake AI models, so they need no key and no network. They cover sign-in and token reuse, roles, uploads, the outbox with RabbitMQ stopped, the retry and dead-letter path, search with a crowded vector index, streaming and citations, rate limits, cleanup jobs and Row-Level Security.
+The tests run against real Postgres, RabbitMQ, Redis and S3, with fake AI models, so they need no key and no network. GitHub Actions runs them on every push, together with a smoke test of the whole app in Docker (see [CI](docs/ci.md)). They cover sign-in and token reuse, roles, uploads, the outbox with RabbitMQ stopped, the retry and dead-letter path, search with a crowded vector index, streaming and citations, rate limits, cleanup jobs and Row-Level Security.
 
 Answer quality is measured separately, with a fixed set of 47 questions about the sample documents: `npm run eval` in `api/`. See [Evaluation](docs/evaluation.md). Each step of Phase 5 was kept only if the numbers said so:
 
@@ -290,7 +291,9 @@ docqa/
 ├── worker/       Python worker: file → text → chunks → vectors (+ Dockerfile)
 ├── web/          React app (+ Dockerfile, and nginx.conf for serving it)
 ├── infra/        Local service settings (Postgres init, SeaweedFS keys)
-├── docs/         API, settings, Docker, operations, troubleshooting
+├── scripts/      smoke-test.mjs: checks the running app end to end
+├── .github/      CI workflow (GitHub Actions) and its helper scripts
+├── docs/         API, settings, Docker, CI, operations, troubleshooting
 └── docker-compose.yml   The services, and the whole app with --profile app
 ```
 
@@ -356,7 +359,7 @@ web/src/
 **Phase 6: production**
 
 - ✅ **Docker images** for the API, worker and web app, and one command for everything: `docker compose --profile app up -d --build`
-- **CI/CD** with GitHub Actions: tests on every push, then build and deploy
+- ✅ **CI** with GitHub Actions: on every push, type-checks, all tests, the three images, and a smoke test of the whole app (deploying comes with the AWS step)
 - **Monitoring**: structured logs, metrics and tracing across the API, queue and worker
 - **Load tests** to find the limits, and **caching** where it pays off
 - **Deploy to AWS**: managed Postgres, S3, a managed queue and containers
@@ -375,6 +378,7 @@ web/src/
 | [API reference](docs/api.md) | Every route, who can call it, the streaming events, errors and rate limits |
 | [Configuration](docs/configuration.md) | Every setting in `.env`, everyday commands, local dashboards |
 | [Running in Docker](docs/docker.md) | The whole app in containers: what runs where, the images, everyday commands |
+| [CI](docs/ci.md) | What GitHub Actions checks on every push, the smoke test, and how to read a failure |
 | [Operations](docs/operations.md) | Cleanup jobs, the outbox, Row-Level Security, and how to check each one |
 | [Evaluation](docs/evaluation.md) | The question set that measures answer quality, and how to run it |
 | [Troubleshooting](docs/troubleshooting.md) | Common problems and their fixes |

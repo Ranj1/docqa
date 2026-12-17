@@ -14,6 +14,14 @@ docker compose --profile app ps    # wait until api shows "healthy"
 
 Open http://localhost:8080, create an account and upload a file from `api/samples/`.
 
+Or let the smoke test do that for you, in a few seconds:
+
+```bash
+node scripts/smoke-test.mjs
+```
+
+It signs up, uploads a sample file, waits for the worker, asks a question and checks that the answer cites a source, all through http://localhost:8080. Then it deletes the workspace it made. CI runs the same test on every push (see [CI](ci.md)).
+
 The first build downloads the base images and every package, so it takes a few minutes. After that, Docker reuses what hasn't changed: a code change rebuilds in seconds.
 
 Without `--profile app`, `docker compose up -d` starts only the services, for [development](../README.md#quick-start).
@@ -67,6 +75,7 @@ The choices behind them:
 | --- | --- |
 | `docker compose --profile app up -d --build` | Build what changed and start everything |
 | `docker compose --profile app ps` | What is running, and whether it's healthy |
+| `node scripts/smoke-test.mjs` | Check the running app end to end (upload, processing, an answer with a source) |
 | `docker compose --profile app logs -f api worker` | Follow the logs (the API's are JSON lines, ready for log tools) |
 | `docker compose --profile app up -d --build api` | Rebuild and restart only the API |
 | `docker compose --profile app exec api node dist/jobs/cli.js --once` | Run the cleanup jobs once now |

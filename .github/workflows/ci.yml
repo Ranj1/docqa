@@ -1,0 +1,184 @@
+# CI: checks every push to main and every pull request.
+#
+# Four jobs run side by side, each on a fresh Linux machine from GitHub:
+#   api     type-check, then the API tests against real Postgres, RabbitMQ,
+#           Redis and SeaweedFS (started with this repo's docker-compose.yml)
+#   worker  the worker tests, against the same services
+#   web     type-check and build the web app
+#   docker  build the three images, start the whole app as in production,
+#           and run the smoke test (scripts/smoke-test.mjs) through nginx
+#
+# CI needs no secrets: answers and embeddings use the fake providers, and the
+# login secret is new for every run (.github/scripts/make-ci-env.sh).
+name: CI
+
+on:
+  push:
+    branches: [main]
+    # A change to the docs alone can't break the code, so it doesn't run CI.
+    paths-ignore: ["README.md", "docs/**"]
+  pull_request:
+    paths-ignore: ["README.md", "docs/**"]
+  # Adds a "Run workflow" button on the Actions page.
+  workflow_dispatch:
+
+# A newer push to the same branch cancels the run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# CI only reads the code. Nothing here can push, comment or publish.
+permissions:
+  contents: read
+
+jobs:
+  api:
+    name: API tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          # Keeps npm's download cache between runs, keyed on the lock file.
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: Make .env for CI
+        run: bash ../.github/scripts/make-ci-env.sh
+
+      - name: Start Postgres, RabbitMQ, Redis and SeaweedFS
+        working-directory: .
+        # --wait: return only when the services with a health check are healthy.
+        run: docker compose up -d --wait postgres rabbitmq redis seaweedfs
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Wait for the file store
+        run: bash ../.github/scripts/wait-for-s3.sh
+
+      - name: Run the tests
+        run: npm test
+
+      - name: Show the service logs
+        if: failure()
+        working-directory: .
+        run: docker compose logs --tail=100
+
+  worker:
+    name: Worker tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      # The same Python as the worker image.
+      UV_PYTHON: "3.13"
+    steps:
+      - uses: actions/checkout@v7
+
+      # Node is needed too: the API's migrations create the test tables.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - uses: astral-sh/setup-uv@v8.0.0
+        with:
+          # The same uv as the worker image.
+          version: "0.13.10"
+          enable-cache: true
+          cache-dependency-glob: worker/uv.lock
+
+      - name: Make .env for CI
+        run: bash .github/scripts/make-ci-env.sh
+
+      - name: Start Postgres, RabbitMQ, Redis and SeaweedFS
+        run: docker compose up -d --wait postgres rabbitmq redis seaweedfs
+
+      - name: Install the API's packages (for migrations)
+        working-directory: api
+        run: npm ci
+
+      - name: Wait for the file store
+        working-directory: api
+        run: bash ../.github/scripts/wait-for-s3.sh
+
+      - name: Create the test tables
+        working-directory: api
+        run: npm run migrate:test
+
+      - name: Install the worker's packages
+        working-directory: worker
+        # --locked: fail if uv.lock doesn't match pyproject.toml, instead of changing it.
+        run: uv sync --locked
+
+      - name: Run the tests
+        working-directory: worker
+        run: uv run --locked pytest
+
+      - name: Show the service logs
+        if: failure()
+        run: docker compose logs --tail=100
+
+  web:
+    name: Web app build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install packages
+        run: npm ci
+
+      - name: Type-check and build
+        run: npm run build
+
+  docker:
+    name: Docker images and smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Make .env for CI
+        run: bash .github/scripts/make-ci-env.sh
+
+      - name: Build the images
+        run: docker compose --profile app build
+
+      - name: Show the image sizes
+        run: docker image ls --filter "reference=docqa-*"
+
+      # Same order as on a laptop: services, then migrate, then the API
+      # (when healthy), then the worker and nginx.
+      - name: Start the whole app
+        run: docker compose --profile app up -d
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Smoke test
+        run: node scripts/smoke-test.mjs
+
+      - name: Show the app's logs
+        if: failure()
+        run: docker compose --profile app logs --tail=200
