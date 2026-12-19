@@ -85,6 +85,28 @@ A new table that holds workspace data needs, in a new migration: `GRANT` to `doc
 
 Counters live in Redis under keys starting with `docqa:`. Each check runs one Lua script inside Redis, so reading and updating a counter is a single step, even with many API servers. If Redis is down, limits are skipped and the API logs `Rate limit skipped: Redis unavailable`.
 
+The API waits for Redis only at start-up (up to 2 seconds). After that, if Redis isn't connected, requests go through at once. Before this was fixed, every rate-limited request waited 1 second for Redis during an outage.
+
+## Question embedding cache
+
+Before searching, the API turns the question into an embedding (a list of 768 numbers) with one call to the embedding model. The same question with the same model always gives the same numbers, so the API saves them in Redis, and the same question asked again in the same workspace skips the call. The [load test](load-testing.md#caching) measured what it saves.
+
+| Part | Value |
+| --- | --- |
+| Key | `docqa:qemb:v1:<workspace id>:<model>:768:<SHA-256 of the question>` |
+| Value | The 768 numbers, 8 bytes each (about 6 KB), exactly as the model returned them |
+| Expires | After `EMBEDDING_CACHE_TTL_SECONDS` (default 1 day). `0` turns the cache off |
+| Counted in | `docqa_embedding_cache_total{result="hit"\|"miss"\|"error"}` on `/metrics`, and the dashboard |
+
+- **Per workspace.** With one shared cache, a team could notice that a question was answered faster and guess that another team had asked it. The workspace ID in the key prevents that.
+- **No question text in Redis.** The key holds a hash of the question; the value holds only numbers.
+- **Cleaned first.** Spaces at the ends and repeated spaces are removed before the lookup and before the model call, so "refunds?" and " refunds? " share one entry. Letter case is kept, because it can change the embedding.
+- **Never out of date.** The numbers depend only on the question and the model, not on the documents, so a document change doesn't affect them. A new model has its own keys; the old ones expire by themselves.
+- **Not cached on purpose:** database reads (pages already take 3 to 5 ms, and a cache could show old data) and answers (they depend on the documents and on the conversation, so a saved answer could be wrong).
+- **Redis down or slow.** If Redis isn't connected, or doesn't answer within 100 ms, the model is called as before. The log says `Embedding cache skipped: Redis read failed` for a failed read.
+- **Deleting a workspace** leaves its entries until they expire (at most a day). They hold no text, and a workspace ID is never used again.
+- **Memory.** Redis is capped at 128 MB in `docker-compose.yml`. When full, it removes the least recently used keys that have an expiry time, and every DocQA key has one.
+
 ## Processing retries
 
 The worker sorts failures into two kinds:

@@ -84,7 +84,7 @@ Each limit is a token bucket in Redis: you can use the whole limit at once, then
 | Logins | 10 per 15 minutes | Email address |
 | Logins and signups | 50 per 15 minutes | IP address |
 
-Over a limit, the API answers `429 Too Many Requests` with a `Retry-After` header, `RateLimit-Limit` and `RateLimit-Remaining` headers, and a message like "Try again in 12 seconds". If Redis is down, requests are let through and the API logs a warning (it "fails open").
+Over a limit, the API answers `429 Too Many Requests` with a `Retry-After` header, `RateLimit-Limit` and `RateLimit-Remaining` headers, and a message like "Try again in 12 seconds". If Redis is down, requests are let through at once and the API logs a warning (it "fails open").
 
 ## Errors
 

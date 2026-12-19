@@ -138,6 +138,15 @@ export const aiTokens = new Counter({
   registers: [registry],
 });
 
+export const embeddingCacheTotal = new Counter({
+  name: 'docqa_embedding_cache_total',
+  help:
+    'Question embeddings looked up in the Redis cache: hit (no model call), miss (the model was called and the result saved), ' +
+    'error (Redis was down or too slow, so the model was called).',
+  labelNames: ['result'] as const,
+  registers: [registry],
+});
+
 // ---- Rate limits ----
 
 export const rateLimitedTotal = new Counter({

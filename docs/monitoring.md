@@ -46,7 +46,7 @@ RabbitMQ  :15692/metrics ─┘     reads every 15 s,      the dashboard
 | --- | --- |
 | Top numbers | Requests per second, share of server errors, how long users wait for the first words of an answer (p95), documents waiting, failed jobs to look at, services Prometheus can't read |
 | API | Requests and response time per route, errors by status code, requests refused by rate limits |
-| Questions and AI | How questions ended, how long users wait, where the time goes (search or which AI call), tokens per minute, AI calls that failed or timed out |
+| Questions and AI | How questions ended, how long users wait, where the time goes (search or which AI call), tokens per minute, AI calls that failed or timed out, and the question embedding cache (hits and misses) |
 | Documents | Jobs by outcome, processing time per document and per step, the queue, the outbox |
 | Processes | Memory and CPU of each API and worker container, the API's event loop delay, and its database connections |
 
@@ -70,6 +70,7 @@ Every name starts with `docqa_`, so ours are easy to tell apart from the standar
 | `docqa_ai_tokens_total` | counter | purpose, model, direction | Tokens in and out. Providers charge per token |
 | `docqa_rate_limited_total` | counter | rule | Requests refused by a rate limit |
 | `docqa_rate_limit_skipped_total` | counter | – | Requests let through unchecked because Redis was down |
+| `docqa_embedding_cache_total` | counter | result | Question embeddings looked up in Redis: `hit` (no model call), `miss` (the model was called and the result saved), `error` (Redis was down or slow, so the model was called) |
 | `docqa_outbox_pending_jobs` | gauge | – | Jobs not yet sent to RabbitMQ (read from Postgres at each visit) |
 | `docqa_outbox_oldest_pending_seconds` | gauge | – | How long the oldest of them has waited |
 | `docqa_db_pool_connections` | gauge | state | The API's Postgres connections: `in_use`, `idle`, and `waiting` (requests waiting for a free one) |

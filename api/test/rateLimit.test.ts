@@ -180,6 +180,37 @@ describe('limits on the routes', () => {
     expect(await metricValue(rateLimitSkippedTotal)).toBe(before + 2);
   });
 
+  it('does not wait for Redis when it was connected and then went away', async () => {
+    const redis = await readyRedis();
+    const closed = new Promise((resolve) => redis.once('close', resolve));
+    redis.disconnect(); // like Redis stopping: the client is no longer connected
+    await closed;
+
+    const started = performance.now();
+    await expect(readyRedis()).rejects.toThrow('Redis is not connected');
+    expect(performance.now() - started).toBeLessThan(100); // not the 1 s start-up wait
+
+    await closeRedis(); // the next test gets a new connection
+    await readyRedis();
+  });
+
+  it('waits for Redis only once when it is down from the start', async () => {
+    await closeRedis();
+    const url = config.redis.url;
+    (config.redis as { url: string }).url = 'redis://127.0.0.1:1'; // nothing listens there
+    try {
+      await expect(readyRedis(300)).rejects.toThrow('Redis is not ready'); // the start-up wait
+
+      const started = performance.now();
+      await expect(readyRedis(300)).rejects.toThrow('Redis is not connected');
+      expect(performance.now() - started).toBeLessThan(100);
+    } finally {
+      await closeRedis();
+      (config.redis as { url: string }).url = url;
+    }
+    await readyRedis();
+  });
+
   it('reports Redis in the readiness check', async () => {
     const res = await api().get('/health/ready').expect(200);
     expect(res.body).toEqual({ status: 'ready', database: 'ok', redis: 'ok' });

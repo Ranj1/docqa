@@ -73,6 +73,7 @@ Put a setting in front of the command. You can use more than one, for example `L
 | `HOLD=5m bash loadtest/run.sh` | Stay at the peak for 5 minutes |
 | `SCENARIOS=ask bash loadtest/run.sh` | Only question users (also: `browse`, `upload`) |
 | `WORKERS=3 bash loadtest/run.sh` | 3 workers instead of 1 |
+| `EMBEDDING_CACHE_TTL_SECONDS=0 bash loadtest/run.sh` | Without the question embedding cache, to compare (see [Caching](#caching)) |
 
 Keep a run under 15 minutes: the pretend users share one login, and its access token expires after 15 minutes.
 
@@ -152,3 +153,39 @@ What this shows:
 - **DocQA's own work is not the limit at this size.** At 720 requests a second, page loads still take about 5 ms, and a whole answer takes the same 1.47 s as at 10 users. That time is almost all the pretend model.
 - **The limit was in the setup, not the code.** The only failure came from how nginx connected to the API. Without a load test, it would have shown up first in production, as random 502s on a busy day.
 - **These numbers come from one laptop**, where k6, the app and all the services share the same CPU. A small cloud server, like the free one used for the AWS deploy, has much less CPU and memory than this laptop, so its numbers would be lower. And with the real Gemini model, the limit would be Gemini's own rate limits long before DocQA's.
+
+### Caching
+
+The results above show where the time goes: pages take 3 to 5 ms, and almost all of an answer's time is the AI model. So DocQA caches only one thing: the question's **embedding** (the numbers that search compares), in Redis, per workspace. The same question asked again in the workspace skips the embedding call. Database reads aren't cached (they are already fast, and a cache could show old data), and neither are answers (they depend on the documents and the conversation, so a saved one could be wrong). [Operations](operations.md#question-embedding-cache) has the details.
+
+Measured on one machine, with one user asking the 6 questions three times in a row, and the load test's fake model (0.15 s per embedding, 0.8 s before the first word of an answer):
+
+| | First time (6 questions) | Asked again (12 questions) | Embedding calls (18 questions) |
+| --- | --- | --- | --- |
+| Cache off | 1.25 s | 1.25 s | 18 |
+| Cache on | 1.25 s | 1.10 s | 6 |
+
+Each repeated question was 0.15 s faster: exactly the embedding call it skipped. With Gemini, it saves the time of one real embedding call (on the dashboard: "Where the time goes", AI: question), and one call less against the free tier's limits. Questions asked for the first time don't get faster.
+
+The full load test at `LOAD=30` (96 pretend users, 2 minutes at the peak), once with the cache off and once with it on:
+
+| | Requests/s | Whole answer: average | Median | p95 | Page load p95 | Upload to ready p95 | Failed requests |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Cache off | 145 | 1.24 s | 1.21 s | 1.48 s | 3.5 ms | 1.0 s | 0% of 25,133 |
+| Cache on | 146 | 1.09 s | 1.06 s | 1.33 s | 4.2 ms | 1.0 s | 0% of 25,281 |
+
+Answers were 0.15 s faster on average, at the median and at p95: the same saving as above. Pages and uploads stayed the same, because the cache only changes questions.
+
+This is the best case. The question users pick from the same 6 questions, so after the first few seconds almost every question is found in the cache. Real users repeat questions less often, so the real gain is smaller. To run the comparison again:
+
+```bash
+EMBEDDING_CACHE_TTL_SECONDS=0 LOAD=30 bash loadtest/run.sh
+```
+
+```bash
+LOAD=30 bash loadtest/run.sh
+```
+
+### Redis down
+
+Checking the cache with Redis stopped turned up another problem: every rate-limited request **waited 1 second for Redis** before going through, so an answer took 2.25 s instead of 1.25 s. The rate limits "failed open" as planned, but slowly. The API now waits for Redis only at start-up. With Redis stopped, answers take 1.25 s again, and the cache and the rate limits both come back by themselves when Redis does.

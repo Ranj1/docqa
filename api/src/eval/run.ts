@@ -8,7 +8,7 @@
  *
  * Needs: Postgres, RabbitMQ and S3 running, and the worker (it processes the
  * sample documents the first time). It does NOT need the API server, and it
- * skips the rate limits, which live in the HTTP layer.
+ * skips the rate limits, which live in the HTTP layer, and the embedding cache.
  *
  * The documents in api/samples/ are uploaded once into a workspace owned by
  * a separate "eval" user, one workspace per embedding model (vectors from
@@ -20,6 +20,7 @@ import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
+import { embeddingCacheDeps } from '../ai/embeddingCache.js';
 import { providers } from '../ai/providers.js';
 import { signup } from '../auth/auth.service.js';
 import { createConversation, prepareQuestion, streamAnswer, type Message } from '../chat/chat.service.js';
@@ -260,6 +261,8 @@ async function latestResult(answers: boolean): Promise<{ run: RunResult; name: s
 }
 
 async function main(): Promise<void> {
+  // No embedding cache: every run makes the real calls, and the eval doesn't need Redis.
+  embeddingCacheDeps.ttlSeconds = 0;
   const { values } = parseArgs({
     options: {
       label: { type: 'string', default: 'run' },

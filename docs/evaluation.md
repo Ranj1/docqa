@@ -24,7 +24,7 @@ From the `api` folder:
 | `--compare <file>` | Compare with this result file (default: the latest run of the same kind). Only the questions both runs have are compared, so adding a question doesn't move the numbers |
 | `--delay <ms>` | Wait between questions. Default with Gemini: 4 s (1 s for search only), to stay inside the free tier's per-minute limit |
 
-A full run with Gemini takes about 7 minutes. It asks 56 questions (47, plus 9 that come first in follow-up and topic-change conversations), so it makes about 56 embedding calls and 65 chat calls: one per answer, plus one rewrite for each of the 9 questions that come after another. The first run also embeds the 33 chunks of the sample documents.
+The eval doesn't use the question embedding cache, so every run makes the real calls and doesn't need Redis. A full run with Gemini takes about 7 minutes. It asks 56 questions (47, plus 9 that come first in follow-up and topic-change conversations), so it makes about 56 embedding calls and 65 chat calls: one per answer, plus one rewrite for each of the 9 questions that come after another. The first run also embeds the 33 chunks of the sample documents.
 
 ### Comparing search modes
 

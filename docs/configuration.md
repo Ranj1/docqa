@@ -32,7 +32,7 @@ All settings live in `.env` at the project root. Copy `.env.example` to start; i
 | `S3_BUCKET` | `docqa-documents` | Created by the API at start, with a CORS rule for `WEB_ORIGIN` |
 | `S3_CREATE_BUCKET` | `true`, or `false` in production | Create the bucket at startup. In production it's made once by infrastructure tools |
 | `S3_ACCESS_KEY`, `S3_SECRET_KEY` | local keys | Must match `infra/seaweedfs/s3.json` |
-| `REDIS_URL` | `redis://localhost:6379` | |
+| `REDIS_URL` | `redis://localhost:6379` | Rate limits and the question embedding cache. Both carry on without Redis |
 | `WEB_ORIGIN` | `http://localhost:5173` | The web app's address, or several separated by commas. These sites may upload to the bucket |
 | `WEB_PORT` | `8080` | Docker only: where the web app is served with `--profile app` |
 
@@ -46,6 +46,7 @@ All settings live in `.env` at the project root. Copy `.env.example` to start; i
 | `EMBEDDING_PROVIDER` | `gemini` | `fake` matches words instead of meaning, but needs no key or network. Must be the same for the API and the worker |
 | `EMBEDDING_MODEL` | `gemini-embedding-001` | |
 | `EMBEDDING_DIMENSIONS` | `768` | Must match the `vector(768)` column |
+| `EMBEDDING_CACHE_TTL_SECONDS` | `86400` (1 day) | API only. How long Redis keeps a question's embedding, so the same question asked again in the same workspace skips the embedding call. `0` turns the cache off. See [Monitoring](monitoring.md) for the hit numbers |
 | `CHAT_PROVIDER` | `gemini` | `fake` repeats the first sentence of the best source |
 | `FAKE_CHAT_DELAY_MS`, `FAKE_EMBEDDING_DELAY_MS` | `0` | Load tests only: make the fake models take about as long as real ones (see [Load testing](load-testing.md)). The worker reads `FAKE_EMBEDDING_DELAY_MS` too |
 | `CHAT_MODEL` | `gemini-3.1-flash-lite` | |

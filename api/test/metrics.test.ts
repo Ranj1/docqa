@@ -9,6 +9,7 @@ import {
   aiTokens,
   answerFirstTokenSeconds,
   createMetricsApp,
+  embeddingCacheTotal,
   questionsTotal,
   searchSeconds,
 } from '../src/lib/metrics.js';
@@ -63,8 +64,8 @@ describe('request numbers', () => {
 describe('question numbers', () => {
   const hashing = new HashingEmbedder();
 
-  async function workspaceWithDocument(owner: User) {
-    const ws = await api().post('/api/v1/workspaces').set(bearer(owner.token)).send({ name: 'Team' }).expect(201);
+  async function workspaceWithDocument(owner: User, name = 'Team') {
+    const ws = await api().post('/api/v1/workspaces').set(bearer(owner.token)).send({ name }).expect(201);
     const workspaceId = ws.body.workspace.id as string;
     const documentId = randomUUID();
     const text = 'Refunds are paid within 5 working days.';
@@ -112,6 +113,34 @@ describe('question numbers', () => {
     expect(await metricValue(aiTokens, { purpose: 'answer', direction: 'output' })).toBeGreaterThan(before.outputTokens);
     expect(await metricValue(answerFirstTokenSeconds)).toBe(before.firstTokens + 1);
     expect(await metricValue(searchSeconds)).toBe(before.searches + 1);
+  });
+
+  it('a question asked again in the same workspace skips the embedding call', async () => {
+    const owner = await createUser('Ranj');
+    const first = await workspaceWithDocument(owner);
+    const other = await workspaceWithDocument(owner, 'Other team');
+    const embedCalls = () => metricValue(aiRequests, { purpose: 'question', model: hashing.modelName, outcome: 'ok' });
+    const askIn = async (workspaceId: string, content: string) => {
+      const conversation = await api()
+        .post(`/api/v1/workspaces/${workspaceId}/conversations`)
+        .set(bearer(owner.token))
+        .expect(201);
+      const res = await api()
+        .post(`/api/v1/workspaces/${workspaceId}/conversations/${conversation.body.conversation.id}/messages`)
+        .set(bearer(owner.token))
+        .send({ content })
+        .expect(200);
+      return res.text.split('\n\n')[0]; // the sources event
+    };
+    const before = { calls: await embedCalls(), hits: await metricValue(embeddingCacheTotal, { result: 'hit' }) };
+
+    const sources = await askIn(first.workspaceId, 'How long do refunds take?');
+    expect(await askIn(first.workspaceId, '  How long do  refunds take? ')).toBe(sources); // same search result
+    expect(await embedCalls()).toBe(before.calls + 1);
+    expect(await metricValue(embeddingCacheTotal, { result: 'hit' })).toBe(before.hits + 1);
+
+    await askIn(other.workspaceId, 'How long do refunds take?'); // another workspace has its own entries
+    expect(await embedCalls()).toBe(before.calls + 2);
   });
 });
 

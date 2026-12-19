@@ -9,7 +9,7 @@
 ![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-pgvector-4169E1?logo=postgresql&logoColor=white)
 ![RabbitMQ](https://img.shields.io/badge/RabbitMQ-queue-FF6600?logo=rabbitmq&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-rate_limits-DC382D?logo=redis&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-rate_limits_%26_cache-DC382D?logo=redis&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-embeddings_%26_answers-8E75B2?logo=googlegemini&logoColor=white)
 [![CI](https://github.com/Ranj1/docqa/actions/workflows/ci.yml/badge.svg)](https://github.com/Ranj1/docqa/actions/workflows/ci.yml)
 
@@ -38,7 +38,7 @@ flowchart LR
   s3[(S3 storage)]
 
   browser -- REST + streaming --> api
-  api -- rate limits --> redis
+  api -- rate limits, cache --> redis
   api --> pg
   api -- question, answer --> gemini
   api -- jobs --> mq
@@ -63,7 +63,7 @@ flowchart LR
 | **Worker** | Turns an uploaded file into chunks with vectors: download, check the real file type, read the text, split, embed, save |
 | **Postgres + pgvector** | All data, including the vectors and their search index |
 | **RabbitMQ** | Carries "process this document" jobs from the API to the worker, with retries |
-| **Redis** | Counters for rate limits |
+| **Redis** | Counters for rate limits, and a cache of question embeddings |
 | **S3** | The original files (SeaweedFS locally, AWS S3 in production) |
 | **Prometheus + Grafana** | Read the `/metrics` pages of the API, worker and RabbitMQ; a dashboard and alert rules (optional: `--profile monitoring`) |
 
@@ -114,7 +114,8 @@ sequenceDiagram
   B->>A: Ask "How long do refunds take?"
   A->>R: Rate limit check
   A->>P: Check access, save the question, read recent messages
-  A->>G: Embed the question
+  A->>R: Asked before in this workspace? Use the saved embedding
+  A->>G: If not: embed the question, save it in Redis for a day
   A->>P: Find the 8 closest chunks in this workspace
   A-->>B: event: sources (the numbered passages)
   Note over A,G: Nothing found? A fixed "I couldn't find this" answer, no model call.
@@ -202,6 +203,7 @@ Also in the database: `refresh_tokens` (sign-in sessions), `outbox` (jobs waitin
 | "Better answers" can't be a feeling | An **evaluation set** of 47 questions with known answers, scored on every change to search or prompts |
 | Users need to trust the answer | Sources are numbered in the prompt; the answer's **citations** open the exact passage and page |
 | Cost and abuse | **Token-bucket rate limits** in Redis (one atomic Lua script per check) |
+| The same question costs a model call every time | A **cache of question embeddings** in Redis, per workspace, for a day. Only after the load test showed where time goes: pages took 3 to 5 ms, so database reads aren't cached, and answers aren't cached because they could go out of date. If Redis is down, the model is called as before |
 | Deleted data must really go | **Soft delete**, then background **cleanup jobs**; a Postgres advisory lock makes sure only one server runs them |
 | Sessions | A 15-minute access token kept in memory, and a **rotating refresh token** in an httpOnly cookie with reuse detection |
 | You can't fix what you can't see | **Metrics** on a private port, read by **Prometheus**: a **Grafana** dashboard and alert rules. One **request ID** follows an upload from nginx through the API to the worker's log lines |
@@ -219,7 +221,7 @@ Also in the database: `refresh_tokens` (sign-in sessions), `outbox` (jobs waitin
 | Containers | Docker multi-stage images (non-root), Docker Compose, nginx in front of the API |
 | Monitoring | Prometheus 3, Grafana 13, `@prometheus-io/client` (API), `prometheus-client` (worker) |
 | Tests | Vitest + Supertest (API), pytest (worker), all against real services; k6 load tests |
-| CI | GitHub Actions: type-checks, 213 tests, image builds, an end-to-end smoke test, a monitoring check and a short load test on every push |
+| CI | GitHub Actions: type-checks, 228 tests, image builds, an end-to-end smoke test, a monitoring check and a short load test on every push |
 
 ## Quick start
 
@@ -288,7 +290,7 @@ More: [all settings and commands](docs/configuration.md) · [if something goes w
 
 ## Testing
 
-The API has 167 tests and the worker 46:
+The API has 182 tests and the worker 46:
 
 ```bash
 cd api && npm test
@@ -298,7 +300,7 @@ cd api && npm test
 cd worker && uv run pytest
 ```
 
-The tests run against real Postgres, RabbitMQ, Redis and S3, with fake AI models, so they need no key and no network. GitHub Actions runs them on every push, together with a smoke test of the whole app in Docker (see [CI](docs/ci.md)). They cover sign-in and token reuse, roles, uploads, the outbox with RabbitMQ stopped, the retry and dead-letter path, search with a crowded vector index, streaming and citations, rate limits, cleanup jobs, Row-Level Security, and the metrics and request IDs.
+The tests run against real Postgres, RabbitMQ, Redis and S3, with fake AI models, so they need no key and no network. GitHub Actions runs them on every push, together with a smoke test of the whole app in Docker (see [CI](docs/ci.md)). They cover sign-in and token reuse, roles, uploads, the outbox with RabbitMQ stopped, the retry and dead-letter path, search with a crowded vector index, streaming and citations, rate limits, the embedding cache (including Redis down or slow), cleanup jobs, Row-Level Security, and the metrics and request IDs.
 
 How many people can use it at once is measured with a [load test](docs/load-testing.md): `bash loadtest/run.sh` runs pretend users who browse, ask and upload at the same time, with fake AI that takes as long as a real model.
 
@@ -351,7 +353,8 @@ api/src/
 ├── documents/        Upload, complete, list, delete
 ├── storage/s3.ts     Pre-signed URLs, file checks, bucket CORS
 ├── queue/            Outbox and relay, RabbitMQ with publisher confirms
-├── ai/               Gemini embeddings and chat (and fakes for tests); every call timed for /metrics
+├── ai/               Gemini embeddings and chat (and fakes for tests); every call timed for /metrics;
+│                     the question embedding cache
 ├── chat/             Search, prompt, streaming, conversations
 ├── rateLimit/        Token bucket (Lua script in Redis)
 ├── jobs/             Cleanup jobs and their runner
@@ -404,7 +407,7 @@ web/src/
 - ✅ **CI** with GitHub Actions: on every push, type-checks, all tests, the three images, and a smoke test of the whole app (deploying comes with the AWS step)
 - ✅ **Monitoring**: Prometheus and a Grafana dashboard for the API, worker and queue, nine alert rules, and one request ID across the logs of nginx, the API and the worker
 - ✅ **Load tests** with k6: pretend users browse, ask and upload at the same time, with fake AI as slow as a real model
-- **Caching** where the load test shows it pays off
+- ✅ **Caching** where the load test showed it pays off: the question's embedding, in Redis. Not database reads (already 3 to 5 ms) and not answers (they could go out of date)
 - **Deploy to AWS**: managed Postgres, S3, a managed queue and containers
 
 **Later ideas**

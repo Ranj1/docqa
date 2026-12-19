@@ -28,6 +28,9 @@ services:
       RATE_LIMIT_ASK_PER_MINUTE: "100000"
       RATE_LIMIT_UPLOADS_PER_HOUR: "100000"
       RATE_LIMIT_LOGINS_PER_15_MIN: "100000"
+      # EMBEDDING_CACHE_TTL_SECONDS=0 bash loadtest/run.sh runs without the
+      # question embedding cache, to compare.
+      EMBEDDING_CACHE_TTL_SECONDS: ${EMBEDDING_CACHE_TTL_SECONDS:-86400}
       # k6 runs inside Docker, where the file store is called "seaweedfs",
       # not "localhost". (So uploads from the browser don't work in this mode.)
       S3_PUBLIC_ENDPOINT: http://seaweedfs:8333

@@ -10,8 +10,8 @@ Four jobs run side by side, each on a fresh Linux machine:
 
 | Job | What it checks |
 | --- | --- |
-| **API tests** | Type-check, then the 162 API tests against real Postgres, RabbitMQ, Redis and SeaweedFS |
-| **Worker tests** | The 45 worker tests, against the same services |
+| **API tests** | Type-check, then the 182 API tests against real Postgres, RabbitMQ, Redis and SeaweedFS |
+| **Worker tests** | The 46 worker tests, against the same services |
 | **Web app build** | Type-check and build the React app |
 | **Docker images, smoke test and monitoring** | Build the three images, start the whole app with Prometheus and Grafana the way `docker compose --profile app --profile monitoring up -d` does on a laptop, run the smoke test through nginx, check that the monitoring sees it all, then run a short load test |
 

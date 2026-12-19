@@ -85,6 +85,9 @@ const envSchema = z.object({
   EMBEDDING_PROVIDER: z.enum(['gemini', 'fake']).default('gemini'),
   EMBEDDING_MODEL: z.string().min(1).default('gemini-embedding-001'),
   EMBEDDING_DIMENSIONS: z.coerce.number().int().refine((n) => n === 768, 'the database column is vector(768)').default(768),
+  // How long Redis keeps the embedding of a question, so the same question asked
+  // again in the same workspace skips the embedding call. 0 = no cache. Max 30 days.
+  EMBEDDING_CACHE_TTL_SECONDS: z.coerce.number().int().min(0).max(30 * 24 * 60 * 60).default(24 * 60 * 60),
 
   CHAT_PROVIDER: z.enum(['gemini', 'fake']).default('gemini'),
   CHAT_MODEL: z.string().min(1).default('gemini-3.1-flash-lite'),
@@ -208,6 +211,7 @@ export const config = {
     embeddingProvider: env.EMBEDDING_PROVIDER,
     embeddingModel: env.EMBEDDING_MODEL,
     embeddingDimensions: env.EMBEDDING_DIMENSIONS,
+    embeddingCacheTtlSeconds: env.EMBEDDING_CACHE_TTL_SECONDS,
     chatProvider: env.CHAT_PROVIDER,
     chatModel: env.CHAT_MODEL,
     chatMaxOutputTokens: env.CHAT_MAX_OUTPUT_TOKENS,

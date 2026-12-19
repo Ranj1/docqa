@@ -93,8 +93,12 @@ services:
     restart: unless-stopped
 
   redis:
-    # Rate limits and cache (used from Phase 4).
+    # Rate limits, and the cache of question embeddings.
     image: redis:7-alpine
+    # A memory cap: when full, Redis removes the least recently used keys
+    # that have an expiry time (every DocQA key has one) instead of growing.
+    # 128 MB holds about 20,000 saved question embeddings.
+    command: ["redis-server", "--maxmemory", "128mb", "--maxmemory-policy", "volatile-lru"]
     ports:
       - "6379:6379"
     volumes:

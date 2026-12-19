@@ -4,6 +4,7 @@ import { AppError, notFound } from '../lib/errors.js';
 import { logger } from '../lib/logger.js';
 import { answerFirstTokenSeconds, questionsTotal, searchSeconds, secondsSince, type QuestionOutcome } from '../lib/metrics.js';
 import type { ChatTurn, Usage } from '../ai/chat.js';
+import { embedQuestion } from '../ai/embeddingCache.js';
 import { providers } from '../ai/providers.js';
 import { buildQuestionTurn, NOT_FOUND_ANSWER, parseCitations, SYSTEM_PROMPT } from './prompt.js';
 import { rerankSources } from './rerank.js';
@@ -172,7 +173,8 @@ export async function prepareQuestion(
 
   let embedding: number[];
   try {
-    embedding = await providers.embedder.embedQuery(searchQuestion);
+    // A question asked before in this workspace gets its embedding from Redis.
+    embedding = await embedQuestion(providers.embedder, workspaceId, searchQuestion);
   } catch (err) {
     logger.error({ err }, 'Embedding the question failed');
     questionsTotal.inc({ outcome: 'error' });
